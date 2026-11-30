@@ -1,13 +1,6 @@
 {
-  "notice": "Direct official recruitment portals and verified career pages. Check notifications directly on the official domains listed below.",
+  "notice": "Job aggregator portals for latest government jobs, admit cards, and exam results.",
   "sources": [
-    {
-      "category": "SSC",
-      "organization": "Staff Selection Commission",
-      "official_url": "https://ssc.gov.in/",
-      "notice_board_url": "https://ssc.gov.in/home/notice-board",
-      "type": "Official Government Portal"
-    },
     {
       "category": "Sarkari Result",
       "organization": "Sarkari Result",
@@ -18,6 +11,24 @@
         "https://www.sarkariresult.com/result/"
       ],
       "type": "Job Aggregator Portal"
+    },
+    {
+      "category": "FreeJobAlert",
+      "organization": "FreeJobAlert",
+      "official_url": "https://www.freejobalert.com/",
+      "notice_board_url": [
+        "https://www.freejobalert.com/latest-notifications/",
+        "https://www.freejobalert.com/admit-card/",
+        "https://www.freejobalert.com/exam-results/"
+      ],
+      "type": "Job Aggregator Portal"
+    }
+     {
+      "category": "SSC",
+      "organization": "Staff Selection Commission",
+      "official_url": "https://ssc.gov.in/",
+      "notice_board_url": "https://ssc.gov.in/home/notice-board",
+      "type": "Official Government Portal"
     },
     {
       "category": "Railway",
@@ -54,55 +65,7 @@
       "notice_board_url": "https://rpsc.rajasthan.gov.in/advertisements",
       "type": "Official State Portal"
     },
-    {
-      "category": "Other Government",
-      "organization": "Union Public Service Commission (UPSC)",
-      "official_url": "https://upsc.gov.in/",
-      "notice_board_url": "https://upsc.gov.in/whats-new",
-      "rss_feed": "https://upsc.gov.in/rss.xml",
-      "type": "Official Government Portal"
-    },
-    {
-      "category": "Other Government",
-      "organization": "National Career Service (NCS)",
-      "official_url": "https://www.ncs.gov.in/",
-      "notice_board_url": "https://www.ncs.gov.in/Pages/Search.aspx",
-      "type": "Official Ministry of Labour Portal"
-    },
-    {
-      "category": "Private",
-      "organization": "Tata Consultancy Services (TCS)",
-      "official_url": "https://www.tcs.com/careers",
-      "notice_board_url": "https://www.tcs.com/careers/india",
-      "type": "Official Company Career Page"
-    },
-    {
-      "category": "Private",
-      "organization": "Infosys Careers",
-      "official_url": "https://www.infosys.com/careers/",
-      "notice_board_url": "https://www.infosys.com/careers/apply.html",
-      "type": "Official Company Career Page"
-    },
-    {
-      "category": "Private",
-      "organization": "HDFC Bank Careers",
-      "official_url": "https://www.hdfcbank.com/personal/about-us/careers",
-      "notice_board_url": "https://www.hdfcbank.com/personal/about-us/careers",
-      "type": "Official Bank Career Portal"
-    },
-    {
-      "category": "Private",
-      "organization": "ICICI Bank Careers",
-      "official_url": "https://www.icicicareers.com/",
-      "notice_board_url": "https://www.icicicareers.com/website/Jobs/Hot-Jobs.html",
-      "type": "Official Bank Career Portal"
-    },
-    {
-      "category": "Private",
-      "organization": "Axis Bank Careers",
-      "official_url": "https://www.axisbank.com/careers",
-      "notice_board_url": "https://www.axisbank.com/careers",
-      "type": "Official Bank Career Portal"
-    }
   ]
 }
+   
+   
