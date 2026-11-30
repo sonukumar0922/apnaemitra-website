@@ -987,11 +987,12 @@
         const deleteId = e.target.dataset.delete;
         if (!currentAdmin) return;
 
-        if (editId) {
+       if (editId) {
           const row = cachedRows.find(x => x.id === editId);
           if (!row) return;
           $("content-id").value = row.id;
           $("content-category").value = row.category;
+          if (typeof window.updateFormFieldsByCategory === 'function') window.updateFormFieldsByCategory();
           $("content-status").value = row.status || "draft";
           $("content-title").value = row.title || "";
           $("content-description").value = row.description || "";
@@ -1608,6 +1609,43 @@
 // पेज लोड होते ही डिफ़ॉल्ट कैटेगरी सेट करें
 window.addEventListener('DOMContentLoaded', () => {
   if (typeof updateFormFieldsByCategory === 'function') updateFormFieldsByCategory();
+});
+        // --- PWA Service Worker & Install Prompt Logic ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('Service Worker Registered:', reg.scope))
+      .catch(err => console.error('Service Worker Registration Failed:', err));
+  });
+}
+
+let deferredPrompt;
+const pwaInstallBtn = document.getElementById('pwa-install-btn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (pwaInstallBtn) {
+    pwaInstallBtn.style.display = 'inline-flex';
+  }
+});
+
+if (pwaInstallBtn) {
+  pwaInstallBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log('User install choice:', outcome);
+    deferredPrompt = null;
+    pwaInstallBtn.style.display = 'none';
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  if (pwaInstallBtn) {
+    pwaInstallBtn.style.display = 'none';
+  }
+  deferredPrompt = null;
 });
     </script>
 </body>
