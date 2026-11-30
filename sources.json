@@ -1,5 +1,5 @@
 {
-  "notice": "Job aggregator portals for latest government jobs, admit cards, and exam results.",
+  "notice": "Job aggregator portals and official recruitment bodies for latest government jobs, admit cards, and exam results.",
   "sources": [
     {
       "category": "Sarkari Result",
@@ -22,8 +22,8 @@
         "https://www.freejobalert.com/exam-results/"
       ],
       "type": "Job Aggregator Portal"
-    }
-     {
+    },
+    {
       "category": "SSC",
       "organization": "Staff Selection Commission",
       "official_url": "https://ssc.gov.in/",
@@ -64,8 +64,6 @@
       "official_url": "https://rpsc.rajasthan.gov.in/",
       "notice_board_url": "https://rpsc.rajasthan.gov.in/advertisements",
       "type": "Official State Portal"
-    },
+    }
   ]
 }
-   
-   
