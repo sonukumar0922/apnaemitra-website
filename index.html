@@ -587,45 +587,99 @@
 
             <!-- 2. Content Manager Form -->
             <h4 class="font-bold text-slate-900 text-base mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>नया कंटेंट जोड़ें / एडिट करें (Content Manager)</h4>
-            <form id="content-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 pb-6 mb-6">
-              <input id="content-id" type="hidden">
-              <label class="text-sm font-semibold text-slate-700">Category (श्रेणी)
-                <select id="content-category" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50">
-                  <option value="jobs">Government Job (सरकारी नौकरी)</option>
-                  <option value="privateJobs">Private Job (प्राइवेट नौकरी)</option>
-                  <option value="admitCards">Admit Card (एडमिट कार्ड)</option>
-                  <option value="results">Result (रिजल्ट)</option>
-                  <option value="schemes">Government Scheme (सरकारी योजना)</option>
-                  <option value="services">Service (डिजिटल सेवा)</option>
-                  <option value="documents">Document Guide (दस्तावेज गाइड)</option>
-                  <option value="books">Books / Study Material (किताबें)</option>
-                </select>
-              </label>
-              <label class="text-sm font-semibold text-slate-700">Publish status (स्थिति)
-                <select id="content-status" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50">
-                  <option value="published">Published (वेबसाइट पर तुरंत दिखाएं)</option>
-                  <option value="draft">Draft (केवल एडमिन को दिखेगा)</option>
-                </select>
-              </label>
-              <label class="text-sm font-semibold text-slate-700 md:col-span-2">Title (शीर्षक) *<input id="content-title" required maxlength="150" placeholder="उदाहरण: SSC GD Constable Recruitment 2026" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700 md:col-span-2">Description (विवरण)<textarea id="content-description" rows="3" maxlength="2000" placeholder="भर्ती, योजना या सेवा का पूरा विवरण लिखें..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></textarea></label>
-              <label class="text-sm font-semibold text-slate-700">Organization / Department<input id="content-organization" maxlength="150" placeholder="उदाहरण: Staff Selection Commission" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Job category (SSC / UPSC / Railway / Rajasthan)<input id="content-jobcategory" maxlength="80" placeholder="SSC, UPSC, Railway, Rajasthan..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Qualification (योग्यता)<input id="content-qualification" maxlength="200" placeholder="10th Pass, 12th Pass, Graduation..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Location (स्थान)<input id="content-location" maxlength="150" placeholder="All India / Rajasthan" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Vacancies / Important details<input id="content-vacancies" maxlength="200" placeholder="उदाहरण: 5000+ पद" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Last date (अंतिम तिथि)<input id="content-lastdate" type="date" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Age limit (आयु सीमा)<input id="content-agelimit" maxlength="100" placeholder="18 से 28 वर्ष" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Salary / Pay scale (वेतन)<input id="content-salary" maxlength="100" placeholder="₹25,500 - ₹81,100" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700">Application fee (आवेदन शुल्क)<input id="content-fee" maxlength="100" placeholder="Gen: ₹100 | SC/ST: ₹0" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700 md:col-span-2">Official HTTPS URL (आधिकारिक वेबसाइट लिंक)<input id="content-url" type="url" placeholder="https://..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></label>
-              <label class="text-sm font-semibold text-slate-700 md:col-span-2">PDF / Image upload (नोटिफिकेशन या किताब अपलोड करें - अधिकतम 10MB)<input id="content-file" type="file" accept="application/pdf,image/*" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2"></label>
-              <div class="md:col-span-2 flex flex-wrap gap-3">
-                <button type="submit" id="content-save-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-6 py-3 shadow transition">Save & Publish</button>
-                <button id="content-reset" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl px-6 py-3 transition">Clear Form</button>
-              </div>
-            </form>
+           <form id="content-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 pb-6 mb-6">
+  <input id="content-id" type="hidden">
+  
+  <label class="text-sm font-semibold text-slate-700">Category (श्रेणी)
+    <select id="content-category" onchange="updateFormFieldsByCategory()" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50">
+      <option value="jobs">Government Job (सरकारी नौकरी)</option>
+      <option value="privateJobs">Private Job (प्राइवेट नौकरी)</option>
+      <option value="admitCards">Admit Card (एडमिट कार्ड)</option>
+      <option value="results">Result (रिजल्ट)</option>
+      <option value="schemes">Government Scheme (सरकारी योजना)</option>
+      <option value="services">Service (डिजिटल सेवा)</option>
+      <option value="documents">Document Guide (दस्तावेज गाइड)</option>
+      <option value="books">Books / Study Material (किताबें)</option>
+    </select>
+  </label>
 
+  <label class="text-sm font-semibold text-slate-700">Publish status (स्थिति)
+    <select id="content-status" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50">
+      <option value="published">Published (वेबसाइट पर तुरंत दिखाएं)</option>
+      <option value="draft">Draft (केवल एडमिन को दिखेगा)</option>
+    </select>
+  </label>
+
+  <!-- हमेशा दिखने वाले मुख्य बॉक्स -->
+  <label class="text-sm font-semibold text-slate-700 md:col-span-2">Title (शीर्षक) *
+    <input id="content-title" required maxlength="150" placeholder="उदाहरण: SSC GD Constable Recruitment 2026" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label class="text-sm font-semibold text-slate-700 md:col-span-2">Description (विवरण)
+    <textarea id="content-description" rows="3" maxlength="2000" placeholder="पूरा विवरण लिखें..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5"></textarea>
+  </label>
+
+  <!-- कैटेगरी के अनुसार बदलने वाले बॉक्स -->
+  <label id="wrap-organization" class="text-sm font-semibold text-slate-700">
+    <span id="lbl-organization">Organization / Department</span>
+    <input id="content-organization" maxlength="150" placeholder="उदाहरण: Staff Selection Commission" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-jobcategory" class="text-sm font-semibold text-slate-700">
+    <span id="lbl-jobcategory">Job category (SSC / UPSC / Railway / Rajasthan)</span>
+    <input id="content-jobcategory" maxlength="80" placeholder="SSC, UPSC, Railway, Rajasthan..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-qualification" class="text-sm font-semibold text-slate-700">
+    <span id="lbl-qualification">Qualification (योग्यता)</span>
+    <input id="content-qualification" maxlength="200" placeholder="10th Pass, 12th Pass, Graduation..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-location" class="text-sm font-semibold text-slate-700">
+    <span id="lbl-location">Location (स्थान)</span>
+    <input id="content-location" maxlength="150" placeholder="All India / Rajasthan" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-vacancies" class="text-sm font-semibold text-slate-700">
+    <span id="lbl-vacancies">Vacancies / Important details</span>
+    <input id="content-vacancies" maxlength="200" placeholder="उदाहरण: 5000+ पद" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-lastdate" class="text-sm font-semibold text-slate-700">
+    <span id="lbl-lastdate">Last date (अंतिम तिथि)</span>
+    <input id="content-lastdate" type="date" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-agelimit" class="text-sm font-semibold text-slate-700">
+    <span>Age limit (आयु सीमा)</span>
+    <input id="content-agelimit" maxlength="100" placeholder="18 से 28 वर्ष" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-salary" class="text-sm font-semibold text-slate-700">
+    <span>Salary / Pay scale (वेतन)</span>
+    <input id="content-salary" maxlength="100" placeholder="₹25,500 - ₹81,100" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-fee" class="text-sm font-semibold text-slate-700">
+    <span>Application fee (आवेदन शुल्क)</span>
+    <input id="content-fee" maxlength="100" placeholder="Gen: ₹100 | SC/ST: ₹0" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-url" class="text-sm font-semibold text-slate-700 md:col-span-2">
+    <span id="lbl-url">Official HTTPS URL (आधिकारिक वेबसाइट लिंक)</span>
+    <input id="content-url" type="url" placeholder="https://..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5">
+  </label>
+
+  <label id="wrap-file" class="text-sm font-semibold text-slate-700 md:col-span-2">
+    <span id="lbl-file">PDF / Image upload (नोटिफिकेशन या किताब अपलोड करें - अधिकतम 10MB)</span>
+    <input id="content-file" type="file" accept="application/pdf,image/*" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2">
+  </label>
+
+  <div class="md:col-span-2 flex flex-wrap gap-3">
+    <button type="submit" id="content-save-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-6 py-3 shadow transition">Save & Publish</button>
+    <button id="content-reset" type="button" onclick="setTimeout(updateFormFieldsByCategory, 50)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl px-6 py-3 transition">Clear Form</button>
+  </div>
+</form>
             <!-- 3. Published / Draft Content List -->
             <h4 class="font-bold text-slate-900 text-base mb-3">प्रकाशित एवं ड्राफ्ट सामग्री (Manage Content)</h4>
             <div id="admin-content-list" class="space-y-2"></div>
@@ -1454,34 +1508,107 @@
 
     <!-- PWA Service Worker & Install Prompt -->
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then(() => console.log('Apna eMitra PWA Ready'))
-            .catch(err => console.error('SW Error:', err));
-        });
+     window.updateFormFieldsByCategory = function() {
+  const cat = document.getElementById('content-category').value;
+
+  const rules = {
+    jobs: {
+      show: ['organization', 'jobcategory', 'qualification', 'location', 'vacancies', 'lastdate', 'agelimit', 'salary', 'fee', 'url', 'file'],
+      labels: {
+        organization: 'Organization / Department (विभाग)',
+        lastdate: 'Last Date (अंतिम तिथि)',
+        url: 'Official Apply / Notification URL (HTTPS)',
+        file: 'Official Notification PDF (अधिकतम 10MB)'
       }
-
-      let deferredPrompt;
-      const installBtn = document.getElementById('pwa-install-btn');
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (installBtn) installBtn.style.display = 'inline-flex';
-      });
-
-      if (installBtn) {
-        installBtn.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === 'accepted') {
-            installBtn.style.display = 'none';
-          }
-          deferredPrompt = null;
-        });
+    },
+    privateJobs: {
+      show: ['organization', 'qualification', 'location', 'vacancies', 'lastdate', 'salary', 'url', 'file'],
+      labels: {
+        organization: 'Company Name (कंपनी का नाम)',
+        lastdate: 'Last Date (अंतिम तिथि)',
+        url: 'Company Apply Link (HTTPS)',
+        file: 'Job Brochure / Poster (अधिकतम 10MB)'
       }
+    },
+    admitCards: {
+      show: ['organization', 'jobcategory', 'lastdate', 'url', 'file'],
+      labels: {
+        organization: 'Exam Board / Department (बोर्ड का नाम)',
+        lastdate: 'Exam Date / Admit Card Date (परीक्षा तिथि)',
+        url: 'Admit Card Download Link (HTTPS)',
+        file: 'Exam Notice PDF (अधिकतम 10MB)'
+      }
+    },
+    results: {
+      show: ['organization', 'jobcategory', 'lastdate', 'url', 'file'],
+      labels: {
+        organization: 'Exam Board / Department (बोर्ड का नाम)',
+        lastdate: 'Result Declared Date (रिजल्ट तिथि)',
+        url: 'Result Check / Merit List URL (HTTPS)',
+        file: 'Result PDF / Cutoff List (अधिकतम 10MB)'
+      }
+    },
+    books: {
+      show: ['organization', 'qualification', 'url', 'file'],
+      labels: {
+        organization: 'Author / Publication (लेखक या प्रकाशन)',
+        qualification: 'Subject / Exam Name (विषय या परीक्षा का नाम)',
+        url: 'External Drive / Buy Link (वैकल्पिक HTTPS)',
+        file: 'Book / Notes PDF Upload (अधिकतम 10MB)'
+      }
+    },
+    schemes: {
+      show: ['organization', 'qualification', 'lastdate', 'url', 'file'],
+      labels: {
+        organization: 'Ministry / State Govt (मंत्रालय या राज्य सरकार)',
+        qualification: 'Required Documents / Eligibility (जरूरी दस्तावेज व पात्रता)',
+        lastdate: 'Last Date (यदि लागू हो)',
+        url: 'Official Scheme Portal Link (HTTPS)',
+        file: 'Scheme Guidelines PDF (अधिकतम 10MB)'
+      }
+    },
+    services: {
+      show: ['qualification', 'fee', 'url', 'file'],
+      labels: {
+        qualification: 'Required Documents (आवश्यक दस्तावेज)',
+        fee: 'Service Charge / Govt Fee (शुल्क विवरण)',
+        url: 'Service Portal Link (HTTPS)',
+        file: 'Sample Form / Guide PDF (अधिकतम 10MB)'
+      }
+    },
+    documents: {
+      show: ['qualification', 'url', 'file'],
+      labels: {
+        qualification: 'Required Supporting Documents (सहायक दस्तावेज)',
+        url: 'Official Portal Link (HTTPS)',
+        file: 'Document Format / Declaration PDF (अधिकतम 10MB)'
+      }
+    }
+  };
+
+  const allFields = ['organization', 'jobcategory', 'qualification', 'location', 'vacancies', 'lastdate', 'agelimit', 'salary', 'fee', 'url', 'file'];
+  const currentRule = rules[cat] || rules.jobs;
+
+  allFields.forEach(field => {
+    const wrap = document.getElementById('wrap-' + field);
+    if (wrap) {
+      if (currentRule.show.includes(field)) {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+    const lbl = document.getElementById('lbl-' + field);
+    if (lbl && currentRule.labels[field]) {
+      lbl.textContent = currentRule.labels[field];
+    }
+  });
+};
+
+// पेज लोड होते ही डिफ़ॉल्ट कैटेगरी सेट करें
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof updateFormFieldsByCategory === 'function') updateFormFieldsByCategory();
+});
     </script>
 </body>
 </html>
