@@ -418,7 +418,19 @@
             </div>
         </div>
     </section>
-
+<!-- Official Recruitment Portals (Loaded from Supabase job_sources) -->
+    <section id="official-portals" class="py-14 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-primary-900 font-bold uppercase tracking-wider text-xs bg-primary-100 px-3 py-1 rounded-full">आधिकारिक स्रोत</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">आधिकारिक भर्ती बोर्ड एवं जॉब पोर्टल्स</h2>
+                <p class="text-slate-600 text-sm mt-2">सीधे आधिकारिक वेबसाइटों और नोटिस बोर्ड पर जाकर भर्ती विज्ञापन, एडमिट कार्ड और रिजल्ट जांचें।</p>
+            </div>
+            <div id="public-job-sources-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <p class="text-sm text-slate-500 col-span-full text-center">आधिकारिक पोर्टल्स लोड हो रहे हैं...</p>
+            </div>
+        </div>
+    </section>
     <!-- FAQ Section -->
     <section class="py-16 bg-white border-t border-slate-200">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -573,7 +585,18 @@
               </div>
               <button id="admin-logout" type="button" class="bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl px-4 py-2 text-sm transition">Logout</button>
             </div>
-
+<!-- 0. Quick Official Notice Boards (For Admin Verification) -->
+            <div class="mb-6 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-bold text-emerald-900 text-base">
+                  <i class="fa-solid fa-bolt text-amber-500 mr-2"></i>Quick Notice-Board Checker (नई भर्ती तुरंत चेक करें)
+                </h4>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">Supabase: job_sources</span>
+              </div>
+              <div id="admin-quick-sources" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <p class="text-xs text-slate-500">पोर्टल्स लोड हो रहे हैं...</p>
+              </div>
+            </div>
             <!-- 1. Student Assistance Requests Viewer -->
             <div class="mb-8 bg-blue-50/70 border border-blue-200 rounded-2xl p-5">
               <div class="flex items-center justify-between mb-3">
@@ -1018,6 +1041,77 @@
           }
           notice("Content delete हो गया।");
           await loadAdminRows();
+            // Load Official Job Sources from Supabase (For Public Grid & Admin Quick Checker)
+      async function loadJobSources() {
+        const { data, error } = await supabase
+          .from('job_sources')
+          .select('*')
+          .eq('is_active', true)
+          .order('category', { ascending: true });
+
+        if (error) {
+          console.error("Job sources load error:", error);
+          return;
+        }
+        const sources = data || [];
+
+        // 1. Render Public Grid
+        const publicGrid = $("public-job-sources-grid");
+        if (publicGrid) {
+          publicGrid.innerHTML = sources.map(src => {
+            const official = httpsUrl(src.official_url) || "#";
+            const boards = Array.isArray(src.notice_board_urls) ? src.notice_board_urls : [];
+            const boardLinks = boards.map((bUrl, i) => {
+              const safeBoard = httpsUrl(bUrl);
+              if (!safeBoard) return "";
+              const label = boards.length > 1 ? `Notice Board ${i + 1}` : "Notice Board";
+              return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">${label} <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`;
+            }).join(" ");
+
+            return `
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-primary-900 px-2.5 py-0.5 rounded-full">${escape(src.category)}</span>
+                  <h3 class="font-bold text-slate-900 text-sm mt-2 leading-snug">${escape(src.organization)}</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${escape(src.source_type)}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                  <a href="${escape(official)}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-primary-900 hover:bg-primary-800 text-white font-bold px-2.5 py-1 rounded-lg transition">Official Site</a>
+                  ${boardLinks}
+                </div>
+              </div>
+            `;
+          }).join("") || '<p class="text-sm text-slate-500 col-span-full text-center">कोई पोर्टल उपलब्ध नहीं है।</p>';
+        }
+
+        // 2. Render Admin Quick Checker
+        const adminBox = $("admin-quick-sources");
+        if (adminBox) {
+          adminBox.innerHTML = sources.map(src => {
+            const boards = Array.isArray(src.notice_board_urls) ? src.notice_board_urls : [];
+            const buttons = boards.map((bUrl, idx) => {
+              const safeBoard = httpsUrl(bUrl);
+              if (!safeBoard) return "";
+              const btnName = boards.length > 1 ? `Link ${idx + 1}` : "Open Notice Board";
+              return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">${btnName} <i class="fa-solid fa-external-link-alt text-[9px]"></i></a>`;
+            }).join(" ");
+
+            return `
+              <div class="bg-white border border-emerald-200 rounded-xl p-3 flex flex-col justify-between shadow-sm">
+                <div>
+                  <span class="text-[10px] font-bold text-emerald-800 uppercase">${escape(src.category)}</span>
+                  <div class="font-bold text-slate-900 text-xs mt-0.5">${escape(src.organization)}</div>
+                </div>
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  ${buttons}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      loadJobSources();
           await loadPublicContent();
         }
       });
