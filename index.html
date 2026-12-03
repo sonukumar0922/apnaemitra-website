@@ -283,28 +283,7 @@
         </div>
     </section>
 
-    <!-- Supabase-driven Services, Documents and Books -->
-    <section id="digital-services" class="py-16 bg-white border-t border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div>
-          <div class="mb-6">
-              <span class="text-emerald-700 font-bold uppercase tracking-wider text-xs bg-emerald-100 px-3 py-1 rounded-full" data-translate="sec_services_tag">डिजिटल सहायता</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3" data-translate="sec_services_title">सेवाएं एवं दस्तावेज मार्गदर्शन (Services & Documents)</h2>
-              <p class="text-sm text-slate-600 mt-2" data-translate="sec_services_desc">Admin द्वारा प्रकाशित सेवाएं और दस्तावेज मार्गदर्शन। संवेदनशील मूल दस्तावेज सार्वजनिक रूप से साझा न करें।</p>
-          </div>
-          <div id="services-public-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"><p class="text-sm text-slate-500">Services लोड हो रही हैं...</p></div>
-        </div>
-        <div>
-          <div class="mb-6">
-              <span class="text-primary-900 font-bold uppercase tracking-wider text-xs bg-primary-50 px-3 py-1 rounded-full" data-translate="sec_books_tag">अध्ययन सामग्री</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3" data-translate="sec_books_title">किताबें और नोट्स (Books & Study Material)</h2>
-              <p class="text-sm text-slate-600 mt-2" data-translate="sec_books_desc">प्रतियोगी परीक्षाओं के लिए उपयोगी किताबें और अध्ययन सामग्री।</p>
-          </div>
-          <div id="books-public-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"><p class="text-sm text-slate-500">Books लोड हो रही हैं...</p></div>
-        </div>
-      </div>
-    </section>
-
+   <!-- Supabase-driven Services, Documents and Books -->
     <!-- Government Schemes & Documents -->
     <section id="schemes" class="py-16 bg-slate-100 border-t border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -614,15 +593,16 @@
   <input id="content-id" type="hidden">
   
   <label class="text-sm font-semibold text-slate-700">Category (श्रेणी)
-    <select id="content-category" onchange="updateFormFieldsByCategory()" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50">
+   <select id="content-category" onchange="updateFormFieldsByCategory()" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50">
       <option value="jobs">Government Job (सरकारी नौकरी)</option>
       <option value="privateJobs">Private Job (प्राइवेट नौकरी)</option>
       <option value="admitCards">Admit Card (एडमिट कार्ड)</option>
       <option value="results">Result (रिजल्ट)</option>
+      <option value="currentAffairs">Monthly Current Affairs (मासिक करेंट अफेयर्स)</option>
+      <option value="books">Books / Study Material (किताबें एवं नोट्स)</option>
       <option value="schemes">Government Scheme (सरकारी योजना)</option>
       <option value="services">Service (डिजिटल सेवा)</option>
       <option value="documents">Document Guide (दस्तावेज गाइड)</option>
-      <option value="books">Books / Study Material (किताबें)</option>
     </select>
   </label>
 
@@ -703,6 +683,16 @@
     <button id="content-reset" type="button" onclick="setTimeout(updateFormFieldsByCategory, 50)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl px-6 py-3 transition">Clear Form</button>
   </div>
 </form>
+              currentAffairs: {
+      show: ['organization', 'qualification', 'lastdate', 'url', 'file'],
+      labels: {
+        organization: 'Month & Year (उदाहरण: December 2026)',
+        qualification: 'Exam Focus (उदाहरण: SSC, RPSC, Banking, All Exams)',
+        lastdate: 'Published Date (जारी तिथि)',
+        url: 'Official / Purchase / Drive Link (वैकल्पिक HTTPS)',
+        file: 'Current Affairs PDF Upload (अधिकतम 10MB)'
+      }
+    },
             <!-- 3. Published / Draft Content List -->
             <h4 class="font-bold text-slate-900 text-base mb-3">प्रकाशित एवं ड्राफ्ट सामग्री (Manage Content)</h4>
             <div id="admin-content-list" class="space-y-2"></div>
@@ -1214,7 +1204,9 @@
           }).join("") || '<p class="text-sm text-slate-500">अभी कोई सामग्री प्रकाशित नहीं है।</p>';
         };
       renderSimple("services-public-grid", rows.filter(x => x.category === "services" || x.category === "documents"));
-        renderSimple("books-public-grid", rows.filter(x => x.category === "books"));
+       renderSimple("services-public-grid", rows.filter(x => x.category === "services" || x.category === "documents"));
+        window.adminStudyItems = rows.filter(x => x.category === "books" || x.category === "currentAffairs");
+        if (typeof window.renderCombinedStudyGrid === 'function') window.renderCombinedStudyGrid('all');
       }
 
       // Load Official Job Sources from Supabase (For Public Grid & Admin Quick Checker)
@@ -1286,7 +1278,113 @@
           }).join("");
         }
       }
+window.govtStudyPortals = [];
+      window.adminStudyItems = [];
 
+      window.renderCombinedStudyGrid = function(filterType = 'all') {
+        const host = $("books-public-grid");
+        if (!host) return;
+
+        let combined = [];
+
+        // 1. Admin द्वारा अपलोड की गई Books और Monthly Current Affairs
+        (window.adminStudyItems || []).forEach(x => {
+          if (filterType === 'all' || filterType === x.category) {
+            const isCA = x.category === 'currentAffairs';
+            const link = httpsUrl(x.file_url || x.official_url);
+            combined.push(`
+              <article class="bg-slate-50 border ${isCA ? 'border-emerald-300' : 'border-slate-200'} rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                <div>
+                  <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${isCA ? 'bg-emerald-100 text-emerald-800' : 'bg-primary-100 text-primary-900'}">
+                    ${isCA ? '📅 Monthly Current Affairs' : '📚 Book / Study Material'}
+                  </span>
+                  <h3 class="font-bold text-slate-900 text-base mt-2.5">${escape(x.title)}</h3>
+                  ${x.organization ? `<p class="text-xs font-semibold text-emerald-700 mt-1">${escape(x.organization)}</p>` : ''}
+                  <p class="text-xs text-slate-600 mt-2 whitespace-pre-line leading-relaxed">${escape(x.description)}</p>
+                  ${x.qualification ? `<p class="text-[11px] text-slate-500 mt-2 font-medium">उपयोगी: ${escape(x.qualification)}</p>` : ''}
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200/70">
+                  ${link ? `<a class="inline-flex items-center gap-1.5 bg-primary-900 hover:bg-primary-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition" href="${escape(link)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-file-arrow-down"></i> PDF देखें / डाउनलोड करें</a>` : '<span class="text-xs text-slate-400">लिंक जल्द उपलब्ध होगा</span>'}
+                </div>
+              </article>
+            `);
+          }
+        });
+
+        // 2. Supabase से आने वाले आधिकारिक मुफ़्त स्टडी पोर्टल्स (NCERT, PIB, NDLI आदि)
+        (window.govtStudyPortals || []).forEach(p => {
+          if (filterType === 'all' || filterType === 'study_portal') {
+            const link = httpsUrl(p.official_url) || '#';
+            combined.push(`
+              <article class="bg-blue-50/50 border border-blue-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                <div>
+                  <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-primary-900">
+                    🏛️ ${escape(p.category)} (Official)
+                  </span>
+                  <h3 class="font-bold text-slate-900 text-base mt-2.5">${escape(p.title)}</h3>
+                  <p class="text-xs text-slate-600 mt-2 leading-relaxed">${escape(p.description)}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-blue-100">
+                  <a class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition" href="${escape(link)}" target="_blank" rel="noopener noreferrer">आधिकारिक पोर्टल खोलें <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
+                </div>
+              </article>
+            `);
+          }
+        });
+
+        host.innerHTML = combined.join("") || '<p class="text-sm text-slate-500 col-span-full">इस श्रेणी में अभी कोई सामग्री उपलब्ध नहीं है।</p>';
+      };
+
+      window.filterStudyMaterials = function(type, btnEl) {
+        document.querySelectorAll('.study-tab-btn').forEach(b => {
+          b.className = "study-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition";
+        });
+        if (btnEl) {
+          btnEl.className = "study-tab-btn bg-primary-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition";
+        }
+        window.renderCombinedStudyGrid(type);
+      };
+
+      async function loadPublicResources() {
+        const { data, error } = await supabase
+          .from('public_resources')
+          .select('*')
+          .eq('is_active', true)
+          .order('created_at', { ascending: true });
+
+        if (error) {
+          console.error("Public resources load error:", error);
+          return;
+        }
+        const items = data || [];
+
+        // Render Govt Services Portals
+        const servicesGrid = $("govt-services-portals-grid");
+        if (servicesGrid) {
+          const serviceItems = items.filter(x => x.resource_type === 'govt_service');
+          servicesGrid.innerHTML = serviceItems.map(srv => {
+            const link = httpsUrl(srv.official_url) || '#';
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${escape(srv.category)}</span>
+                  <h3 class="font-bold text-slate-900 text-sm mt-2">${escape(srv.title)}</h3>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escape(srv.description)}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200/70">
+                  <a href="${escape(link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-primary-900 hover:text-emerald-700 inline-flex items-center gap-1">आधिकारिक पोर्टल पर जाएं <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // Store Study Portals & Render Combined Grid
+        window.govtStudyPortals = items.filter(x => x.resource_type === 'study_portal');
+        window.renderCombinedStudyGrid('all');
+      }
+
+      loadPublicResources();
       loadJobSources();
       loadPublicContent();
     </script>
