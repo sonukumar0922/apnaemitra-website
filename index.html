@@ -1043,81 +1043,7 @@
           await loadAdminRows();
           await loadPublicContent();
         }
-      });
-            // Load Official Job Sources from Supabase (For Public Grid & Admin Quick Checker)
-      async function loadJobSources() {
-        const { data, error } = await supabase
-          .from('job_sources')
-          .select('*')
-          .eq('is_active', true)
-          .order('category', { ascending: true });
-
-        if (error) {
-          console.error("Job sources load error:", error);
-          return;
-        }
-        const sources = data || [];
-
-        // 1. Render Public Grid
-        const publicGrid = $("public-job-sources-grid");
-        if (publicGrid) {
-          publicGrid.innerHTML = sources.map(src => {
-            const official = httpsUrl(src.official_url) || "#";
-            const boards = Array.isArray(src.notice_board_urls) ? src.notice_board_urls : [];
-            const boardLinks = boards.map((bUrl, i) => {
-              const safeBoard = httpsUrl(bUrl);
-              if (!safeBoard) return "";
-              const label = boards.length > 1 ? `Notice Board ${i + 1}` : "Notice Board";
-              return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">${label} <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`;
-            }).join(" ");
-
-            return `
-              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-primary-900 px-2.5 py-0.5 rounded-full">${escape(src.category)}</span>
-                  <h3 class="font-bold text-slate-900 text-sm mt-2 leading-snug">${escape(src.organization)}</h3>
-                  <p class="text-[11px] text-slate-500 mt-0.5">${escape(src.source_type)}</p>
-                </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
-                  <a href="${escape(official)}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-primary-900 hover:bg-primary-800 text-white font-bold px-2.5 py-1 rounded-lg transition">Official Site</a>
-                  ${boardLinks}
-                </div>
-              </div>
-            `;
-          }).join("") || '<p class="text-sm text-slate-500 col-span-full text-center">कोई पोर्टल उपलब्ध नहीं है।</p>';
-        }
-
-        // 2. Render Admin Quick Checker
-        const adminBox = $("admin-quick-sources");
-        if (adminBox) {
-          adminBox.innerHTML = sources.map(src => {
-            const boards = Array.isArray(src.notice_board_urls) ? src.notice_board_urls : [];
-            const buttons = boards.map((bUrl, idx) => {
-              const safeBoard = httpsUrl(bUrl);
-              if (!safeBoard) return "";
-              const btnName = boards.length > 1 ? `Link ${idx + 1}` : "Open Notice Board";
-              return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">${btnName} <i class="fa-solid fa-external-link-alt text-[9px]"></i></a>`;
-            }).join(" ");
-
-            return `
-              <div class="bg-white border border-emerald-200 rounded-xl p-3 flex flex-col justify-between shadow-sm">
-                <div>
-                  <span class="text-[10px] font-bold text-emerald-800 uppercase">${escape(src.category)}</span>
-                  <div class="font-bold text-slate-900 text-xs mt-0.5">${escape(src.organization)}</div>
-                </div>
-                <div class="mt-2.5 flex flex-wrap gap-1.5">
-                  ${buttons}
-                </div>
-              </div>
-            `;
-          }).join("");
-        }
-      }
-
-      loadJobSources();
-          await loadPublicContent();
-      });
-
+      });    
       $("content-reset").addEventListener("click", () => {
         $("content-form").reset();
         $("content-id").value = "";
@@ -1127,7 +1053,6 @@
       $("content-form").addEventListener("submit", async e => {
         e.preventDefault();
         if (!currentAdmin) return notice("पहले Admin Login करें।", true);
-
         const title = clean($("content-title").value);
         const url = clean($("content-url").value);
         if (!title) return notice("Title आवश्यक है।", true);
