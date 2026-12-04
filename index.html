@@ -284,6 +284,49 @@
     </section>
 
    <!-- Supabase-driven Services, Documents and Books -->
+    <section id="digital-services" class="py-16 bg-white border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        
+        <!-- Part A: Citizen & Govt Services Portals + Admin Guides -->
+        <div>
+          <div class="mb-6">
+              <span class="text-emerald-700 font-bold uppercase tracking-wider text-xs bg-emerald-100 px-3 py-1 rounded-full" data-translate="sec_services_tag">डिजिटल सहायता</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3" data-translate="sec_services_title">सरकारी सेवाएं एवं दस्तावेज पोर्टल्स (Services & Documents)</h2>
+              <p class="text-sm text-slate-600 mt-2" data-translate="sec_services_desc">आधिकारिक नागरिक सेवा पोर्टल्स और दस्तावेज मार्गदर्शन। संवेदनशील मूल दस्तावेज सार्वजनिक रूप से साझा न करें।</p>
+          </div>
+          
+          <!-- Official Govt Services Grid (From public_resources) -->
+          <div id="govt-services-portals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+          
+          <!-- Admin Published Services & Document Guides -->
+          <div id="services-public-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- Part B: Competitive Books, Study Material & Monthly Current Affairs -->
+        <div class="pt-10 border-t border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+              <div>
+                  <span class="text-primary-900 font-bold uppercase tracking-wider text-xs bg-primary-50 px-3 py-1 rounded-full" data-translate="sec_books_tag">अध्ययन सामग्री</span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3" data-translate="sec_books_title">किताबें, नोट्स एवं मासिक करेंट अफेयर्स (Books & Current Affairs)</h2>
+                  <p class="text-sm text-slate-600 mt-2" data-translate="sec_books_desc">प्रतियोगी परीक्षाओं के लिए उपयोगी किताबें, PDF नोट्स, मासिक करेंट अफेयर्स और आधिकारिक अध्ययन पोर्टल।</p>
+              </div>
+              
+              <!-- Filter Tabs -->
+              <div class="flex flex-wrap gap-2" id="study-filter-tabs">
+                  <button type="button" onclick="filterStudyMaterials('all', this)" class="study-tab-btn bg-primary-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">सभी (All)</button>
+                  <button type="button" onclick="filterStudyMaterials('currentAffairs', this)" class="study-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">📅 Monthly Current Affairs</button>
+                  <button type="button" onclick="filterStudyMaterials('books', this)" class="study-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">📚 Books & PDFs</button>
+                  <button type="button" onclick="filterStudyMaterials('study_portal', this)" class="study-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">🏛️ Govt Study Portals</button>
+              </div>
+          </div>
+
+          <div id="books-public-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <p class="text-sm text-slate-500">अध्ययन सामग्री लोड हो रही है...</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
     <!-- Government Schemes & Documents -->
     <section id="schemes" class="py-16 bg-slate-100 border-t border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -683,16 +726,7 @@
     <button id="content-reset" type="button" onclick="setTimeout(updateFormFieldsByCategory, 50)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl px-6 py-3 transition">Clear Form</button>
   </div>
 </form>
-              currentAffairs: {
-      show: ['organization', 'qualification', 'lastdate', 'url', 'file'],
-      labels: {
-        organization: 'Month & Year (उदाहरण: December 2026)',
-        qualification: 'Exam Focus (उदाहरण: SSC, RPSC, Banking, All Exams)',
-        lastdate: 'Published Date (जारी तिथि)',
-        url: 'Official / Purchase / Drive Link (वैकल्पिक HTTPS)',
-        file: 'Current Affairs PDF Upload (अधिकतम 10MB)'
-      }
-    },
+              
             <!-- 3. Published / Draft Content List -->
             <h4 class="font-bold text-slate-900 text-base mb-3">प्रकाशित एवं ड्राफ्ट सामग्री (Manage Content)</h4>
             <div id="admin-content-list" class="space-y-2"></div>
@@ -1203,8 +1237,7 @@
             return `<article class="bg-slate-50 border border-slate-200 rounded-2xl p-5"><h3 class="font-bold text-slate-900">${escape(x.title)}</h3><p class="text-sm text-slate-600 mt-2 whitespace-pre-line">${escape(x.description)}</p>${x.qualification ? `<p class="text-xs text-slate-500 mt-2">${escape(x.qualification)}</p>` : ""}${link ? `<a class="inline-block mt-4 text-sm font-bold text-emerald-700 underline" href="${escape(link)}" target="_blank" rel="noopener noreferrer">Open / Download</a>` : ""}</article>`;
           }).join("") || '<p class="text-sm text-slate-500">अभी कोई सामग्री प्रकाशित नहीं है।</p>';
         };
-      renderSimple("services-public-grid", rows.filter(x => x.category === "services" || x.category === "documents"));
-       renderSimple("services-public-grid", rows.filter(x => x.category === "services" || x.category === "documents"));
+          renderSimple("services-public-grid", rows.filter(x => x.category === "services" || x.category === "documents"));
         window.adminStudyItems = rows.filter(x => x.category === "books" || x.category === "currentAffairs");
         if (typeof window.renderCombinedStudyGrid === 'function') window.renderCombinedStudyGrid('all');
       }
@@ -1736,6 +1769,16 @@ window.govtStudyPortals = [];
         lastdate: 'Result Declared Date (रिजल्ट तिथि)',
         url: 'Result Check / Merit List URL (HTTPS)',
         file: 'Result PDF / Cutoff List (अधिकतम 10MB)'
+      }
+    },
+      currentAffairs: {
+      show: ['organization', 'qualification', 'lastdate', 'url', 'file'],
+      labels: {
+        organization: 'Month & Year (उदाहरण: December 2026)',
+        qualification: 'Exam Focus (उदाहरण: SSC, RPSC, Banking, All Exams)',
+        lastdate: 'Published Date (जारी तिथि)',
+        url: 'Official / Purchase / Drive Link (वैकल्पिक HTTPS)',
+        file: 'Current Affairs PDF Upload (अधिकतम 10MB)'
       }
     },
     books: {
