@@ -181,16 +181,25 @@
                 एक ही जगह पाएं सभी आधिकारिक भर्ती बोर्ड पोर्टल्स, प्रतियोगी परीक्षाओं की किताबें व मासिक करेंट अफेयर्स, सरकारी दस्तावेज पोर्टल्स और घर बैठे फॉर्म भरने की ऑनलाइन सहायता।
             </p>
 
-            <!-- Instant Global Search Bar -->
-            <div class="max-w-3xl mx-auto bg-white p-2 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-2">
-                <div class="flex-1 flex items-center px-4 py-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3"></i>
-                    <input type="text" id="global-search-input" placeholder="पोर्टल, किताब, करेंट अफेयर्स या दस्तावेज खोजें (जैसे: SSC, NCERT, Aadhaar)..." class="w-full bg-transparent text-slate-900 focus:outline-none text-sm sm:text-base font-medium placeholder:text-slate-400" data-translate-placeholder="search_placeholder">
-                </div>
-                <button onclick="handleGlobalSearch()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
-                    <span data-translate="search_btn">खोजें</span> <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
+           <!-- Instant Global Search Bar with Live Dropdown -->
+<div class="max-w-3xl mx-auto relative z-30">
+    <div class="bg-white p-2 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-2">
+        <div class="flex-1 flex items-center px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 focus-within:border-emerald-500 transition">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3"></i>
+            <input type="text" id="global-search-input" autocomplete="off" placeholder="पोर्टल, किताब, करेंट अफेयर्स या दस्तावेज खोजें (जैसे: SSC, NCERT, Aadhaar)..." class="w-full bg-transparent text-slate-900 focus:outline-none text-sm sm:text-base font-medium placeholder:text-slate-400" data-translate-placeholder="search_placeholder">
+            <button type="button" id="clear-search-btn" onclick="clearGlobalSearch()" class="hidden text-slate-400 hover:text-slate-700 ml-2" title="Clear">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <button type="button" onclick="handleGlobalSearch(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+            <span data-translate="search_btn">खोजें</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+
+    <!-- Live Search Results Dropdown -->
+    <div id="live-search-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 max-h-80 overflow-y-auto text-left p-3 space-y-1.5">
+    </div>
+</div>
 
             <!-- Quick Section Jump Pills -->
             <div class="mt-10 flex flex-wrap justify-center gap-2.5 sm:gap-3">
@@ -1330,42 +1339,140 @@
 
     <!-- Global Search, Language Switcher, Form Fields & PWA -->
     <script>
-        function handleGlobalSearch() {
-            const query = document.getElementById('global-search-input').value.trim().toLowerCase();
+       function clearGlobalSearch() {
+    const input = document.getElementById('global-search-input');
+    input.value = '';
+    document.getElementById('clear-search-btn').classList.add('hidden');
+    document.getElementById('live-search-dropdown').classList.add('hidden');
+    handleGlobalSearch(false);
+}
 
-            // 1. Filter Official Recruitment Portals
-            if (typeof window.renderJobSourcesGrid === 'function') {
-                const filteredSources = (window.allJobSources || []).filter(s =>
-                    (s.category || '').toLowerCase().includes(query) ||
-                    (s.organization || '').toLowerCase().includes(query) ||
-                    (s.source_type || '').toLowerCase().includes(query)
-                );
-                window.renderJobSourcesGrid(filteredSources);
-            }
+function handleGlobalSearch(shouldScroll = false) {
+    const input = document.getElementById('global-search-input');
+    const query = input.value.trim().toLowerCase();
+    const clearBtn = document.getElementById('clear-search-btn');
+    const dropdown = document.getElementById('live-search-dropdown');
 
-            // 2. Filter Books & Current Affairs
-            if (typeof window.renderCombinedStudyGrid === 'function') {
-                window.renderCombinedStudyGrid('all', query);
-            }
+    if (clearBtn) clearBtn.classList.toggle('hidden', query === '');
 
-            // 3. Filter Govt Services Portals
-            if (typeof window.renderGovtServicesPortals === 'function') {
-                const filteredServices = (window.allGovtServices || []).filter(srv =>
-                    (srv.category || '').toLowerCase().includes(query) ||
-                    (srv.title || '').toLowerCase().includes(query) ||
-                    (srv.description || '').toLowerCase().includes(query)
-                );
-                window.renderGovtServicesPortals(filteredServices);
-            }
+    // 1. Filter Official Recruitment Portals
+    const filteredSources = (window.allJobSources || []).filter(s =>
+        (s.category || '').toLowerCase().includes(query) ||
+        (s.organization || '').toLowerCase().includes(query) ||
+        (s.source_type || '').toLowerCase().includes(query)
+    );
+    if (typeof window.renderJobSourcesGrid === 'function') {
+        window.renderJobSourcesGrid(filteredSources);
+    }
 
+    // 2. Filter Books & Current Affairs
+    if (typeof window.renderCombinedStudyGrid === 'function') {
+        window.renderCombinedStudyGrid('all', query);
+    }
+    const filteredStudy = [
+        ...(window.adminStudyItems || []),
+        ...(window.govtStudyPortals || [])
+    ].filter(item =>
+        (item.title || '').toLowerCase().includes(query) ||
+        (item.description || '').toLowerCase().includes(query) ||
+        (item.category || '').toLowerCase().includes(query) ||
+        (item.organization || '').toLowerCase().includes(query)
+    );
+
+    // 3. Filter Govt Services Portals
+    const filteredServices = (window.allGovtServices || []).filter(srv =>
+        (srv.category || '').toLowerCase().includes(query) ||
+        (srv.title || '').toLowerCase().includes(query) ||
+        (srv.description || '').toLowerCase().includes(query)
+    );
+    if (typeof window.renderGovtServicesPortals === 'function') {
+        window.renderGovtServicesPortals(filteredServices);
+    }
+
+    // यदि सर्च खाली है तो ड्रॉपडाउन छुपाएं
+    if (!query) {
+        dropdown.classList.add('hidden');
+        return;
+    }
+
+    // Live Dropdown में टॉप परिणाम दिखाएं
+    let resultsHtml = '';
+
+    filteredSources.slice(0, 4).forEach(s => {
+        resultsHtml += `
+            <a href="${s.official_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 hover:bg-blue-50 rounded-xl transition">
+                <div>
+                    <span class="text-[10px] font-bold bg-primary-100 text-primary-900 px-2 py-0.5 rounded-full">भर्ती पोर्टल</span>
+                    <p class="text-xs font-bold text-slate-900 mt-1">${s.organization}</p>
+                </div>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-primary-900"></i>
+            </a>`;
+    });
+
+    filteredStudy.slice(0, 4).forEach(st => {
+        const link = st.file_url || st.official_url || '#books-section';
+        const isExternal = link.startsWith('http');
+        resultsHtml += `
+            <a href="${link}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="flex items-center justify-between p-2.5 hover:bg-emerald-50 rounded-xl transition">
+                <div>
+                    <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">किताबें / करेंट अफेयर्स</span>
+                    <p class="text-xs font-bold text-slate-900 mt-1">${st.title}</p>
+                </div>
+                <i class="fa-solid fa-book-open text-xs text-emerald-700"></i>
+            </a>`;
+    });
+
+    filteredServices.slice(0, 4).forEach(srv => {
+        resultsHtml += `
+            <a href="${srv.official_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 hover:bg-amber-50 rounded-xl transition">
+                <div>
+                    <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">सरकारी सेवा / दस्तावेज</span>
+                    <p class="text-xs font-bold text-slate-900 mt-1">${srv.title}</p>
+                </div>
+                <i class="fa-solid fa-id-card text-xs text-amber-700"></i>
+            </a>`;
+    });
+
+    if (!resultsHtml) {
+        resultsHtml = `<p class="text-xs text-slate-500 text-center py-3">"${query}" से संबंधित कोई सीधा परिणाम नहीं मिला। नीचे सेक्शन में देखें या WhatsApp पर पूछें।</p>`;
+    }
+
+    dropdown.innerHTML = resultsHtml;
+    dropdown.classList.remove('hidden');
+
+    // "खोजें" बटन दबाने पर उस सेक्शन पर स्क्रॉल करें जहाँ मैच मिला है
+    if (shouldScroll) {
+        dropdown.classList.add('hidden');
+        if (filteredSources.length > 0) {
             document.getElementById('official-portals').scrollIntoView({ behavior: 'smooth' });
+        } else if (filteredStudy.length > 0) {
+            document.getElementById('books-section').scrollIntoView({ behavior: 'smooth' });
+        } else if (filteredServices.length > 0) {
+            document.getElementById('govt-services-section').scrollIntoView({ behavior: 'smooth' });
         }
+    }
+}
 
-        document.getElementById('global-search-input')?.addEventListener('keyup', function(e) {
-            if (e.key === 'Enter' || this.value.trim() === '') {
-                handleGlobalSearch();
-            }
-        });
+// टाइप करते ही लाइव परिणाम दिखाएं
+document.getElementById('global-search-input')?.addEventListener('input', function() {
+    handleGlobalSearch(false);
+});
+
+document.getElementById('global-search-input')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        handleGlobalSearch(true);
+    }
+});
+
+// सर्च बॉक्स के बाहर क्लिक करने पर ड्रॉपडाउन बंद करें
+document.addEventListener('click', function(e) {
+    const searchContainer = document.getElementById('global-search-input')?.closest('.max-w-3xl');
+    const dropdown = document.getElementById('live-search-dropdown');
+    if (searchContainer && dropdown && !searchContainer.contains(e.target)) {
+        dropdown.classList.add('hidden');
+    }
+});
 
         const translations = {
             hi: {
@@ -1571,5 +1678,18 @@
             deferredPrompt = null;
         });
     </script>
+    <!-- Floating WhatsApp Button -->
+<a href="https://wa.me/918058331989?text=Namaste%2C%20mujhe%20Apna%20eMitra%20se%20sahayata%20chahiye."
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Chat on WhatsApp"
+   class="fixed bottom-5 right-5 z-50 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2.5 transition-transform hover:scale-105 group border-2 border-white">
+    <i class="fa-brands fa-whatsapp text-2xl"></i>
+    <span class="hidden sm:inline text-xs font-extrabold tracking-wide" data-translate="whatsapp_support">व्हाट्सएप सहायता</span>
+    <span class="absolute -top-1 -right-1 flex h-3 w-3">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400"></span>
+    </span>
+</a>
 </body>
 </html>
