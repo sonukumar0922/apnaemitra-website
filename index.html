@@ -414,24 +414,33 @@
                     <div>
                         <input type="text" id="assist-utr" placeholder="UPI Transaction ID / UTR नंबर (पेमेंट के बाद)" data-translate-placeholder="ph_utr" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary-900">
                     </div>
-                    <button type="submit" id="assist-submit-btn" class="w-full bg-primary-900 hover:bg-primary-800 text-white font-bold py-3 rounded-xl transition text-xs shadow-md" data-translate="btn_submit_form">फॉर्म व डॉक्यूमेंट सबमिट करें</button>
-                    <p id="assist-feedback" class="text-xs font-semibold text-center hidden"></p>
+                <button type="submit" id="assist-submit-btn" class="w-full bg-primary-900 hover:bg-primary-800 text-white font-bold py-3 rounded-xl transition text-xs shadow-md" data-translate="btn_submit_form">फॉर्म व डॉक्यूमेंट सबमिट करें</button>
+                    
+                    <div id="assist-feedback-box" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2.5">
+                        <p id="assist-feedback" class="text-xs font-bold text-emerald-800"></p>
+                        <a id="assist-wa-confirm-btn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs shadow transition">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>WhatsApp पर विवरण भेजें (Confirm)</span>
+                        </a>
+                    </div>
                 </form>
 
-                <!-- Application Status Tracker Box -->
-                <div class="mt-5 pt-4 border-t border-slate-200">
-                    <h4 class="text-xs font-extrabold text-primary-900 mb-2 flex items-center gap-1.5">
-                        <i class="fa-solid fa-magnifying-glass-chart text-emerald-600"></i>
-                        <span data-translate="track_heading">अपना फॉर्म स्टेटस जांचें (Track Status)</span>
-                    </h4>
-                    <div class="flex gap-2">
-                        <input type="tel" id="track-phone-input" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर..." data-translate-placeholder="ph_track_phone" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary-900">
-                        <button type="button" id="track-status-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm" data-translate="btn_check_status">जांचें</button>
-                    </div>
-                    <div id="track-status-result" class="mt-3 space-y-2 hidden"></div>
-                </div>
-            </div>
+             <!-- Application Status Tracker Box -->
+<div class="mt-5 pt-4 border-t border-slate-200">
+    <h4 class="text-xs font-extrabold text-primary-900 mb-2 flex items-center gap-1.5">
+        <i class="fa-solid fa-magnifying-glass-chart text-emerald-600"></i>
+        <span data-translate="track_heading">अपना फॉर्म स्टेटस जांचें (Track Status)</span>
+    </h4>
+    <div class="space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="tel" id="track-phone-input" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर..." data-translate-placeholder="ph_track_phone" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary-900">
+            <input type="text" id="track-name-input" placeholder="आवेदक के नाम के पहले 3 अक्षर..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary-900">
         </div>
+        <button type="button" id="track-status-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm" data-translate="btn_check_status">स्टेटस जांचें</button>
+    </div>
+    <div id="track-status-result" class="mt-3 space-y-2 hidden"></div>
+</div>
     </section>
 
     <!-- FAQ Section -->
@@ -766,106 +775,129 @@
         }
       });
 
-      // Assistance Form Submission
-      $("assistance-form").addEventListener("submit", async e => {
-        e.preventDefault();
-        const btn = $("assist-submit-btn");
-        const feedback = $("assist-feedback");
-        btn.disabled = true;
-        btn.textContent = "अपलोड व सबमिट हो रहा है...";
+// Assistance Form Submission with Instant WhatsApp Confirmation
+$("assistance-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("assist-submit-btn");
+  const feedbackBox = $("assist-feedback-box");
+  const feedback = $("assist-feedback");
+  const waBtn = $("assist-wa-confirm-btn");
 
-        try {
-          const student_name = clean($("assist-name").value);
-          const mobile_number = clean($("assist-phone").value);
-          const form_name = clean($("assist-service").value);
-          const utr_number = clean($("assist-utr").value);
-          let document_url = "";
+  btn.disabled = true;
+  btn.textContent = "अपलोड व सबमिट हो रहा है...";
+  feedbackBox.classList.add("hidden");
 
-          const docFile = $("assist-doc").files[0];
-          if (docFile) {
-            if (docFile.size > 10 * 1024 * 1024) {
-              throw new Error("फाइल 10MB से छोटी होनी चाहिए।");
-            }
-            const filePath = `student-docs/${Date.now()}-${docFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-            const { error: upErr } = await supabase.storage.from('portal-files').upload(filePath, docFile);
-            if (upErr) throw upErr;
-            const { data: pubData } = supabase.storage.from('portal-files').getPublicUrl(filePath);
-            document_url = pubData.publicUrl;
-          }
+  try {
+    const student_name = clean($("assist-name").value);
+    const mobile_number = clean($("assist-phone").value);
+    const form_name = clean($("assist-service").value);
+    const utr_number = clean($("assist-utr").value);
+    let document_url = "";
 
-          const { error } = await supabase
-            .from('form_submissions')
-            .insert([{
-              student_name,
-              mobile_number,
-              form_name,
-              utr_number,
-              payment_status: utr_number ? 'UTR Submitted' : 'Pending',
-              document_url
-            }]);
+    const docFile = $("assist-doc").files[0];
+    if (docFile) {
+      if (docFile.size > 10 * 1024 * 1024) {
+        throw new Error("फाइल 10MB से छोटी होनी चाहिए।");
+      }
+      const filePath = `student-docs/${Date.now()}-${docFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const { error: upErr } = await supabase.storage.from('portal-files').upload(filePath, docFile);
+      if (upErr) throw upErr;
+      const { data: pubData } = supabase.storage.from('portal-files').getPublicUrl(filePath);
+      document_url = pubData.publicUrl;
+    }
 
-          if (error) throw error;
+    const { error } = await supabase
+      .from('form_submissions')
+      .insert([{
+        student_name,
+        mobile_number,
+        form_name,
+        utr_number,
+        payment_status: utr_number ? 'UTR Submitted' : 'Pending',
+        document_url
+      }]);
 
-          feedback.className = "text-xs font-semibold text-center text-emerald-700 mt-2";
-          feedback.textContent = `धन्यवाद ${student_name}! आपका अनुरोध और डॉक्यूमेंट प्राप्त हो गया है।`;
-          e.target.reset();
-        } catch (err) {
-          feedback.className = "text-xs font-semibold text-center text-red-600 mt-2";
-          feedback.textContent = "त्रुटि: " + err.message;
-        } finally {
-          feedback.classList.remove("hidden");
-          btn.disabled = false;
-          btn.textContent = "फॉर्म व डॉक्यूमेंट सबमिट करें";
-        }
-      });
+    if (error) throw error;
 
-      // Application Status Tracker
-      $("track-status-btn").addEventListener("click", async () => {
-        const phone = clean($("track-phone-input").value);
-        const resultBox = $("track-status-result");
-        if (!/^[0-9]{10}$/.test(phone)) {
-          resultBox.classList.remove("hidden");
-          resultBox.innerHTML = `<p class="text-xs text-red-600 font-semibold">कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।</p>`;
-          return;
-        }
+    // WhatsApp के लिए ऑटो-फिल्ड मैसेज तैयार करें
+    const waMessage = `Namaste Apna eMitra,%0AMaine website par online form apply kiya hai:%0A• *Naam:* ${encodeURIComponent(student_name)}%0A• *Mobile:* ${encodeURIComponent(mobile_number)}%0A• *Form/Seva:* ${encodeURIComponent(form_name)}%0A• *UTR/Payment:* ${encodeURIComponent(utr_number || 'Pending')}%0AKripya aage ki prakriya batayein.`;
+    waBtn.href = `https://wa.me/918058331989?text=${waMessage}`;
+    waBtn.classList.remove("hidden");
 
-        resultBox.classList.remove("hidden");
-        resultBox.innerHTML = `<p class="text-xs text-slate-500">स्टेटस खोजा जा रहा है...</p>`;
+    feedbackBox.className = "mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2.5";
+    feedback.className = "text-xs font-bold text-emerald-800";
+    feedback.textContent = `धन्यवाद ${student_name}! आपका आवेदन सबमिट हो गया है। नीचे बटन दबाकर WhatsApp पर कन्फर्म करें:`;
+    feedbackBox.classList.remove("hidden");
 
-        const { data, error } = await supabase
-          .from('form_submissions')
-          .select('*')
-          .eq('mobile_number', phone)
-          .order('created_at', { ascending: false });
+    e.target.reset();
+  } catch (err) {
+    waBtn.classList.add("hidden");
+    feedbackBox.className = "mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-center";
+    feedback.className = "text-xs font-bold text-red-700";
+    feedback.textContent = "त्रुटि: " + err.message;
+    feedbackBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "फॉर्म व डॉक्यूमेंट सबमिट करें";
+  }
+});
 
-        if (error || !data || data.length === 0) {
-          resultBox.innerHTML = `<p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">इस नंबर से कोई आवेदन नहीं मिला।</p>`;
-          return;
-        }
+// Application Status Tracker (Mobile + First 3 Letters of Name Verification)
+$("track-status-btn").addEventListener("click", async () => {
+  const phone = clean($("track-phone-input").value);
+  const namePrefix = clean($("track-name-input").value).toLowerCase();
+  const resultBox = $("track-status-result");
 
-        const badgeColors = {
-          'Pending': 'bg-amber-100 text-amber-800',
-          'In Progress': 'bg-blue-100 text-blue-800',
-          'Completed': 'bg-emerald-100 text-emerald-800',
-          'Action Required': 'bg-red-100 text-red-800'
-        };
+  if (!/^[0-9]{10}$/.test(phone)) {
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `<p class="text-xs text-red-600 font-semibold">कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।</p>`;
+    return;
+  }
 
-        resultBox.innerHTML = data.map(item => {
-          const st = item.status || 'Pending';
-          const badge = badgeColors[st] || 'bg-slate-100 text-slate-800';
-          return `
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-              <div class="flex justify-between items-center gap-2">
-                <strong class="text-slate-900">${escape(item.form_name)}</strong>
-                <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badge}">${escape(st)}</span>
-              </div>
-              <p class="text-[11px] text-slate-500 mt-1">आवेदक: ${escape(item.student_name)} · ${new Date(item.created_at).toLocaleDateString('hi-IN')}</p>
-              ${item.admin_remark ? `<p class="text-[11px] text-primary-900 bg-blue-50 p-1.5 rounded mt-1.5 font-medium"><strong>संदेश:</strong> ${escape(item.admin_remark)}</p>` : ''}
-              ${item.receipt_url ? `<a href="${escape(item.receipt_url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 bg-primary-900 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]"><i class="fa-solid fa-download mr-1"></i> फाइनल रसीद / फॉर्म डाउनलोड करें</a>` : ''}
-            </div>
-          `;
-        }).join("");
-      });
+  if (namePrefix.length < 3) {
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `<p class="text-xs text-red-600 font-semibold">सुरक्षा के लिए कृपया आवेदक के नाम के कम से कम पहले 3 अक्षर दर्ज करें।</p>`;
+    return;
+  }
+
+  resultBox.classList.remove("hidden");
+  resultBox.innerHTML = `<p class="text-xs text-slate-500">विवरण सत्यापित किया जा रहा है...</p>`;
+
+  const { data, error } = await supabase
+    .from('form_submissions')
+    .select('*')
+    .eq('mobile_number', phone)
+    .ilike('student_name', `${namePrefix}%`)
+    .order('created_at', { ascending: false });
+
+  if (error || !data || data.length === 0) {
+    resultBox.innerHTML = `<p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">इस मोबाइल नंबर और नाम से कोई आवेदन नहीं मिला। कृपया सही विवरण जांचें।</p>`;
+    return;
+  }
+
+  const badgeColors = {
+    'Pending': 'bg-amber-100 text-amber-800',
+    'In Progress': 'bg-blue-100 text-blue-800',
+    'Completed': 'bg-emerald-100 text-emerald-800',
+    'Action Required': 'bg-red-100 text-red-800'
+  };
+
+  resultBox.innerHTML = data.map(item => {
+    const st = item.status || 'Pending';
+    const badge = badgeColors[st] || 'bg-slate-100 text-slate-800';
+    return `
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+        <div class="flex justify-between items-center gap-2">
+          <strong class="text-slate-900">${escape(item.form_name)}</strong>
+          <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badge}">${escape(st)}</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">आवेदक: ${escape(item.student_name)} · ${new Date(item.created_at).toLocaleDateString('hi-IN')}</p>
+        ${item.admin_remark ? `<p class="text-[11px] text-primary-900 bg-blue-50 p-1.5 rounded mt-1.5 font-medium"><strong>संदेश:</strong> ${escape(item.admin_remark)}</p>` : ''}
+        ${item.receipt_url ? `<a href="${escape(item.receipt_url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 bg-primary-900 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]"><i class="fa-solid fa-download mr-1"></i> फाइनल रसीद / फॉर्म डाउनलोड करें</a>` : ''}
+      </div>
+    `;
+  }).join("");
+});
 
       // Admin Assistance Requests Loader
       async function loadAssistanceRequests() {
@@ -1556,26 +1588,31 @@ document.addEventListener('click', function(e) {
             }
         };
 
-        function switchLanguage(lang) {
-            document.querySelectorAll('[data-translate]').forEach(el => {
-                const key = el.getAttribute('data-translate');
-                if (translations[lang]?.[key]) el.textContent = translations[lang][key];
-            });
-            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-translate-placeholder');
-                if (translations[lang]?.[key]) el.setAttribute('placeholder', translations[lang][key]);
-            });
-            document.getElementById('btn-hi').className = lang === 'hi' ? "px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold transition" : "px-2.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition";
-            document.getElementById('btn-en').className = lang === 'en' ? "px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold transition" : "px-2.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition";
-            document.documentElement.setAttribute('lang', lang);
-        }
+      function switchLanguage(lang) {
+    // चुनी हुई भाषा को ब्राउज़र में सेव करें
+    localStorage.setItem('apnaemitra_lang', lang);
 
-        // Mobile Drawer Toggle
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-        document.querySelectorAll('.mobile-link').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+    document.querySelectorAll('[data-translate]').forEach(el => {
+        const key = el.getAttribute('data-translate');
+        if (translations[lang]?.[key]) el.textContent = translations[lang][key];
+    });
+    document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-translate-placeholder');
+        if (translations[lang]?.[key]) el.setAttribute('placeholder', translations[lang][key]);
+    });
+    document.getElementById('btn-hi').className = lang === 'hi' ? "px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold transition" : "px-2.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition";
+    document.getElementById('btn-en').className = lang === 'en' ? "px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold transition" : "px-2.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition";
+    document.documentElement.setAttribute('lang', lang);
+}
 
+// पेज खुलते ही पहले से सेव की गई भाषा लागू करें
+window.addEventListener('DOMContentLoaded', () => {
+    const savedLang = localStorage.getItem('apnaemitra_lang');
+    if (savedLang && (savedLang === 'hi' || savedLang === 'en')) {
+        switchLanguage(savedLang);
+    }
+});
+        
         // Dynamic Admin Form Labels
         window.updateFormFieldsByCategory = function() {
             const cat = document.getElementById('content-category').value;
