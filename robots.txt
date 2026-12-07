@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
 
-# Sitemap location
 Sitemap: https://apnaemitra.in/sitemap.xml
