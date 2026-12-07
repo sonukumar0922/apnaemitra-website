@@ -553,116 +553,14 @@
             <!-- Copyright Bar with Subtle Admin Trigger -->
             <div class="mt-6 flex items-center justify-center gap-2 text-xs text-slate-500">
                 <p>&copy; 2026 <span class="text-slate-300 font-semibold">Apna eMitra</span> (apnaemitra.in). All Rights Reserved.</p>
-                <button type="button" onclick="openAdminPanelDirectly()" aria-label="Portal Management" title="Portal Management" class="text-slate-800 hover:text-slate-400 transition">
-                    <i class="fa-solid fa-lock text-[10px]"></i>
+              <a href="/admin.html" aria-label="Portal Management" title="Portal Management" class="text-slate-800 hover:text-slate-400 transition">
+    <i class="fa-solid fa-lock text-[10px]"></i>
+</a>
                 </button>
             </div>
         </div>
     </footer>
-
-   <!-- ===================================================================== -->
-    <!-- Apna eMitra Simplified Supabase Admin Panel                           -->
-    <!-- ===================================================================== -->
-    <section id="admin-access" class="hidden py-12 bg-slate-200 border-t-4 border-primary-900">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-300">
-          <div>
-            <h2 class="text-xl font-extrabold text-primary-900"><i class="fa-solid fa-shield-halved text-emerald-600 mr-2"></i>Admin Control Panel</h2>
-            <p class="text-xs text-slate-600">सरल एडमिन डैशबोर्ड (केवल ज़रूरी अपडेट्स, PDF और फॉर्म प्रबंधन)</p>
-          </div>
-          <button id="admin-toggle" type="button" class="bg-primary-900 hover:bg-primary-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">Admin Login / Open</button>
-        </div>
-
-        <div id="admin-panel" class="hidden mt-5 bg-white rounded-2xl border border-slate-300 p-6 shadow-lg">
-          <p id="admin-message" role="status" class="text-sm mb-3"></p>
-          
-          <!-- Login Box -->
-          <div id="admin-login-box">
-            <h3 class="font-bold text-lg text-slate-900 mb-3">Secure Admin Login</h3>
-            <form id="admin-login-form" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input id="admin-email" type="email" required autocomplete="username" placeholder="Admin Email दर्ज करें" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
-              <input id="admin-password" type="password" required autocomplete="current-password" placeholder="Password दर्ज करें" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
-              <button id="admin-login-submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-4 py-2.5 text-sm shadow transition" type="submit">Login करें</button>
-            </form>
-          </div>
-
-          <!-- Logged-In Simplified Admin Workspace -->
-          <div id="admin-workspace" class="hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
-              <div>
-                <h3 class="font-extrabold text-lg text-primary-900">Admin Dashboard</h3>
-                <p id="admin-welcome" class="text-xs text-emerald-700 font-semibold"></p>
-              </div>
-              <button id="admin-logout" type="button" class="bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl px-4 py-2 text-xs transition">Logout</button>
-            </div>
-
-            <!-- 1. Student Assistance Requests Viewer -->
-            <div class="mb-8 bg-blue-50/70 border border-blue-200 rounded-2xl p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-primary-900 text-sm"><i class="fa-solid fa-headset mr-2"></i>आवेदकों के सहायता अनुरोध (Assistance Requests)</h4>
-                <button id="refresh-requests" type="button" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-50 shadow-sm"><i class="fa-solid fa-rotate-right mr-1"></i> Refresh</button>
-              </div>
-              <div id="admin-requests-list" class="space-y-2 max-h-72 overflow-y-auto">
-                <p class="text-xs text-slate-500">लोड हो रहा है...</p>
-              </div>
-            </div>
-
-            <!-- 2. Simplified Content Manager Form -->
-            <h4 class="font-bold text-slate-900 text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>नया अपडेट जोड़ें (Current Affairs, Books, Guide & Schemes)</h4>
-            <form id="content-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 pb-6 mb-6">
-              <input id="content-id" type="hidden">
-              <!-- Hidden fields so existing JS keeps working smoothly without errors -->
-              <input id="content-organization" type="hidden" value="">
-              <input id="content-qualification" type="hidden" value="">
-              <input id="content-lastdate" type="hidden" value="">
-              <input id="content-fee" type="hidden" value="">
-              
-              <label class="text-xs font-bold text-slate-700">श्रेणी (Category)
-                <select id="content-category" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
-                  <option value="currentAffairs">Monthly Current Affairs (मासिक करेंट अफेयर्स)</option>
-                  <option value="books">Books / Notes (किताबें एवं नोट्स)</option>
-                  <option value="documents">Document Guide (दस्तावेज गाइड)</option>
-                  <option value="schemes">Government Scheme (सरकारी योजना)</option>
-                </select>
-              </label>
-
-              <label class="text-xs font-bold text-slate-700">स्थिति (Status)
-                <select id="content-status" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
-                  <option value="published">Published (वेबसाइट पर दिखाएं)</option>
-                  <option value="draft">Draft (केवल एडमिन को दिखेगा)</option>
-                </select>
-              </label>
-
-              <label class="text-xs font-bold text-slate-700 md:col-span-2">शीर्षक (Title) *
-                <input id="content-title" required maxlength="150" placeholder="उदाहरण: December 2026 Monthly Current Affairs PDF" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
-              </label>
-
-              <label class="text-xs font-bold text-slate-700 md:col-span-2">संक्षिप्त विवरण (Description)
-                <textarea id="content-description" rows="2" maxlength="2000" placeholder="जरूरी जानकारी या आवश्यक दस्तावेज लिखें..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></textarea>
-              </label>
-
-              <label class="text-xs font-bold text-slate-700">आधिकारिक / बाहरी लिंक (वैकल्पिक HTTPS URL)
-                <input id="content-url" type="url" placeholder="https://..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
-              </label>
-
-              <label class="text-xs font-bold text-slate-700">PDF / फोटो अपलोड करें (Max 10MB)
-                <input id="content-file" type="file" accept="application/pdf,image/*" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
-              </label>
-
-              <div class="md:col-span-2 flex flex-wrap gap-3 pt-1">
-                <button type="submit" id="content-save-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-6 py-2.5 text-sm shadow transition">Save & Publish</button>
-                <button id="content-reset" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl px-5 py-2.5 text-sm transition">Clear</button>
-              </div>
-            </form>
-
-            <!-- 3. Published / Draft Content List -->
-            <h4 class="font-bold text-slate-900 text-sm mb-3">प्रकाशित एवं ड्राफ्ट सामग्री (Manage Content)</h4>
-            <div id="admin-content-list" class="space-y-2"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
+                
     <!-- Supabase SDK & Core Logic -->
     <script type="module">
       import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -678,23 +576,7 @@
       window.allGovtServices = [];
       window.govtStudyPortals = [];
       window.adminStudyItems = [];
-
-      window.openAdminPanelDirectly = function() {
-        $("admin-access").classList.remove("hidden");
-        $("admin-panel").classList.remove("hidden");
-        $("admin-access").scrollIntoView({ behavior: "smooth" });
-      };
-
-      if (window.location.hash === "#admin" || window.location.hash === "#admin-access") {
-        window.openAdminPanelDirectly();
-      }
-
-      function notice(message, error = false) {
-        $("admin-message").textContent = message;
-        $("admin-message").className = error
-          ? "text-sm text-red-700 bg-red-50 p-3 rounded-xl border border-red-200 mb-4 font-semibold"
-          : "text-sm text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200 mb-4 font-semibold";
-      }
+        
       function clean(value) { return String(value || "").trim(); }
       function escape(value) {
         return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -703,47 +585,7 @@
         try { const u = new URL(value); return u.protocol === "https:" ? u.href : ""; }
         catch { return ""; }
       }
-
-      function showLoggedIn(user) {
-        $("admin-login-box").classList.toggle("hidden", !!user);
-        $("admin-workspace").classList.toggle("hidden", !user);
-        $("admin-welcome").textContent = user ? "✅ Logged in as: " + user.email : "";
-      }
-
-      $("admin-toggle").addEventListener("click", () => $("admin-panel").classList.toggle("hidden"));
-
-      // Admin Login
-      $("admin-login-form").addEventListener("submit", async e => {
-        e.preventDefault();
-        const btn = $("admin-login-submit");
-        btn.disabled = true;
-        btn.textContent = "Checking...";
-        const { error } = await supabase.auth.signInWithPassword({
-          email: clean($("admin-email").value),
-          password: $("admin-password").value
-        });
-        btn.disabled = false;
-        btn.textContent = "Login करें";
-        if (error) return notice("❌ Login विफल: " + error.message, true);
-        notice("✅ Admin login सफल! आपका डैशबोर्ड खुल गया है।");
-      });
-
-      $("admin-logout").addEventListener("click", async () => {
-        await supabase.auth.signOut();
-        notice("आप सफलतापूर्वक Logout हो गए हैं।");
-      });
-
-      supabase.auth.onAuthStateChange((event, session) => {
-        currentAdmin = session?.user || null;
-        showLoggedIn(currentAdmin);
-        if (currentAdmin) {
-          $("admin-access").classList.remove("hidden");
-          $("admin-panel").classList.remove("hidden");
-          loadAdminRows();
-          loadAssistanceRequests();
-        }
-      });
-
+    
 // Assistance Form Submission with Instant WhatsApp Confirmation
 $("assistance-form").addEventListener("submit", async e => {
   e.preventDefault();
