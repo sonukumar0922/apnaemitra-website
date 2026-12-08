@@ -1,36 +1,395 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apna eMitra – आवेदन से सफलता तक | भर्ती और परीक्षा तैयारी</title>
-<meta name="description" content="सरकारी भर्ती, परीक्षा की तैयारी, किताबें, करेंट अफेयर्स, नोट्स और ऑनलाइन फॉर्म मार्गदर्शन।">
-<meta name="theme-color" content="#0b2545">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Apna eMitra – आवेदन से सफलता तक">
-<meta property="og:description" content="भर्ती की जानकारी, परीक्षा तैयारी और आवेदन मार्गदर्शन।">
-<meta property="og:url" content="https://apnaemitra.in/">
-<link rel="canonical" href="https://apnaemitra.in/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Apna eMitra</title>
+    <!-- Google à¤•à¥‹ à¤‡à¤¸ à¤ªà¥‡à¤œ à¤•à¥‹ à¤‡à¤‚à¤¡à¥‡à¤•à¥à¤¸ à¤•à¤°à¤¨à¥‡ à¤¸à¥‡ à¤°à¥‹à¤•à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ -->
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="/apnaemitralogo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: { 900: '#0f294a', 800: '#1e40af' }
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
 </head>
-<body>
-<a class="skip" href="#main">मुख्य सामग्री</a>
-<header><div class="wrap nav"><a class="brand" href="#home"><span class="logo">A<span>e</span></span><span>Apna <b>eMitra</b><small>आवेदन से सफलता तक</small></span></a><nav aria-label="मुख्य मेनू"><a href="#jobs">भर्ती</a><a href="#exams">परीक्षा</a><a href="#study">पढ़ाई</a><a href="#services">सेवाएं</a></nav><a class="button green" href="#help">सहायता</a></div></header>
-<main id="main" class="wrap">
-<div class="mode"><span id="mode-label" role="status" aria-live="polite">सार्वजनिक सामग्री लोड हो रही है…</span><button id="live-toggle" type="button">फिर से लोड करें</button></div>
-<section id="home" class="hero"><div><span class="eyebrow">आपके सपनों का डिजिटल साथी</span><h1>आप मेहनत करें,<br><em>हम हर कदम पर साथ हैं।</em></h1><p>समय पर भर्ती की जानकारी, सही किताबें, नोट्स, करेंट अफेयर्स और आवेदन में मार्गदर्शन — एक ही जगह।</p><div class="actions"><a class="button green" href="#exams">तैयारी शुरू करें →</a><a class="button outline" href="#help">फॉर्म में सहायता</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 300 235"><circle cx="150" cy="110" r="94" fill="#1c496a"/><circle cx="150" cy="110" r="76" fill="none" stroke="#53859a" stroke-dasharray="5 7"/><path d="M40 181h220" stroke="#a7d9c7" stroke-width="4" stroke-linecap="round"/><rect x="68" y="139" width="145" height="38" rx="6" fill="#c6f1df"/><rect x="78" y="113" width="151" height="26" rx="5" fill="#f7bc65"/><path d="M95 113V48q30-12 55 7 25-19 55-7v65q-30-12-55 7-25-19-55-7Z" fill="#fff"/><path d="M150 55v65M108 69l29 8m-29 8 29 8m26-16 29-8m-29 24 29-8" stroke="#97b2c5" stroke-width="3" stroke-linecap="round"/><circle cx="223" cy="48" r="23" fill="#15956e"/><path d="m213 48 7 7 13-14" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg><span>सही जानकारी · सही तैयारी</span></div></section>
-<section class="searchbox"><label for="search">क्या खोज रहे हैं?</label><input id="search" type="search" placeholder="जैसे SSC, रेलवे, किताब, PDF, योजना…" autocomplete="off"><button id="clear" type="button">साफ करें</button></section>
-<div id="search-status" role="status" aria-live="polite"></div><section id="search-results" hidden><h2>खोज के परिणाम</h2><div id="search-list" class="grid"></div></section><div class="alert"><strong>⏰ अंतिम तिथि अलर्ट</strong><span id="deadline">अंतिम तिथि के लिए आधिकारिक सूचना देखें।</span><a href="#jobs">भर्ती देखें →</a></div>
-<section><div class="section-head"><div><span class="kicker">एक जगह, हर जरूरत</span><h2>आपकी तैयारी के साथी</h2></div></div><div class="quick" id="quick"></div></section>
-<section id="exams"><div class="section-head"><div><span class="kicker">अपना लक्ष्य चुनें</span><h2>किस परीक्षा की तैयारी कर रहे हैं?</h2></div></div><div class="grid exams" id="exam-grid"></div><div class="panel" id="exam-detail" hidden aria-live="polite"></div></section>
-<section id="jobs"><div class="section-head"><div><span class="kicker">समय पर सही अवसर</span><h2>भर्ती, एडमिट कार्ड और रिजल्ट</h2></div></div><div class="tabs" id="job-tabs"></div><div id="job-list" class="grid"></div><h3>आधिकारिक भर्ती पोर्टल</h3><div id="portal-list" class="grid"></div></section>
-<section id="plan"><div class="section-head"><div><span class="kicker">छोटे कदम, बड़ी सफलता</span><h2>आज का अध्ययन प्लान</h2></div><button id="reset-plan" type="button">रीसेट</button></div><div class="panel"><p>यह सामान्य सुझाव है। प्रगति केवल इसी ब्राउज़र में रहती है।</p><progress id="plan-progress" max="4" value="0" aria-label="अध्ययन प्रगति"></progress><p id="plan-status" role="status"></p><div id="plan-list"></div></div></section><section id="study"><div class="section-head"><div><span class="kicker">हर दिन थोड़ा बेहतर</span><h2>आज की पढ़ाई</h2></div></div><div class="tabs" id="study-tabs"></div><div id="study-list" class="grid"></div></section>
-<section id="services"><div class="section-head"><div><span class="kicker">डिजिटल मार्गदर्शन</span><h2>सरकारी सेवाएं और योजनाएं</h2></div></div><div class="grid" id="service-list"></div></section>
-<section id="help" class="help"><div><span class="kicker">समय पर सहायता</span><h2>फॉर्म भरने में परेशानी है?</h2><p>पात्रता, आवश्यक दस्तावेज और आवेदन की प्रक्रिया समझने के लिए सहायता लें। इस पेज या WhatsApp पर आधार, OTP, बैंक विवरण अथवा निजी दस्तावेज न भेजें। सुरक्षित व्यवस्था उपलब्ध होने तक केवल सामान्य मार्गदर्शन दिया जाएगा।</p><p>सेवा और सरकारी शुल्क की पुष्टि सहायता लेने से पहले करें। इस पेज से भुगतान नहीं लिया जाता।</p></div><a class="button green" href="https://wa.me/918058331989?text=Namaste%2C%20mujhe%20form%20guidance%20chahiye." target="_blank" rel="noopener noreferrer">WhatsApp पर मार्गदर्शन</a></section>
-<section class="story"><span class="kicker">हमारी कहानी</span><h2>एक दोस्त की मदद से शुरू हुआ सफर</h2><p>अंतिम दिन धीमी वेबसाइट के बावजूद एक दोस्त का फॉर्म भरने में मदद की। आज वह नौकरी कर रहा है। इसी अनुभव से प्रेरित होकर हमारा संकल्प है कि किसी विद्यार्थी का अवसर सही जानकारी या समय पर मदद न मिलने से न छूटे।</p></section>
-</main>
-<footer><div class="wrap"><strong>Apna eMitra · आवेदन से सफलता तक</strong><p>स्वतंत्र डिजिटल मार्गदर्शन मंच। किसी सरकारी विभाग से संबद्ध नहीं। आवेदन से पहले आधिकारिक नोटिफिकेशन जरूर देखें।</p><a href="https://apnaemitra.in/privacy.html">Privacy Policy / Terms</a> · <a href="https://apnaemitra.in/">मौजूदा वेबसाइट</a></div></footer>
-<nav class="bottom" aria-label="मोबाइल मेनू"><a href="#home">⌂<small>होम</small></a><a href="#jobs">▣<small>भर्ती</small></a><a href="#exams">◎<small>परीक्षा</small></a><a href="#study">▤<small>पढ़ाई</small></a><a href="#help">♧<small>सहायता</small></a></nav>
-<noscript>इंटरैक्टिव सामग्री देखने के लिए JavaScript सक्षम करें। आधिकारिक सूचना के लिए <a href="https://ssc.gov.in/">SSC</a> या <a href="https://upsc.gov.in/">UPSC</a> देखें।</noscript>
-</body></html>
+<body class="bg-slate-200 text-slate-800 min-h-screen py-8">
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Top Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-300">
+            <div class="flex items-center gap-3">
+                <img src="/apnaemitralogo.png" alt="Logo" class="w-10 h-10 rounded-xl border border-slate-200">
+                <div>
+                    <h1 class="text-xl font-extrabold text-primary-900"><i class="fa-solid fa-shield-halved text-emerald-600 mr-2"></i>Apna eMitra - Admin Panel</h1>
+                    <p class="text-xs text-slate-600">à¤¸à¤°à¤² à¤à¤¡à¤®à¤¿à¤¨ à¤¡à¥ˆà¤¶à¤¬à¥‹à¤°à¥à¤¡ (PDF, à¤•à¤‚à¤Ÿà¥‡à¤‚à¤Ÿ à¤”à¤° à¤«à¥‰à¤°à¥à¤® à¤ªà¥à¤°à¤¬à¤‚à¤§à¤¨)</p>
+                </div>
+            </div>
+            <a href="/" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> à¤®à¥à¤–à¥à¤¯ à¤µà¥‡à¤¬à¤¸à¤¾à¤‡à¤Ÿ à¤ªà¤° à¤œà¤¾à¤à¤‚
+            </a>
+        </div>
+
+        <!-- Main Panel -->
+        <div class="mt-5 bg-white rounded-2xl border border-slate-300 p-6 shadow-lg">
+            <p id="admin-message" role="status" class="text-sm mb-3"></p>
+            
+            <!-- Login Box -->
+            <div id="admin-login-box">
+                <h2 class="font-bold text-lg text-slate-900 mb-3">Secure Admin Login</h2>
+                <form id="admin-login-form" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input id="admin-email" type="email" required autocomplete="username" placeholder="Admin Email à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
+                    <input id="admin-password" type="password" required autocomplete="current-password" placeholder="Password à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
+                    <button id="admin-login-submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-4 py-2.5 text-sm shadow transition" type="submit">Login à¤•à¤°à¥‡à¤‚</button>
+                </form>
+            </div>
+
+            <!-- Logged-In Admin Workspace -->
+            <div id="admin-workspace" class="hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
+                    <div>
+                        <h3 class="font-extrabold text-lg text-primary-900">Admin Dashboard</h3>
+                        <p id="admin-welcome" class="text-xs text-emerald-700 font-semibold"></p>
+                    </div>
+                    <button id="admin-logout" type="button" class="bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl px-4 py-2 text-xs transition">Logout</button>
+                </div>
+
+                <!-- 1. Student Assistance Requests Viewer -->
+                <div class="mb-8 bg-blue-50/70 border border-blue-200 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-bold text-primary-900 text-sm"><i class="fa-solid fa-headset mr-2"></i>à??à?µà??à??à??à??à?? à??à?? à??à??à??à??à??à?? à??à??à??à??à??à?? (Assistance Requests)</h4>
+                        <button id="refresh-requests" type="button" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-50 shadow-sm"><i class="fa-solid fa-rotate-right mr-1"></i> Refresh</button>
+                    </div>
+                    <div id="admin-requests-list" class="space-y-2 max-h-80 overflow-y-auto">
+                        <p class="text-xs text-slate-500">à??à??à?? à??à?? à??à??à?? à??à??...</p>
+                    </div>
+                </div>
+
+                <!-- 2. Content Manager Form -->
+                <h4 class="font-bold text-slate-900 text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>à??à??à?? à??à?ªà??à??à?? à??à??à??à??à??à?? (Current Affairs, Books, Guide & Schemes)</h4>
+                <form id="content-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 pb-6 mb-6">
+                    <input id="content-id" type="hidden">
+                    <input id="content-organization" type="hidden" value="">
+                    <input id="content-qualification" type="hidden" value="">
+                    <input id="content-lastdate" type="hidden" value="">
+                    <input id="content-fee" type="hidden" value="">
+                    
+                    <label class="text-xs font-bold text-slate-700">à??à??à??à??à??à?? (Category)
+                        <select id="content-category" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
+                            <option value="currentAffairs">Monthly Current Affairs (à??à??à??à??à?? à??à??à??à??à?? à??à??à??à??à??à??à??)</option>
+                            <option value="books">Books / Notes (à??à??à??à??à??à??à?? à??à?µà?? à??à??à??à??à??)</option>
+                            <option value="documents">Document Guide (à??à??à??à??à??à?µà??à?? à??à??à??à??)</option>
+                            <option value="schemes">Government Scheme (à??à??à??à??à??à?? à??à??à??à??à??)</option>
+                        </select>
+                    </label>
+
+                    <label class="text-xs font-bold text-slate-700">à??à??à??à??à??à?? (Status)
+                        <select id="content-status" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
+                            <option value="published">Published (à?µà??à??à??à??à??à?? à?ªà?? à??à??à??à??à??à??)</option>
+                            <option value="draft">Draft (à??à??à?µà?? à??à??à??à??à?? à??à?? à??à??à??à??à??à??)</option>
+                        </select>
+                    </label>
+
+                    <label class="text-xs font-bold text-slate-700 md:col-span-2">à??à??à??à??à??à?? (Title) *
+                        <input id="content-title" required maxlength="150" placeholder="à??à??à??à??à??à??: December 2026 Monthly Current Affairs PDF" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                    </label>
+
+                    <label class="text-xs font-bold text-slate-700 md:col-span-2">à??à??à??à??à??à??à?ªà??à?? à?µà??à?µà??à?? (Description)
+                        <textarea id="content-description" rows="2" maxlength="2000" placeholder="à??à??à??à??à?? à??à??à??à??à??à??à?? à??à?? à??à?µà??à??à??à?? à??à??à??à??à??à?µà??à?? à??à??à??à??à??..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></textarea>
+                    </label>
+
+                    <label class="text-xs font-bold text-slate-700">à??à??à??à??à??à??à??à?? / à??à??à??à??à?? à??à??à??à?? (à?µà??à??à??à??à?ªà??à?? HTTPS URL)
+                        <input id="content-url" type="url" placeholder="https://..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                    </label>
+
+                    <label class="text-xs font-bold text-slate-700">PDF / à¤«à¥‹à¤Ÿà¥‹ à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚ (Max 10MB)
+                        <input id="content-file" type="file" accept="application/pdf,image/*" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
+                    </label>
+
+                    <div class="md:col-span-2 flex flex-wrap gap-3 pt-1">
+                        <button type="submit" id="content-save-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-6 py-2.5 text-sm shadow transition">Save & Publish</button>
+                        <button id="content-reset" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl px-5 py-2.5 text-sm transition">Clear</button>
+                    </div>
+                </form>
+
+                <!-- 3. Published / Draft Content List -->
+                <h4 class="font-bold text-slate-900 text-sm mb-3">à¤ªà¥à¤°à¤•à¤¾à¤¶à¤¿à¤¤ à¤à¤µà¤‚ à¤¡à¥à¤°à¤¾à¤«à¥à¤Ÿ à¤¸à¤¾à¤®à¤—à¥à¤°à¥€ (Manage Content)</h4>
+                <div id="admin-content-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+        const SUPABASE_URL = 'https://nldekfmoswqecdvydoee.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY';
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const $ = id => document.getElementById(id);
+        let currentAdmin = null;
+        let cachedRows = [];
+
+        function notice(message, error = false) {
+            $("admin-message").textContent = message;
+            $("admin-message").className = error
+                ? "text-sm text-red-700 bg-red-50 p-3 rounded-xl border border-red-200 mb-4 font-semibold"
+                : "text-sm text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200 mb-4 font-semibold";
+        }
+        function clean(value) { return String(value || "").trim(); }
+        function escape(value) {
+            return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+        }
+        function httpsUrl(value) {
+            try { const u = new URL(value); return u.protocol === "https:" ? u.href : ""; }
+            catch { return ""; }
+        }
+
+        function showLoggedIn(user) {
+            $("admin-login-box").classList.toggle("hidden", !!user);
+            $("admin-workspace").classList.toggle("hidden", !user);
+            $("admin-welcome").textContent = user ? "âœ… Logged in as: " + user.email : "";
+        }
+
+        $("admin-login-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            const btn = $("admin-login-submit");
+            btn.disabled = true;
+            btn.textContent = "Checking...";
+            const { error } = await supabase.auth.signInWithPassword({
+                email: clean($("admin-email").value),
+                password: $("admin-password").value
+            });
+            btn.disabled = false;
+            btn.textContent = "Login à¤•à¤°à¥‡à¤‚";
+            if (error) return notice("âŒ Login à¤µà¤¿à¤«à¤²: " + error.message, true);
+            notice("âœ… Admin login à¤¸à¤«à¤²! à¤†à¤ªà¤•à¤¾ à¤¡à¥ˆà¤¶à¤¬à¥‹à¤°à¥à¤¡ à¤–à¥à¤² à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤");
+        });
+
+        $("admin-logout").addEventListener("click", async () => {
+            await supabase.auth.signOut();
+            notice("à¤†à¤ª à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• Logout à¤¹à¥‹ à¤—à¤ à¤¹à¥ˆà¤‚à¥¤");
+        });
+
+        supabase.auth.onAuthStateChange((event, session) => {
+            currentAdmin = session?.user || null;
+            showLoggedIn(currentAdmin);
+            if (currentAdmin) {
+                loadAdminRows();
+                loadAssistanceRequests();
+            }
+        });
+
+        async function loadAssistanceRequests() {
+            const { data, error } = await supabase
+                .from('form_submissions')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(50);
+
+            if (error) {
+                $("admin-requests-list").innerHTML = `<p class="text-xs text-red-600">Error: ${escape(error.message)}</p>`;
+                return;
+            }
+            $("admin-requests-list").innerHTML = (data || []).map(req => `
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs shadow-sm space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <strong class="text-slate-900 text-sm">${escape(req.student_name)}</strong> Â· 
+                            <span class="text-primary-900 font-bold">${escape(req.mobile_number)}</span>
+                            <div class="text-slate-700 mt-0.5">à¤«à¥‰à¤°à¥à¤®: <strong>${escape(req.form_name)}</strong></div>
+                            <div class="text-slate-600 mt-0.5">
+                                UTR / à¤ªà¥‡à¤®à¥‡à¤‚à¤Ÿ: <span class="font-bold text-amber-800">${escape(req.utr_number || 'Not Paid Yet')}</span> 
+                                Â· ${new Date(req.created_at).toLocaleDateString('hi-IN')}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${req.document_url ? `<a href="${escape(req.document_url)}" target="_blank" rel="noopener noreferrer" class="bg-primary-900 hover:bg-primary-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-arrow-down mr-1"></i> à¤¡à¥‰à¤•à¥à¤¯à¥‚à¤®à¥‡à¤‚à¤Ÿ</a>` : ''}
+                            ${req.receipt_url ? `<a href="${escape(req.receipt_url)}" target="_blank" rel="noopener noreferrer" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-receipt mr-1"></i> à¤°à¤¸à¥€à¤¦</a>` : ''}
+                            <a href="https://wa.me/91${escape(req.mobile_number)}?text=Namaste%20${encodeURIComponent(req.student_name)}%2C%20Apna%20eMitra%20par%20aapke%20${encodeURIComponent(req.form_name)}%20form%20ka%20status%20update%20ho%20gaya%20hai." target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+                        <select id="status-${req.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-semibold">
+                            <option value="Pending" ${(req.status || 'Pending') === 'Pending' ? 'selected' : ''}>ðŸŸ¡ Pending</option>
+                            <option value="In Progress" ${req.status === 'In Progress' ? 'selected' : ''}>ðŸ”µ In Progress</option>
+                            <option value="Completed" ${req.status === 'Completed' ? 'selected' : ''}>âœ… Completed</option>
+                            <option value="Action Required" ${req.status === 'Action Required' ? 'selected' : ''}>âŒ Action Required</option>
+                        </select>
+                        <input type="text" id="remark-${req.id}" value="${escape(req.admin_remark || '')}" placeholder="à¤¸à¤‚à¤¦à¥‡à¤¶ / à¤Ÿà¥‹à¤•à¤¨ à¤¨à¤‚..." class="border border-slate-300 rounded-lg px-2.5 py-1.5">
+                        <input type="file" id="receipt-${req.id}" accept="application/pdf,image/*" title="à¤«à¤¾à¤‡à¤¨à¤² à¤°à¤¸à¥€à¤¦ à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-slate-50">
+                        <button type="button" onclick="updateRequestStatus('${req.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-lg transition">Update Status</button>
+                    </div>
+                </div>
+            `).join("") || '<p class="text-xs text-slate-500">à¤…à¤­à¥€ à¤•à¥‹à¤ˆ à¤«à¥‰à¤°à¥à¤® à¤†à¤µà¥‡à¤¦à¤¨ à¤¨à¤¹à¥€à¤‚ à¤†à¤¯à¤¾ à¤¹à¥ˆà¥¤</p>';
+        }
+
+        window.updateRequestStatus = async function(id) {
+            const newStatus = $("status-" + id).value;
+            const newRemark = clean($("remark-" + id).value);
+            const receiptFile = $("receipt-" + id).files[0];
+
+            try {
+                let updatePayload = { status: newStatus, admin_remark: newRemark };
+                if (receiptFile) {
+                    if (receiptFile.size > 10 * 1024 * 1024) return alert("à¤°à¤¸à¥€à¤¦ 10MB à¤¸à¥‡ à¤›à¥‹à¤Ÿà¥€ à¤¹à¥‹à¤¨à¥€ à¤šà¤¾à¤¹à¤¿à¤à¥¤");
+                    const filePath = `receipts/${Date.now()}-${receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+                    const { error: upErr } = await supabase.storage.from('portal-files').upload(filePath, receiptFile);
+                    if (upErr) throw upErr;
+                    const { data: pubData } = supabase.storage.from('portal-files').getPublicUrl(filePath);
+                    updatePayload.receipt_url = pubData.publicUrl;
+                }
+                const { error } = await supabase.from('form_submissions').update(updatePayload).eq('id', id);
+                if (error) throw error;
+                alert("âœ… à¤«à¥‰à¤°à¥à¤® à¤¸à¥à¤Ÿà¥‡à¤Ÿà¤¸ à¤”à¤° à¤°à¤¸à¥€à¤¦ à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤¹à¥‹ à¤—à¤ˆ à¤¹à¥ˆ!");
+                loadAssistanceRequests();
+            } catch (err) {
+                alert("âŒ à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤¤à¥à¤°à¥à¤Ÿà¤¿: " + err.message);
+            }
+        };
+
+        $("refresh-requests").addEventListener("click", loadAssistanceRequests);
+
+        async function loadAdminRows() {
+            const { data, error } = await supabase
+                .from('portal_content')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) return notice("Data load error: " + error.message, true);
+            cachedRows = data || [];
+            renderAdminRows();
+        }
+
+        function renderAdminRows() {
+            $("admin-content-list").innerHTML = cachedRows.map(row => `
+                <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <strong class="text-slate-900">${escape(row.title)}</strong>
+                        <div class="text-xs text-slate-600 mt-0.5">
+                            <span class="uppercase font-bold text-primary-900">${escape(row.category)}</span> Â· 
+                            <span class="${row.status === 'published' ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}">${escape(row.status || "draft")}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button data-edit="${row.id}" class="bg-white border border-slate-300 hover:bg-slate-100 rounded-lg px-3 py-1.5 text-xs font-bold">Edit</button>
+                        <button data-delete="${row.id}" class="bg-red-100 hover:bg-red-200 text-red-800 rounded-lg px-3 py-1.5 text-xs font-bold">Delete</button>
+                    </div>
+                </div>`).join("") || '<p class="text-sm text-slate-500">à¤…à¤­à¥€ à¤•à¥‹à¤ˆ content à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤Šà¤ªà¤° à¤«à¥‰à¤°à¥à¤® à¤¸à¥‡ à¤ªà¤¹à¤²à¥€ à¤ªà¥‹à¤¸à¥à¤Ÿ à¤œà¥‹à¤¡à¤¼à¥‡à¤‚à¥¤</p>';
+        }
+
+        $("admin-content-list").addEventListener("click", async e => {
+            const editId = e.target.dataset.edit;
+            const deleteId = e.target.dataset.delete;
+            if (!currentAdmin) return;
+
+            if (editId) {
+                const row = cachedRows.find(x => x.id === editId);
+                if (!row) return;
+                $("content-id").value = row.id;
+                $("content-category").value = row.category;
+                $("content-status").value = row.status || "draft";
+                $("content-title").value = row.title || "";
+                $("content-description").value = row.description || "";
+                $("content-url").value = row.official_url || "";
+                window.scrollTo({ top: $("content-form").getBoundingClientRect().top + window.scrollY - 100, behavior: "smooth" });
+            }
+
+            if (deleteId && confirm("à¤•à¥à¤¯à¤¾ à¤‡à¤¸ content à¤•à¥‹ delete à¤•à¤°à¤¨à¤¾ à¤¹à¥ˆ?")) {
+                const row = cachedRows.find(x => x.id === deleteId);
+                const { error } = await supabase.from('portal_content').delete().eq('id', deleteId);
+                if (error) return notice("Delete error: " + error.message, true);
+                if (row?.file_path) {
+                    await supabase.storage.from('portal-files').remove([row.file_path]);
+                }
+                notice("Content delete à¤¹à¥‹ à¤—à¤¯à¤¾à¥¤");
+                await loadAdminRows();
+            }
+        });
+
+        $("content-reset").addEventListener("click", () => {
+            $("content-form").reset();
+            $("content-id").value = "";
+        });
+
+        $("content-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            if (!currentAdmin) return notice("à¤ªà¤¹à¤²à¥‡ Admin Login à¤•à¤°à¥‡à¤‚à¥¤", true);
+
+            const title = clean($("content-title").value);
+            const url = clean($("content-url").value);
+            if (!title) return notice("Title à¤†à¤µà¤¶à¥à¤¯à¤• à¤¹à¥ˆà¥¤", true);
+            if (url && !httpsUrl(url)) return notice("à¤•à¥‡à¤µà¤² HTTPS official URL à¤¸à¥à¤µà¥€à¤•à¤¾à¤° à¤¹à¥‹à¤—à¤¾à¥¤", true);
+
+            const saveBtn = $("content-save-btn");
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving...";
+
+            try {
+                const id = $("content-id").value;
+                const old = cachedRows.find(x => x.id === id);
+                let file_path = old?.file_path || "";
+                let file_url = old?.file_url || "";
+
+                const file = $("content-file").files[0];
+                if (file) {
+                    const allowed = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
+                    if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) {
+                        throw new Error("à¤•à¥‡à¤µà¤² PDF/JPG/PNG/WebP à¤”à¤° à¤…à¤§à¤¿à¤•à¤¤à¤® 10 MB file à¤¸à¥à¤µà¥€à¤•à¤¾à¤° à¤¹à¥ˆà¥¤");
+                    }
+                    file_path = `${$("content-category").value}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+                    const { error: upErr } = await supabase.storage.from('portal-files').upload(file_path, file);
+                    if (upErr) throw upErr;
+                    const { data: pubData } = supabase.storage.from('portal-files').getPublicUrl(file_path);
+                    file_url = pubData.publicUrl;
+                }
+
+                const payload = {
+                    category: $("content-category").value,
+                    status: $("content-status").value,
+                    title,
+                    description: clean($("content-description").value),
+                    organization: "",
+                    qualification: "",
+                    last_date: "",
+                    fee: "",
+                    official_url: url,
+                    file_path,
+                    file_url,
+                    updated_at: new Date().toISOString()
+                };
+
+                if (id && old) {
+                    const { error } = await supabase.from('portal_content').update(payload).eq('id', id);
+                    if (error) throw error;
+                } else {
+                    const { error } = await supabase.from('portal_content').insert([payload]);
+                    if (error) throw error;
+                }
+
+                $("content-form").reset();
+                $("content-id").value = "";
+                notice("âœ… Content à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• save à¤”à¤° à¤®à¥à¤–à¥à¤¯ à¤µà¥‡à¤¬à¤¸à¤¾à¤‡à¤Ÿ à¤ªà¤° à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤¹à¥‹ à¤—à¤¯à¤¾ à¤¹à¥ˆ!");
+                await loadAdminRows();
+            } catch (err) {
+                notice("âŒ Save error: " + err.message, true);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save & Publish";
+            }
+        });
+    </script>
+</body>
+</html>
