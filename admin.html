@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel | Apna eMitra</title>
-    <!-- Google à¤•à¥‹ à¤‡à¤¸ à¤ªà¥‡à¤œ à¤•à¥‹ à¤‡à¤‚à¤¡à¥‡à¤•à¥à¤¸ à¤•à¤°à¤¨à¥‡ à¤¸à¥‡ à¤°à¥‹à¤•à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ -->
+    <!-- Google को इस पेज को इंडेक्स करने से रोकने के लिए -->
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" href="/apnaemitralogo.png">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -34,11 +34,11 @@
                 <img src="/apnaemitralogo.png" alt="Logo" class="w-10 h-10 rounded-xl border border-slate-200">
                 <div>
                     <h1 class="text-xl font-extrabold text-primary-900"><i class="fa-solid fa-shield-halved text-emerald-600 mr-2"></i>Apna eMitra - Admin Panel</h1>
-                    <p class="text-xs text-slate-600">à¤¸à¤°à¤² à¤à¤¡à¤®à¤¿à¤¨ à¤¡à¥ˆà¤¶à¤¬à¥‹à¤°à¥à¤¡ (PDF, à¤•à¤‚à¤Ÿà¥‡à¤‚à¤Ÿ à¤”à¤° à¤«à¥‰à¤°à¥à¤® à¤ªà¥à¤°à¤¬à¤‚à¤§à¤¨)</p>
+                    <p class="text-xs text-slate-600">सरल एडमिन डैशबोर्ड (PDF, कंटेंट और फॉर्म प्रबंधन)</p>
                 </div>
             </div>
             <a href="/" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs transition">
-                <i class="fa-solid fa-arrow-left mr-1"></i> à¤®à¥à¤–à¥à¤¯ à¤µà¥‡à¤¬à¤¸à¤¾à¤‡à¤Ÿ à¤ªà¤° à¤œà¤¾à¤à¤‚
+                <i class="fa-solid fa-arrow-left mr-1"></i> मुख्य वेबसाइट पर जाएँ
             </a>
         </div>
 
@@ -50,9 +50,9 @@
             <div id="admin-login-box">
                 <h2 class="font-bold text-lg text-slate-900 mb-3">Secure Admin Login</h2>
                 <form id="admin-login-form" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input id="admin-email" type="email" required autocomplete="username" placeholder="Admin Email à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
-                    <input id="admin-password" type="password" required autocomplete="current-password" placeholder="Password à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
-                    <button id="admin-login-submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-4 py-2.5 text-sm shadow transition" type="submit">Login à¤•à¤°à¥‡à¤‚</button>
+                    <input id="admin-email" type="email" required autocomplete="username" placeholder="Admin Email दर्ज करें" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
+                    <input id="admin-password" type="password" required autocomplete="current-password" placeholder="Password दर्ज करें" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-900">
+                    <button id="admin-login-submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-4 py-2.5 text-sm shadow transition" type="submit">Login करें</button>
                 </form>
             </div>
 
@@ -69,16 +69,16 @@
                 <!-- 1. Student Assistance Requests Viewer -->
                 <div class="mb-8 bg-blue-50/70 border border-blue-200 rounded-2xl p-5">
                     <div class="flex items-center justify-between mb-3">
-                        <h4 class="font-bold text-primary-900 text-sm"><i class="fa-solid fa-headset mr-2"></i>à??à?µà??à??à??à??à?? à??à?? à??à??à??à??à??à?? à??à??à??à??à??à?? (Assistance Requests)</h4>
+                        <h4 class="font-bold text-primary-900 text-sm"><i class="fa-solid fa-headset mr-2"></i>छात्रों के सहायता अनुरोध (Assistance Requests)</h4>
                         <button id="refresh-requests" type="button" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-50 shadow-sm"><i class="fa-solid fa-rotate-right mr-1"></i> Refresh</button>
                     </div>
                     <div id="admin-requests-list" class="space-y-2 max-h-80 overflow-y-auto">
-                        <p class="text-xs text-slate-500">à??à??à?? à??à?? à??à??à?? à??à??...</p>
+                        <p class="text-xs text-slate-500">लोड हो रहा है...</p>
                     </div>
                 </div>
 
                 <!-- 2. Content Manager Form -->
-                <h4 class="font-bold text-slate-900 text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>à??à??à?? à??à?ªà??à??à?? à??à??à??à??à??à?? (Current Affairs, Books, Guide & Schemes)</h4>
+                <h4 class="font-bold text-slate-900 text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>नया अपडेट जोड़ें (Current Affairs, Books, Guide & Schemes)</h4>
                 <form id="content-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 pb-6 mb-6">
                     <input id="content-id" type="hidden">
                     <input id="content-organization" type="hidden" value="">
@@ -86,35 +86,35 @@
                     <input id="content-lastdate" type="hidden" value="">
                     <input id="content-fee" type="hidden" value="">
                     
-                    <label class="text-xs font-bold text-slate-700">à??à??à??à??à??à?? (Category)
+                    <label class="text-xs font-bold text-slate-700">श्रेणी (Category)
                         <select id="content-category" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
-                            <option value="currentAffairs">Monthly Current Affairs (à??à??à??à??à?? à??à??à??à??à?? à??à??à??à??à??à??à??)</option>
-                            <option value="books">Books / Notes (à??à??à??à??à??à??à?? à??à?µà?? à??à??à??à??à??)</option>
-                            <option value="documents">Document Guide (à??à??à??à??à??à?µà??à?? à??à??à??à??)</option>
-                            <option value="schemes">Government Scheme (à??à??à??à??à??à?? à??à??à??à??à??)</option>
+                            <option value="currentAffairs">Monthly Current Affairs (मासिक करंट अफेयर्स)</option>
+                            <option value="books">Books / Notes (किताबें एवं नोट्स)</option>
+                            <option value="documents">Document Guide (दस्तावेज़ गाइड)</option>
+                            <option value="schemes">Government Scheme (सरकारी योजना)</option>
                         </select>
                     </label>
 
-                    <label class="text-xs font-bold text-slate-700">à??à??à??à??à??à?? (Status)
+                    <label class="text-xs font-bold text-slate-700">स्थिति (Status)
                         <select id="content-status" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
-                            <option value="published">Published (à?µà??à??à??à??à??à?? à?ªà?? à??à??à??à??à??à??)</option>
-                            <option value="draft">Draft (à??à??à?µà?? à??à??à??à??à?? à??à?? à??à??à??à??à??à??)</option>
+                            <option value="published">Published (वेबसाइट पर दिखाएं)</option>
+                            <option value="draft">Draft (अभी ड्राफ्ट में सुरक्षित)</option>
                         </select>
                     </label>
 
-                    <label class="text-xs font-bold text-slate-700 md:col-span-2">à??à??à??à??à??à?? (Title) *
-                        <input id="content-title" required maxlength="150" placeholder="à??à??à??à??à??à??: December 2026 Monthly Current Affairs PDF" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                    <label class="text-xs font-bold text-slate-700 md:col-span-2">शीर्षक (Title) *
+                        <input id="content-title" required maxlength="150" placeholder="उदाहरण: December 2026 Monthly Current Affairs PDF" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
                     </label>
 
-                    <label class="text-xs font-bold text-slate-700 md:col-span-2">à??à??à??à??à??à??à?ªà??à?? à?µà??à?µà??à?? (Description)
-                        <textarea id="content-description" rows="2" maxlength="2000" placeholder="à??à??à??à??à?? à??à??à??à??à??à??à?? à??à?? à??à?µà??à??à??à?? à??à??à??à??à??à?µà??à?? à??à??à??à??à??..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></textarea>
+                    <label class="text-xs font-bold text-slate-700 md:col-span-2">संक्षिप्त विवरण (Description)
+                        <textarea id="content-description" rows="2" maxlength="2000" placeholder="इसके बारे में संक्षिप्त विवरण लिखें..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></textarea>
                     </label>
 
-                    <label class="text-xs font-bold text-slate-700">à??à??à??à??à??à??à??à?? / à??à??à??à??à?? à??à??à??à?? (à?µà??à??à??à??à?ªà??à?? HTTPS URL)
+                    <label class="text-xs font-bold text-slate-700">आधिकारिक / अन्य लिंक (वैकल्पिक HTTPS URL)
                         <input id="content-url" type="url" placeholder="https://..." class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
                     </label>
 
-                    <label class="text-xs font-bold text-slate-700">PDF / à¤«à¥‹à¤Ÿà¥‹ à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚ (Max 10MB)
+                    <label class="text-xs font-bold text-slate-700">PDF / फोटो अपलोड करें (Max 10MB)
                         <input id="content-file" type="file" accept="application/pdf,image/*" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
                     </label>
 
@@ -125,7 +125,7 @@
                 </form>
 
                 <!-- 3. Published / Draft Content List -->
-                <h4 class="font-bold text-slate-900 text-sm mb-3">à¤ªà¥à¤°à¤•à¤¾à¤¶à¤¿à¤¤ à¤à¤µà¤‚ à¤¡à¥à¤°à¤¾à¤«à¥à¤Ÿ à¤¸à¤¾à¤®à¤—à¥à¤°à¥€ (Manage Content)</h4>
+                <h4 class="font-bold text-slate-900 text-sm mb-3">प्रकाशित एवं ड्राफ्ट सामग्री (Manage Content)</h4>
                 <div id="admin-content-list" class="space-y-2"></div>
             </div>
         </div>
@@ -160,7 +160,7 @@
         function showLoggedIn(user) {
             $("admin-login-box").classList.toggle("hidden", !!user);
             $("admin-workspace").classList.toggle("hidden", !user);
-            $("admin-welcome").textContent = user ? "âœ… Logged in as: " + user.email : "";
+            $("admin-welcome").textContent = user ? "✅ Logged in as: " + user.email : "";
         }
 
         $("admin-login-form").addEventListener("submit", async e => {
@@ -173,14 +173,14 @@
                 password: $("admin-password").value
             });
             btn.disabled = false;
-            btn.textContent = "Login à¤•à¤°à¥‡à¤‚";
-            if (error) return notice("âŒ Login à¤µà¤¿à¤«à¤²: " + error.message, true);
-            notice("âœ… Admin login à¤¸à¤«à¤²! à¤†à¤ªà¤•à¤¾ à¤¡à¥ˆà¤¶à¤¬à¥‹à¤°à¥à¤¡ à¤–à¥à¤² à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤");
+            btn.textContent = "Login करें";
+            if (error) return notice("❌ Login विफल: " + error.message, true);
+            notice("✅ Admin login सफल! आपका डैशबोर्ड खुल गया है।");
         });
 
         $("admin-logout").addEventListener("click", async () => {
             await supabase.auth.signOut();
-            notice("à¤†à¤ª à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• Logout à¤¹à¥‹ à¤—à¤ à¤¹à¥ˆà¤‚à¥¤");
+            notice("आप सफलतापूर्वक Logout हो गए हैं।");
         });
 
         supabase.auth.onAuthStateChange((event, session) => {
@@ -259,7 +259,7 @@
             try {
                 let updatePayload = { status: newStatus, admin_remark: newRemark };
                 if (receiptFile) {
-                    if (receiptFile.size > 10 * 1024 * 1024) return alert("à¤°à¤¸à¥€à¤¦ 10MB à¤¸à¥‡ à¤›à¥‹à¤Ÿà¥€ à¤¹à¥‹à¤¨à¥€ à¤šà¤¾à¤¹à¤¿à¤à¥¤");
+                    if (receiptFile.size > 10 * 1024 * 1024) return alert("रसीद 10MB से छोटी होनी चाहिए।");
                     const filePath = `receipts/${Date.now()}-${receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
                     const { error: upErr } = await supabase.storage.from('portal-files').upload(filePath, receiptFile);
                     if (upErr) throw upErr;
@@ -268,10 +268,10 @@
                 }
                 const { error } = await supabase.from('form_submissions').update(updatePayload).eq('id', id);
                 if (error) throw error;
-                alert("âœ… à¤«à¥‰à¤°à¥à¤® à¤¸à¥à¤Ÿà¥‡à¤Ÿà¤¸ à¤”à¤° à¤°à¤¸à¥€à¤¦ à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤¹à¥‹ à¤—à¤ˆ à¤¹à¥ˆ!");
+                alert("✅ फॉर्म स्टेटस और रसीद अपडेट हो गई है!");
                 loadAssistanceRequests();
             } catch (err) {
-                alert("âŒ à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤¤à¥à¤°à¥à¤Ÿà¤¿: " + err.message);
+                alert("❌ अपडेट त्रुटि: " + err.message);
             }
         };
 
@@ -294,7 +294,7 @@
                     <div>
                         <strong class="text-slate-900">${escape(row.title)}</strong>
                         <div class="text-xs text-slate-600 mt-0.5">
-                            <span class="uppercase font-bold text-primary-900">${escape(row.category)}</span> Â· 
+                            <span class="uppercase font-bold text-primary-900">${escape(row.category)}</span> · 
                             <span class="${row.status === 'published' ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}">${escape(row.status || "draft")}</span>
                         </div>
                     </div>
@@ -302,7 +302,7 @@
                         <button data-edit="${row.id}" class="bg-white border border-slate-300 hover:bg-slate-100 rounded-lg px-3 py-1.5 text-xs font-bold">Edit</button>
                         <button data-delete="${row.id}" class="bg-red-100 hover:bg-red-200 text-red-800 rounded-lg px-3 py-1.5 text-xs font-bold">Delete</button>
                     </div>
-                </div>`).join("") || '<p class="text-sm text-slate-500">à¤…à¤­à¥€ à¤•à¥‹à¤ˆ content à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤Šà¤ªà¤° à¤«à¥‰à¤°à¥à¤® à¤¸à¥‡ à¤ªà¤¹à¤²à¥€ à¤ªà¥‹à¤¸à¥à¤Ÿ à¤œà¥‹à¤¡à¤¼à¥‡à¤‚à¥¤</p>';
+                </div>`).join("") || '<p class="text-sm text-slate-500">अभी कोई content नहीं है। ऊपर फॉर्म से पहली पोस्ट जोड़ें।</p>';
         }
 
         $("admin-content-list").addEventListener("click", async e => {
@@ -322,14 +322,14 @@
                 window.scrollTo({ top: $("content-form").getBoundingClientRect().top + window.scrollY - 100, behavior: "smooth" });
             }
 
-            if (deleteId && confirm("à¤•à¥à¤¯à¤¾ à¤‡à¤¸ content à¤•à¥‹ delete à¤•à¤°à¤¨à¤¾ à¤¹à¥ˆ?")) {
+            if (deleteId && confirm("क्या इस content को delete करना है?")) {
                 const row = cachedRows.find(x => x.id === deleteId);
                 const { error } = await supabase.from('portal_content').delete().eq('id', deleteId);
                 if (error) return notice("Delete error: " + error.message, true);
                 if (row?.file_path) {
                     await supabase.storage.from('portal-files').remove([row.file_path]);
                 }
-                notice("Content delete à¤¹à¥‹ à¤—à¤¯à¤¾à¥¤");
+                notice("Content delete हो गया।");
                 await loadAdminRows();
             }
         });
@@ -341,12 +341,12 @@
 
         $("content-form").addEventListener("submit", async e => {
             e.preventDefault();
-            if (!currentAdmin) return notice("à¤ªà¤¹à¤²à¥‡ Admin Login à¤•à¤°à¥‡à¤‚à¥¤", true);
+            if (!currentAdmin) return notice("पहले Admin Login करें।", true);
 
             const title = clean($("content-title").value);
             const url = clean($("content-url").value);
-            if (!title) return notice("Title à¤†à¤µà¤¶à¥à¤¯à¤• à¤¹à¥ˆà¥¤", true);
-            if (url && !httpsUrl(url)) return notice("à¤•à¥‡à¤µà¤² HTTPS official URL à¤¸à¥à¤µà¥€à¤•à¤¾à¤° à¤¹à¥‹à¤—à¤¾à¥¤", true);
+            if (!title) return notice("Title आवश्यक है।", true);
+            if (url && !httpsUrl(url)) return notice("केवल HTTPS official URL स्वीकार होगा।", true);
 
             const saveBtn = $("content-save-btn");
             saveBtn.disabled = true;
@@ -362,7 +362,7 @@
                 if (file) {
                     const allowed = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
                     if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) {
-                        throw new Error("à¤•à¥‡à¤µà¤² PDF/JPG/PNG/WebP à¤”à¤° à¤…à¤§à¤¿à¤•à¤¤à¤® 10 MB file à¤¸à¥à¤µà¥€à¤•à¤¾à¤° à¤¹à¥ˆà¥¤");
+                        throw new Error("केवल PDF/JPG/PNG/WebP और अधिकतम 10 MB file स्वीकार है।");
                     }
                     file_path = `${$("content-category").value}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
                     const { error: upErr } = await supabase.storage.from('portal-files').upload(file_path, file);
@@ -396,10 +396,10 @@
 
                 $("content-form").reset();
                 $("content-id").value = "";
-                notice("âœ… Content à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• save à¤”à¤° à¤®à¥à¤–à¥à¤¯ à¤µà¥‡à¤¬à¤¸à¤¾à¤‡à¤Ÿ à¤ªà¤° à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤¹à¥‹ à¤—à¤¯à¤¾ à¤¹à¥ˆ!");
+                notice("✅ Content सफलतापूर्वक save और मुख्य वेबसाइट पर अपडेट हो गया है!");
                 await loadAdminRows();
             } catch (err) {
-                notice("âŒ Save error: " + err.message, true);
+                notice("❌ Save error: " + err.message, true);
             } finally {
                 saveBtn.disabled = false;
                 saveBtn.textContent = "Save & Publish";
