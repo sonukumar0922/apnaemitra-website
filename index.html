@@ -470,6 +470,31 @@
         </div>
     </section>
 
+    <!-- 1. ताज़ा सरकारी भर्तियां (Latest Jobs Section) -->
+<section id="latest-jobs-section" class="max-w-7xl mx-auto px-4 py-10">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-3 py-1 rounded-full">Live Updates</span>
+      <h2 class="text-2xl font-extrabold text-slate-900 mt-2">ताज़ा सरकारी भर्तियां एवं नोटिफिकेशन (Latest Jobs)</h2>
+    </div>
+  </div>
+  <div id="jobs-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <p class="text-sm text-slate-500">भर्तियां लोड हो रही हैं...</p>
+  </div>
+</section>
+
+<!-- 2. ई-मित्र ऑफलाइन फॉर्म व शपथ पत्र PDF (e-Mitra Forms Section) -->
+<section id="emitra-forms-section" class="max-w-7xl mx-auto px-4 py-10 bg-slate-50 rounded-3xl my-6">
+  <div class="mb-6">
+    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">PDF Downloads</span>
+    <h2 class="text-2xl font-extrabold text-slate-900 mt-2">ई-मित्र व दस्तावेज़ आवेदन फॉर्म (PDF डाउनलोड)</h2>
+    <p class="text-sm text-slate-600 mt-1">जाति, मूल निवास, आय प्रमाण पत्र, जन आधार और शपथ पत्र के सीधे प्रिंट करने योग्य फॉर्मेट</p>
+  </div>
+  <div id="emitra-forms-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <p class="text-sm text-slate-500">फॉर्म लोड हो रहे हैं...</p>
+  </div>
+</section>
+
     <!-- ===================================================================== -->
     <!-- SECTION 7: Online e-Mitra Assistance, Payment & Status Tracker        -->
     <!-- ===================================================================== -->
@@ -962,5 +987,70 @@
         document.getElementById('global-search-input')?.addEventListener('input', () => handleGlobalSearch(false));
         document.getElementById('mobile-menu-btn')?.addEventListener('click', () => document.getElementById('mobile-menu')?.classList.toggle('hidden'));
     </script>
+    <script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://nldekfmoswqecdvydoee.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  function esc(str) {
+    return String(str ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  async function loadLivePortalContent() {
+    const { data, error } = await supabase
+      .from('portal_content')
+      .select('*')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false });
+
+    if (error || !data) return;
+
+    // 1. सरकारी भर्तियां (jobs) रेंडर करें
+    const jobs = data.filter(item => item.category === 'jobs');
+    const jobsBox = document.getElementById('jobs-container');
+    if (jobsBox) {
+      jobsBox.innerHTML = jobs.length ? jobs.map(job => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs mb-2">
+              <span class="font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg">${esc(job.organization || 'Govt Recruitment')}</span>
+              ${job.last_date ? `<span class="font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-lg">अंतिम तिथि: ${esc(job.last_date)}</span>` : ''}
+            </div>
+            <h3 class="font-bold text-base text-slate-900 leading-snug">${esc(job.title)}</h3>
+            ${job.qualification ? `<p class="text-xs text-slate-600 mt-2"><strong>योग्यता:</strong> ${esc(job.qualification)}</p>` : ''}
+            ${job.fee ? `<p class="text-xs text-slate-600 mt-0.5"><strong>शुल्क:</strong> ${esc(job.fee)}</p>` : ''}
+            <p class="text-xs text-slate-600 mt-2 line-clamp-3">${esc(job.description)}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+            ${job.official_url ? `<a href="${esc(job.official_url)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-2 px-3 rounded-xl transition">ऑनलाइन आवेदन</a>` : ''}
+            ${job.file_url ? `<a href="${esc(job.file_url)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl transition">नोटिफिकेशन PDF</a>` : ''}
+          </div>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-500 col-span-full">नई भर्तियां जल्द अपडेट की जाएंगी।</p>';
+    }
+
+    // 2. ई-मित्र ऑफलाइन फॉर्म (emitraForms) रेंडर करें
+    const forms = data.filter(item => item.category === 'emitraForms');
+    const formsBox = document.getElementById('emitra-forms-container');
+    if (formsBox) {
+      formsBox.innerHTML = forms.length ? forms.map(form => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">e-Mitra Form PDF</span>
+            <h3 class="font-bold text-base text-slate-900 mt-2">${esc(form.title)}</h3>
+            <p class="text-xs text-slate-600 mt-1.5">${esc(form.description)}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
+            ${form.file_url ? `<a href="${esc(form.file_url)}" target="_blank" rel="noopener noreferrer" class="w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition"><i class="fa-solid fa-file-pdf mr-1"></i> फॉर्म PDF डाउनलोड करें</a>` : ''}
+          </div>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-500 col-span-full">ई-मित्र फॉर्म जल्द अपलोड किए जाएंगे।</p>';
+    }
+  }
+
+  loadLivePortalContent();
+</script>
 </body>
 </html>
