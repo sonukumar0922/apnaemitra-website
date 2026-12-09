@@ -192,7 +192,7 @@
             }
         });
 
-        async function loadAssistanceRequests() {
+       async function loadAssistanceRequests() {
             const { data, error } = await supabase
                 .from('form_submissions')
                 .select('*')
@@ -203,37 +203,52 @@
                 $("admin-requests-list").innerHTML = `<p class="text-xs text-red-600">Error: ${escape(error.message)}</p>`;
                 return;
             }
-            $("admin-requests-list").innerHTML = (data || []).map(req => `
+
+            const itemsHtml = await Promise.all((data || []).map(async req => {
+                let docLink = "";
+                if (req.document_url) {
+                    if (req.document_url.startsWith("http")) {
+                        docLink = req.document_url;
+                    } else {
+                        const { data: signed } = await supabase.storage.from('portal-files').createSignedUrl(req.document_url, 3600);
+                        docLink = signed?.signedUrl || "";
+                    }
+                }
+
+                return `
                 <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs shadow-sm space-y-2.5">
                     <div class="flex flex-wrap justify-between items-start gap-2">
                         <div>
-                            <strong class="text-slate-900 text-sm">${escape(req.student_name)}</strong> Â· 
+                            <strong class="text-slate-900 text-sm">${escape(req.student_name)}</strong> · 
                             <span class="text-primary-900 font-bold">${escape(req.mobile_number)}</span>
-                            <div class="text-slate-700 mt-0.5">à¤«à¥‰à¤°à¥à¤®: <strong>${escape(req.form_name)}</strong></div>
+                            <div class="text-slate-700 mt-0.5">फॉर्म: <strong>${escape(req.form_name)}</strong></div>
                             <div class="text-slate-600 mt-0.5">
-                                UTR / à¤ªà¥‡à¤®à¥‡à¤‚à¤Ÿ: <span class="font-bold text-amber-800">${escape(req.utr_number || 'Not Paid Yet')}</span> 
-                                Â· ${new Date(req.created_at).toLocaleDateString('hi-IN')}
+                                UTR / पेमेंट: <span class="font-bold text-amber-800">${escape(req.utr_number || 'Not Paid Yet')}</span> 
+                                · ${new Date(req.created_at).toLocaleDateString('hi-IN')}
                             </div>
                         </div>
                         <div class="flex flex-wrap gap-1.5">
-                            ${req.document_url ? `<a href="${escape(req.document_url)}" target="_blank" rel="noopener noreferrer" class="bg-primary-900 hover:bg-primary-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-arrow-down mr-1"></i> à¤¡à¥‰à¤•à¥à¤¯à¥‚à¤®à¥‡à¤‚à¤Ÿ</a>` : ''}
-                            ${req.receipt_url ? `<a href="${escape(req.receipt_url)}" target="_blank" rel="noopener noreferrer" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-receipt mr-1"></i> à¤°à¤¸à¥€à¤¦</a>` : ''}
+                            ${docLink ? `<a href="${escape(docLink)}" target="_blank" rel="noopener noreferrer" class="bg-primary-900 hover:bg-primary-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-arrow-down mr-1"></i> डॉक्यूमेंट</a>` : ''}
+                            ${req.receipt_url ? `<a href="${escape(req.receipt_url)}" target="_blank" rel="noopener noreferrer" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-receipt mr-1"></i> रसीद</a>` : ''}
                             <a href="https://wa.me/91${escape(req.mobile_number)}?text=Namaste%20${encodeURIComponent(req.student_name)}%2C%20Apna%20eMitra%20par%20aapke%20${encodeURIComponent(req.form_name)}%20form%20ka%20status%20update%20ho%20gaya%20hai." target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
                         </div>
                     </div>
                     <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
                         <select id="status-${req.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-semibold">
-                            <option value="Pending" ${(req.status || 'Pending') === 'Pending' ? 'selected' : ''}>ðŸŸ¡ Pending</option>
-                            <option value="In Progress" ${req.status === 'In Progress' ? 'selected' : ''}>ðŸ”µ In Progress</option>
-                            <option value="Completed" ${req.status === 'Completed' ? 'selected' : ''}>âœ… Completed</option>
-                            <option value="Action Required" ${req.status === 'Action Required' ? 'selected' : ''}>âŒ Action Required</option>
+                            <option value="Pending" ${(req.status || 'Pending') === 'Pending' ? 'selected' : ''}>🟡 Pending</option>
+                            <option value="In Progress" ${req.status === 'In Progress' ? 'selected' : ''}>🔵 In Progress</option>
+                            <option value="Completed" ${req.status === 'Completed' ? 'selected' : ''}>✅ Completed</option>
+                            <option value="Action Required" ${req.status === 'Action Required' ? 'selected' : ''}>❌ Action Required</option>
                         </select>
-                        <input type="text" id="remark-${req.id}" value="${escape(req.admin_remark || '')}" placeholder="à¤¸à¤‚à¤¦à¥‡à¤¶ / à¤Ÿà¥‹à¤•à¤¨ à¤¨à¤‚..." class="border border-slate-300 rounded-lg px-2.5 py-1.5">
-                        <input type="file" id="receipt-${req.id}" accept="application/pdf,image/*" title="à¤«à¤¾à¤‡à¤¨à¤² à¤°à¤¸à¥€à¤¦ à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-slate-50">
+                        <input type="text" id="remark-${req.id}" value="${escape(req.admin_remark || '')}" placeholder="संदेश / टोकन नं..." class="border border-slate-300 rounded-lg px-2.5 py-1.5">
+                        <input type="file" id="receipt-${req.id}" accept="application/pdf,image/*" title="फाइनल रसीद अपलोड करें" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-slate-50">
                         <button type="button" onclick="updateRequestStatus('${req.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-lg transition">Update Status</button>
                     </div>
                 </div>
-            `).join("") || '<p class="text-xs text-slate-500">à¤…à¤­à¥€ à¤•à¥‹à¤ˆ à¤«à¥‰à¤°à¥à¤® à¤†à¤µà¥‡à¤¦à¤¨ à¤¨à¤¹à¥€à¤‚ à¤†à¤¯à¤¾ à¤¹à¥ˆà¥¤</p>';
+            `;
+            }));
+
+            $("admin-requests-list").innerHTML = itemsHtml.join("") || '<p class="text-xs text-slate-500">अभी कोई फॉर्म आवेदन नहीं आया है।</p>';
         }
 
         window.updateRequestStatus = async function(id) {
