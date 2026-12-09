@@ -71,7 +71,7 @@
                         <h4 class="font-bold text-primary-900 text-sm"><i class="fa-solid fa-headset mr-2"></i>छात्रों व नागरिकों के फॉर्म आवेदन (Assistance Requests)</h4>
                         <button id="refresh-requests" type="button" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-50 shadow-sm"><i class="fa-solid fa-rotate-right mr-1"></i> Refresh</button>
                     </div>
-                    <div id="admin-requests-list" class="space-y-2 max-h-80 overflow-y-auto">
+                    <div id="admin-requests-list" class="space-y-2.5 max-h-96 overflow-y-auto">
                         <p class="text-xs text-slate-500">लोड हो रहा है...</p>
                     </div>
                 </div>
@@ -103,7 +103,7 @@
                         <input id="content-title" required maxlength="150" placeholder="उदाहरण: राजस्थान पटवारी भर्ती 2026 ऑनलाइन फॉर्म व नोटिफिकेशन PDF" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
                     </label>
 
-                    <!-- Job Specific Fields (Job चुनने पर अपने आप दिखेंगे) -->
+                    <!-- Job Specific Fields -->
                     <div id="job-extra-fields" class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                         <label class="text-xs font-bold text-slate-700">विभाग / बोर्ड (Organization)
                             <input id="content-organization" placeholder="जैसे: RSSB / RPSC / SSC" class="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white">
@@ -137,7 +137,7 @@
                     </div>
                 </form>
 
-                <!-- 3. Published / Draft Content List with Category Filter -->
+                <!-- 3. Published / Draft Content List -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <h4 class="font-bold text-slate-900 text-sm">प्रकाशित एवं ड्राफ्ट सामग्री (Manage Content)</h4>
                     <select id="filter-category" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-slate-50 font-semibold">
@@ -162,11 +162,15 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY';
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        // दो अलग-अलग बकेट: सुरक्षा और पब्लिक डाउनलोड के लिए
+        const PRIVATE_BUCKET = 'portal-files';  // छात्रों के निजी डॉक्यूमेंट्स के लिए (Private)
+        const PUBLIC_BUCKET = 'portal-pdfs';  // भर्ती PDF, किताबें, फॉर्म और रसीद के लिए (Public)
+
         const $ = id => document.getElementById(id);
         let currentAdmin = null;
         let cachedRows = [];
+        let cachedRequests = [];
 
-        // श्रेणी बदलने पर Job के अतिरिक्त बॉक्स दिखाएं या छिपाएं
         function toggleJobFields() {
             const cat = $("content-category").value;
             $("job-extra-fields").classList.toggle("hidden", cat !== "jobs");
@@ -187,6 +191,9 @@
         function httpsUrl(value) {
             try { const u = new URL(value); return u.protocol === "https:" ? u.href : ""; }
             catch { return ""; }
+        }
+        function randomToken() {
+            return Math.random().toString(36).substring(2, 10);
         }
 
         function showLoggedIn(user) {
@@ -224,6 +231,7 @@
             }
         });
 
+        // 1. छात्रों के आवेदन लोड करें
         async function loadAssistanceRequests() {
             const { data, error } = await supabase
                 .from('form_submissions')
@@ -236,13 +244,15 @@
                 return;
             }
 
-            const itemsHtml = await Promise.all((data || []).map(async req => {
+            cachedRequests = data || [];
+
+            const itemsHtml = await Promise.all(cachedRequests.map(async req => {
                 let docLink = "";
                 if (req.document_url) {
                     if (req.document_url.startsWith("http")) {
                         docLink = req.document_url;
                     } else {
-                        const { data: signed } = await supabase.storage.from('portal-files').createSignedUrl(req.document_url, 3600);
+                        const { data: signed } = await supabase.storage.from(PRIVATE_BUCKET).createSignedUrl(req.document_url, 3600);
                         docLink = signed?.signedUrl || "";
                     }
                 }
@@ -252,7 +262,7 @@
                     if (req.receipt_url.startsWith("http")) {
                         receiptLink = req.receipt_url;
                     } else {
-                        const { data: signedRec } = await supabase.storage.from('portal-files').createSignedUrl(req.receipt_url, 3600);
+                        const { data: signedRec } = await supabase.storage.from(PRIVATE_BUCKET).createSignedUrl(req.receipt_url, 3600);
                         receiptLink = signedRec?.signedUrl || "";
                     }
                 }
@@ -271,20 +281,21 @@
                         </div>
                         <div class="flex flex-wrap gap-1.5">
                             ${docLink ? `<a href="${escape(docLink)}" target="_blank" rel="noopener noreferrer" class="bg-primary-900 hover:bg-primary-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-arrow-down mr-1"></i> डॉक्यूमेंट</a>` : ''}
+                            ${req.document_url ? `<button type="button" onclick="deleteStudentDoc('${escape(req.id)}')" class="bg-red-100 hover:bg-red-200 text-red-800 px-2.5 py-1.5 rounded-lg font-bold" title="छात्र का डॉक्यूमेंट सर्वर से हटाएं"><i class="fa-solid fa-trash-can mr-1"></i> डॉक्यूमेंट हटाएं</button>` : '<span class="bg-slate-100 text-slate-500 px-2 py-1.5 rounded-lg font-semibold">डॉक्यूमेंट नहीं/हटाया गया</span>'}
                             ${receiptLink ? `<a href="${escape(receiptLink)}" target="_blank" rel="noopener noreferrer" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-receipt mr-1"></i> रसीद</a>` : ''}
                             <a href="https://wa.me/91${escape(req.mobile_number)}?text=Namaste%20${encodeURIComponent(req.student_name)}%2C%20Apna%20eMitra%20par%20aapke%20${encodeURIComponent(req.form_name)}%20form%20ka%20status%20update%20ho%20gaya%20hai." target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
                         </div>
                     </div>
                     <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
-                        <select id="status-${req.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-semibold">
+                        <select id="status-${escape(req.id)}" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-semibold">
                             <option value="Pending" ${(req.status || 'Pending') === 'Pending' ? 'selected' : ''}>🟡 Pending</option>
                             <option value="In Progress" ${req.status === 'In Progress' ? 'selected' : ''}>🔵 In Progress</option>
                             <option value="Completed" ${req.status === 'Completed' ? 'selected' : ''}>✅ Completed</option>
                             <option value="Action Required" ${req.status === 'Action Required' ? 'selected' : ''}>❌ Action Required</option>
                         </select>
-                        <input type="text" id="remark-${req.id}" value="${escape(req.admin_remark || '')}" placeholder="संदेश / टोकन नं..." class="border border-slate-300 rounded-lg px-2.5 py-1.5">
-                        <input type="file" id="receipt-${req.id}" accept="application/pdf,image/*" title="फाइनल रसीद अपलोड करें" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-slate-50">
-                        <button type="button" onclick="updateRequestStatus('${req.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-lg transition">Update Status</button>
+                        <input type="text" id="remark-${escape(req.id)}" value="${escape(req.admin_remark || '')}" placeholder="संदेश / टोकन नं..." class="border border-slate-300 rounded-lg px-2.5 py-1.5">
+                        <input type="file" id="receipt-${escape(req.id)}" accept="application/pdf,image/*" title="फाइनल रसीद अपलोड करें" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-slate-50">
+                        <button type="button" onclick="updateRequestStatus('${escape(req.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-lg transition">Update Status</button>
                     </div>
                 </div>
             `;
@@ -293,6 +304,36 @@
             $("admin-requests-list").innerHTML = itemsHtml.join("") || '<p class="text-xs text-slate-500">अभी कोई फॉर्म आवेदन नहीं आया है।</p>';
         }
 
+        // 2. छात्र का निजी डॉक्यूमेंट सर्वर से डिलीट करें (7-Day Privacy Policy के लिए)
+        window.deleteStudentDoc = async function(id) {
+            const req = cachedRequests.find(r => String(r.id) === String(id));
+            if (!req || !req.document_url) return;
+
+            if (!confirm(`क्या आप ${req.student_name} का अपलोड किया गया डॉक्यूमेंट सर्वर से स्थायी रूप से हटाना चाहते हैं?`)) return;
+
+            try {
+                // यदि relative path है तो Private Bucket से फाइल हटाएं
+                if (!req.document_url.startsWith("http")) {
+                    const { error: delErr } = await supabase.storage.from(PRIVATE_BUCKET).remove([req.document_url]);
+                    if (delErr) throw delErr;
+                }
+
+                // डेटाबेस में document_url खाली करें
+                const { error: dbErr } = await supabase
+                    .from('form_submissions')
+                    .update({ document_url: '' })
+                    .eq('id', id);
+
+                if (dbErr) throw dbErr;
+
+                notice(`✅ ${req.student_name} का डॉक्यूमेंट सर्वर से सुरक्षित रूप से हटा दिया गया है।`);
+                loadAssistanceRequests();
+            } catch (err) {
+                alert("❌ डॉक्यूमेंट हटाने में त्रुटि: " + err.message);
+            }
+        };
+
+        // 3. स्टेटस व फाइनल रसीद अपडेट करें (रसीद Public Bucket में ताकि छात्र डाउनलोड कर सके)
         window.updateRequestStatus = async function(id) {
             const newStatus = $("status-" + id).value;
             const newRemark = clean($("remark-" + id).value);
@@ -302,15 +343,20 @@
                 let updatePayload = { status: newStatus, admin_remark: newRemark };
                 if (receiptFile) {
                     if (receiptFile.size > 10 * 1024 * 1024) return alert("रसीद 10MB से छोटी होनी चाहिए।");
-                    const filePath = `receipts/${Date.now()}-${receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-                    const { error: upErr } = await supabase.storage.from('portal-files').upload(filePath, receiptFile);
+                    const safeName = receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                    const filePath = `receipts/${Date.now()}-${randomToken()}-${safeName}`;
+                    const { error: upErr } = await supabase.storage.from(PUBLIC_BUCKET).upload(filePath, receiptFile);
                     if (upErr) throw upErr;
-                    // निजी सुरक्षा के लिए केवल filePath सेव करें
-                    updatePayload.receipt_url = filePath;
+
+                    // पूरा Public URL सेव करें ताकि छात्र index.html से सीधे डाउनलोड कर सकें
+                    const { data: pubData } = supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(filePath);
+                    updatePayload.receipt_url = pubData.publicUrl;
                 }
+
                 const { error } = await supabase.from('form_submissions').update(updatePayload).eq('id', id);
                 if (error) throw error;
-                alert("✅ फॉर्म स्टेटस और रसीद सुरक्षित रूप से अपडेट हो गई है!");
+
+                alert("✅ फॉर्म स्टेटस और रसीद सफलतापूर्वक अपडेट हो गई है!");
                 loadAssistanceRequests();
             } catch (err) {
                 alert("❌ अपडेट त्रुटि: " + err.message);
@@ -320,6 +366,7 @@
         $("refresh-requests").addEventListener("click", loadAssistanceRequests);
         $("filter-category").addEventListener("change", renderAdminRows);
 
+        // 4. कंटेंट लोड और रेंडर करें
         async function loadAdminRows() {
             const { data, error } = await supabase
                 .from('portal_content')
@@ -343,12 +390,12 @@
                             <span class="uppercase font-bold text-primary-900">${escape(row.category)}</span> · 
                             <span class="${row.status === 'published' ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}">${escape(row.status || "draft")}</span>
                             ${row.last_date ? ` · अंतिम तिथि: <strong>${escape(row.last_date)}</strong>` : ''}
-                            ${row.file_url ? ` · <a href="${escape(row.file_url)}" target="_blank" class="text-blue-700 underline font-semibold">PDF देखें</a>` : ''}
+                            ${row.file_url ? ` · <a href="${escape(row.file_url)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline font-semibold">PDF देखें</a>` : ''}
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <button data-edit="${row.id}" class="bg-white border border-slate-300 hover:bg-slate-100 rounded-lg px-3 py-1.5 text-xs font-bold">Edit</button>
-                        <button data-delete="${row.id}" class="bg-red-100 hover:bg-red-200 text-red-800 rounded-lg px-3 py-1.5 text-xs font-bold">Delete</button>
+                        <button data-edit="${escape(row.id)}" class="bg-white border border-slate-300 hover:bg-slate-100 rounded-lg px-3 py-1.5 text-xs font-bold">Edit</button>
+                        <button data-delete="${escape(row.id)}" class="bg-red-100 hover:bg-red-200 text-red-800 rounded-lg px-3 py-1.5 text-xs font-bold">Delete</button>
                     </div>
                 </div>`).join("") || '<p class="text-sm text-slate-500">इस श्रेणी में अभी कोई content नहीं है। ऊपर फॉर्म से पहली पोस्ट जोड़ें।</p>';
         }
@@ -359,7 +406,7 @@
             if (!currentAdmin) return;
 
             if (editId) {
-                const row = cachedRows.find(x => x.id === editId);
+                const row = cachedRows.find(x => String(x.id) === String(editId));
                 if (!row) return;
                 $("content-id").value = row.id;
                 $("content-category").value = row.category;
@@ -376,13 +423,13 @@
             }
 
             if (deleteId && confirm("क्या इस content को delete करना है?")) {
-                const row = cachedRows.find(x => x.id === deleteId);
+                const row = cachedRows.find(x => String(x.id) === String(deleteId));
                 const { error } = await supabase.from('portal_content').delete().eq('id', deleteId);
                 if (error) return notice("Delete error: " + error.message, true);
                 if (row?.file_path) {
-                    await supabase.storage.from('portal-files').remove([row.file_path]);
+                    await supabase.storage.from(PUBLIC_BUCKET).remove([row.file_path]);
                 }
-                notice("Content delete हो गया।");
+                notice("Content और उससे जुड़ी PDF सफलतापूर्वक delete हो गई।");
                 await loadAdminRows();
             }
         });
@@ -393,6 +440,7 @@
             toggleJobFields();
         });
 
+        // 5. नया कंटेंट सेव करें (PDF Public Bucket में अपलोड होगी)
         $("content-form").addEventListener("submit", async e => {
             e.preventDefault();
             if (!currentAdmin) return notice("पहले Admin Login करें।", true);
@@ -408,7 +456,7 @@
 
             try {
                 const id = $("content-id").value;
-                const old = cachedRows.find(x => x.id === id);
+                const old = cachedRows.find(x => String(x.id) === String(id));
                 let file_path = old?.file_path || "";
                 let file_url = old?.file_url || "";
 
@@ -419,9 +467,9 @@
                         throw new Error("केवल PDF/JPG/PNG/WebP और अधिकतम 10 MB file स्वीकार है।");
                     }
                     file_path = `${$("content-category").value}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-                    const { error: upErr } = await supabase.storage.from('portal-files').upload(file_path, file);
+                    const { error: upErr } = await supabase.storage.from(PUBLIC_BUCKET).upload(file_path, file);
                     if (upErr) throw upErr;
-                    const { data: pubData } = supabase.storage.from('portal-files').getPublicUrl(file_path);
+                    const { data: pubData } = supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(file_path);
                     file_url = pubData.publicUrl;
                 }
 
