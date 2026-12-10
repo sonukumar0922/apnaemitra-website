@@ -1,0 +1,39 @@
+name: Hindi current affairs PDF
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      write_drafts:
+        type: boolean
+        default: false
+        description: Upload verified PDFs as drafts
+permissions:
+  contents: read
+concurrency:
+  group: apna-study-pdf
+  cancel-in-progress: false
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-core libpango-1.0-0 libpangoft2-1.0-0
+      - run: pip install -r scripts/requirements.txt
+      - name: Generate PDF preview
+        if: ${{ !inputs.write_drafts }}
+        run: python scripts/current_affairs.py
+      - name: Upload drafts
+        if: ${{ inputs.write_drafts }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/current_affairs.py --write
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hindi-study-pdfs
+          path: study-output/*.pdf
+          if-no-files-found: ignore
