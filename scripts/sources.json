@@ -1,0 +1,84 @@
+[
+  {
+    "name": "UPSC",
+    "url": "https://www.upsc.gov.in/",
+    "hosts": [
+      "www.upsc.gov.in",
+      "upsc.gov.in",
+      "cms.upsc.gov.in"
+    ],
+    "enabled": true
+  },
+  {
+    "name": "IBPS",
+    "url": "https://www.ibps.in/crp-updates/",
+    "hosts": [
+      "www.ibps.in",
+      "ibps.in"
+    ],
+    "enabled": true
+  },
+  {
+    "name": "SSC",
+    "url": "https://ssc.gov.in/home/notice-board",
+    "hosts": [
+      "ssc.gov.in"
+    ],
+    "enabled": true
+  },
+  {
+    "name": "RSSB",
+    "url": "https://rsmssb.rajasthan.gov.in/page?menuName=Home",
+    "hosts": [
+      "rsmssb.rajasthan.gov.in",
+      "rssb.rajasthan.gov.in"
+    ],
+    "enabled": true
+  },
+  {
+    "name": "RPSC",
+    "url": "https://rpsc.rajasthan.gov.in/",
+    "hosts": [
+      "rpsc.rajasthan.gov.in"
+    ],
+    "enabled": false
+  },
+  {
+    "name": "Rajasthan Recruitment",
+    "url": "https://www.recruitment.rajasthan.gov.in/",
+    "hosts": [
+      "www.recruitment.rajasthan.gov.in",
+      "recruitment.rajasthan.gov.in"
+    ],
+    "enabled": false
+  },
+  {
+    "name": "PIB Hindi",
+    "url": "https://www.pib.gov.in/AllRelease.aspx?lang=2&reg=1",
+    "hosts": [
+      "www.pib.gov.in",
+      "pib.gov.in"
+    ],
+    "enabled": true,
+    "kind": "news"
+  },
+  {
+    "name": "NCERT",
+    "url": "https://www.ncert.nic.in/division/pd/online-textbook.php?ln=en",
+    "hosts": [
+      "www.ncert.nic.in",
+      "ncert.nic.in"
+    ],
+    "enabled": true,
+    "kind": "books"
+  },
+  {
+    "name": "Rajasthan eMitra",
+    "url": "https://emitra.rajasthan.gov.in/",
+    "hosts": [
+      "emitra.rajasthan.gov.in"
+    ],
+    "enabled": true,
+    "kind": "forms"
+  }
+]
