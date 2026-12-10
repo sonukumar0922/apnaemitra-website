@@ -1,9 +1,1 @@
-# Apna eMitra (apnaemitra.in)
-
-Apna eMitra is an independent Hindi-first jobs and digital assistance portal for small towns and rural youth across India. It shares verified government/private job information, admit cards, results, government schemes, document guidance, and study resources.
-
-## Architecture & Tech Stack
-* **Frontend:** HTML5, Tailwind CSS, Vanilla JavaScript (Hosted on GitHub Pages)
-* **Backend & Database:** Supabase (PostgreSQL, Authentication, and Storage)
-* **Job Discovery Automation:** GitHub Actions & Python (`scripts/`)
-* **Domain:** `https://apnaemitra.in`
+एक दिन की JSON फाइल: date (YYYY-MM-DD), verified (true केवल मानव जांच के बाद), facts (10 objects: text, url), mcq (20 objects: question, options [4 strings], answer [0–3], fact [0–9], explanation). हर प्रश्न का तथ्य और मूल सरकारी स्रोत जांचें। कोई काल्पनिक seed शामिल नहीं।
