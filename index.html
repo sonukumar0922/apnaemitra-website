@@ -1,10 +1,29 @@
 <!DOCTYPE html>
 <html lang="hi" class="scroll-smooth">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Apna eMitra",
+    "alternateName": "Apna eMitra Rajasthan",
+    "url": "https://apnaemitra.in/",
+    "inLanguage": ["hi", "en"],
+    "publisher": {
+        "@type": "Organization",
+        "name": "Apna eMitra",
+        "url": "https://apnaemitra.in/",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://apnaemitra.in/apnaemitralogo.png"
+        }
+    }
+}
+</script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apna eMitra – सरकारी नौकरी, ऑनलाइन फॉर्म और ई-मित्र सेवाएं</title>
-    <meta name="description" content="Apna eMitra (apnaemitra.in) - घर बैठे सरकारी फॉर्म भरवाने, आधिकारिक भर्ती पोर्टल्स, एडमिट कार्ड, रिजल्ट, परीक्षा तैयारी, मासिक करेंट अफेयर्स PDF और डिजिटल टूल्स का भरोसेमंद मंच।">
+   <title>Apna eMitra – Latest Govt Jobs, Admit Card, Result & Online eMitra Services</title>
+   <meta name="description" content="Apna eMitra पर पाएं नवीनतम सरकारी नौकरियां, राजस्थान भर्ती, एडमिट कार्ड, परीक्षा परिणाम, करेंट अफेयर्स, फ्री PDF, डिजिटल टूल्स और ऑनलाइन ई-मित्र फॉर्म सहायता।">
     <meta name="keywords" content="Apna eMitra, apnaemitra.in, online emitra rajasthan, sarkari naukri portal, admit card, result 2026, current affairs pdf 2026, rajasthan cet, reet, ssc, railway">
     <meta name="author" content="Bharti Meena - Apna eMitra">
     <meta name="robots" content="index, follow">
@@ -69,6 +88,39 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Responsive Live Updates Layout */
+#live-updates-wrapper.live-updates-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+#live-updates-wrapper > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#live-updates-wrapper.live-updates-grid > div {
+    height: 100%;
+}
+
+/* Mobile: Left to Right Swipe */
+@media (max-width: 767px) {
+    #live-updates-wrapper.live-updates-grid {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 85%;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 12px;
+        gap: 12px;
+    }
+
+    #live-updates-wrapper.live-updates-grid > div {
+        scroll-snap-align: start;
+    }
+}
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white pb-16 lg:pb-0">
@@ -186,9 +238,9 @@
 
             <!-- Compact Trust Info Strip -->
             <div class="inline-flex flex-wrap items-center justify-center gap-4 bg-slate-950/40 border border-white/15 rounded-full px-5 py-2 text-xs text-slate-200">
-                <span class="text-emerald-300 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>100% सत्यापित सरकारी पोर्टल्स</span>
+                <span class="text-emerald-300 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>आधिकारिक सरकारी पोर्टल्स</span>
                 <span class="hidden sm:inline text-slate-500">|</span>
-                <span><i class="fa-solid fa-indian-rupee-sign text-amber-300 mr-1"></i>ऑनलाइन फॉर्म सहायता: मात्र ₹40–₹50 शुल्क</span>
+                <span><i class="fa-solid fa-indian-rupee-sign text-amber-300 mr-1"></i>ऑनलाइन फॉर्म सहायता: मात्र ₹40 शुल्क</span>
             </div>
         </div>
     </section>
@@ -289,7 +341,7 @@
         </div>
 
         <!-- 3-Column Adjustable Grid (Switches to Expanded Grid when single category selected) -->
-        <div id="live-updates-wrapper" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+       <div id="live-updates-wrapper" class="live-updates-grid">
             
             <!-- Column A: Latest Jobs -->
             <div id="col-jobs" class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-soft flex flex-col">
@@ -405,7 +457,7 @@
     <!-- SECTION 3: Free Student Digital Tools -->
     <section id="digital-tools" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="mb-6">
-            <span class="text-xs font-bold text-primary-900 bg-blue-100 px-3 py-1 rounded-full">100% सुरक्षित • ब्राउज़र आधारित टूल्स</span>
+            <span class="text-xs font-bold text-primary-900 bg-blue-100 px-3 py-1 rounded-full">प्राइवेसी केंद्रित • ब्राउज़र आधारित टूल्स</span>
             <h2 class="text-xl sm:text-2xl font-extrabold text-primary-900 mt-2">छात्रों के लिए मुफ्त डिजिटल टूल्स</h2>
             <p class="text-xs text-slate-600 mt-1">आवेदन फॉर्म भरने से पहले अपनी आयु जांचें या फोटो-हस्ताक्षर का आकार (Size) सही करें। आपकी फोटो सर्वर पर सेव नहीं होती।</p>
         </div>
@@ -987,7 +1039,39 @@
           .eq('status', 'published')
           .order('created_at', { ascending: false });
 
-        if (error || !data) return;
+      if (error || !data) {
+    console.error("Portal content loading failed:", error);
+
+    const containers = [
+        "jobs-container",
+        "admit-container",
+        "results-container",
+        "emitra-forms-container"
+    ];
+
+    containers.forEach(id => {
+        const box = document.getElementById(id);
+
+        if (box) {
+            box.innerHTML = `
+                <div class="bg-red-50 border border-red-200
+                            rounded-xl p-4 text-center">
+                    <p class="text-sm text-red-700">
+                        जानकारी अभी लोड नहीं हो सकी।
+                    </p>
+                    <button type="button"
+                        onclick="location.reload()"
+                        class="mt-3 bg-blue-900 text-white
+                               px-4 py-2 rounded-lg text-xs">
+                        पुनः प्रयास करें
+                    </button>
+                </div>
+            `;
+        }
+    });
+
+    return;
+}
 
         // A. Books & Current Affairs
         window.adminStudyItems = data.filter(x => x.category === "books" || x.category === "currentAffairs");
@@ -1075,7 +1159,8 @@
             };
 
             if (category === 'all') {
-                wrapper.className = "grid grid-cols-1 lg:grid-cols-3 gap-6";
+              wrapper.className = "live-updates-grid";
+wrapper.scrollLeft = 0;
                 Object.values(cols).forEach(col => {
                     if (col) col.classList.remove('hidden');
                 });
