@@ -32,7 +32,7 @@
             <div class="flex items-center gap-3">
                 <img src="/apnaemitralogo.png" alt="Logo" class="w-10 h-10 rounded-xl border border-slate-200">
                 <div>
-                    <h1 class="text-xl font-extrabold text-primary-900"><i class="fa-solid fa-shield-halved text-emerald-600 mr-2"></i>Apna eMitra - Admin Panel</h1>
+                    <h1 class="text-xl font-extrabold text-primary-900"><i class="fa-solid fa-shield-halved text-emerald-600 mr-2"></i>Apna eMitra - Secure Admin Panel</h1>
                     <p class="text-xs text-slate-600">सरल एडमिन डैशबोर्ड (भर्तियां, योजनाएं, PDF और ऑनलाइन फॉर्म प्रबंधन)</p>
                 </div>
             </div>
@@ -77,17 +77,19 @@
                 </div>
 
                 <!-- 2. Content Manager Form -->
-                <h4 class="font-bold text-slate-900 text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>नया अपडेट जोड़ें (Jobs, Schemes, e-Mitra Forms & Study PDFs)</h4>
+                <h4 class="font-bold text-slate-900 text-sm mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i>नया अपडेट जोड़ें (Jobs, Admit Card, Results, Schemes & PDFs)</h4>
                 <form id="content-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 pb-6 mb-6">
                     <input id="content-id" type="hidden">
                     
                     <label class="text-xs font-bold text-slate-700">श्रेणी (Category) *
                         <select id="content-category" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm font-semibold">
                             <option value="jobs">Government Job (सरकारी नौकरी / भर्ती)</option>
+                            <option value="admitCards">Admit Card (प्रवेश पत्र)</option>
+                            <option value="results">Result (परीक्षा परिणाम)</option>
                             <option value="schemes">Government Scheme (सरकारी एवं किसान योजना)</option>
                             <option value="emitraForms">e-Mitra & Offline Forms (ई-मित्र फॉर्म व शपथ पत्र PDF)</option>
                             <option value="documents">Document Guide (दस्तावेज़ बनवाने की प्रक्रिया)</option>
-                            <option value="currentAffairs">Monthly Current Affairs (मासिक करंट अफेयर्स)</option>
+                            <option value="currentAffairs">Current Affairs (करंट अफेयर्स)</option>
                             <option value="books">Books / Notes (किताबें एवं परीक्षा नोट्स)</option>
                         </select>
                     </label>
@@ -143,6 +145,8 @@
                     <select id="filter-category" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-slate-50 font-semibold">
                         <option value="all">सभी श्रेणियां दिखाएं (All)</option>
                         <option value="jobs">Jobs (भर्तियां)</option>
+                        <option value="admitCards">Admit Cards (प्रवेश पत्र)</option>
+                        <option value="results">Results (परिणाम)</option>
                         <option value="schemes">Schemes (योजनाएं)</option>
                         <option value="emitraForms">e-Mitra Forms (फॉर्म PDF)</option>
                         <option value="documents">Document Guides</option>
@@ -162,9 +166,9 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY';
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // दो अलग-अलग बकेट: सुरक्षा और पब्लिक डाउनलोड के लिए
-        const PRIVATE_BUCKET = 'portal-files';  // छात्रों के निजी डॉक्यूमेंट्स के लिए (Private)
-        const PUBLIC_BUCKET = 'portal-pdfs';  // भर्ती PDF, किताबें, फॉर्म और रसीद के लिए (Public)
+        const ADMIN_UID = '2f557264-45f3-40e3-a9ac-8d41ea08ad87';
+        const PRIVATE_BUCKET = 'portal-files';  // छात्रों के डॉक्यूमेंट्स और रसीदों के लिए (Private)
+        const PUBLIC_BUCKET = 'portal-pdfs';    // पब्लिक भर्ती PDF और अध्ययन सामग्री के लिए (Public)
 
         const $ = id => document.getElementById(id);
         let currentAdmin = null;
@@ -173,7 +177,7 @@
 
         function toggleJobFields() {
             const cat = $("content-category").value;
-            $("job-extra-fields").classList.toggle("hidden", cat !== "jobs");
+            $("job-extra-fields").classList.toggle("hidden", !["jobs", "admitCards", "results"].includes(cat));
         }
         $("content-category").addEventListener("change", toggleJobFields);
         toggleJobFields();
@@ -197,9 +201,14 @@
         }
 
         function showLoggedIn(user) {
-            $("admin-login-box").classList.toggle("hidden", !!user);
-            $("admin-workspace").classList.toggle("hidden", !user);
-            $("admin-welcome").textContent = user ? "✅ Logged in as: " + user.email : "";
+            const isAuthorized = user && user.id === ADMIN_UID;
+            $("admin-login-box").classList.toggle("hidden", !!isAuthorized);
+            $("admin-workspace").classList.toggle("hidden", !isAuthorized);
+            $("admin-welcome").textContent = isAuthorized ? "✅ Verified Admin: " + user.email : "";
+            if (user && !isAuthorized) {
+                notice("❌ अनधिकृत खाता: आपको Admin Panel एक्सेस करने की अनुमति नहीं है।", true);
+                supabase.auth.signOut();
+            }
         }
 
         $("admin-login-form").addEventListener("submit", async e => {
@@ -207,14 +216,18 @@
             const btn = $("admin-login-submit");
             btn.disabled = true;
             btn.textContent = "Checking...";
-            const { error } = await supabase.auth.signInWithPassword({
+            const { data, error } = await supabase.auth.signInWithPassword({
                 email: clean($("admin-email").value),
                 password: $("admin-password").value
             });
             btn.disabled = false;
             btn.textContent = "Login करें";
             if (error) return notice("❌ Login विफल: " + error.message, true);
-            notice("✅ Admin login सफल! आपका डैशबोर्ड खुल गया है।");
+            if (data?.user?.id !== ADMIN_UID) {
+                await supabase.auth.signOut();
+                return notice("❌ अनधिकृत यूजर: केवल अधिकृत Admin ही लॉगिन कर सकते हैं।", true);
+            }
+            notice("✅ Admin login सफल! आपका सुरक्षित डैशबोर्ड खुल गया है।");
         });
 
         $("admin-logout").addEventListener("click", async () => {
@@ -223,8 +236,9 @@
         });
 
         supabase.auth.onAuthStateChange((event, session) => {
-            currentAdmin = session?.user || null;
-            showLoggedIn(currentAdmin);
+            const user = session?.user || null;
+            currentAdmin = (user && user.id === ADMIN_UID) ? user : null;
+            showLoggedIn(user);
             if (currentAdmin) {
                 loadAdminRows();
                 loadAssistanceRequests();
@@ -267,6 +281,9 @@
                     }
                 }
 
+                const tokenText = req.tracking_token ? `Tracking Token: ${req.tracking_token}` : '';
+                const waMsg = `Namaste ${req.student_name}, Apna eMitra par aapke ${req.form_name} form ka status update ho gaya hai.${tokenText ? ' Status check karne ke liye aapka Tracking Token: ' + req.tracking_token : ''}`;
+
                 return `
                 <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs shadow-sm space-y-2.5">
                     <div class="flex flex-wrap justify-between items-start gap-2">
@@ -278,12 +295,13 @@
                                 UTR / पेमेंट: <span class="font-bold text-amber-800">${escape(req.utr_number || 'Not Paid Yet')}</span> 
                                 · ${new Date(req.created_at).toLocaleDateString('hi-IN')}
                             </div>
+                            ${req.tracking_token ? `<div class="text-[11px] text-slate-600 mt-1 bg-slate-100 px-2 py-1 rounded inline-block">🔑 Token: <code class="font-mono text-primary-900 select-all">${escape(req.tracking_token)}</code></div>` : ''}
                         </div>
                         <div class="flex flex-wrap gap-1.5">
                             ${docLink ? `<a href="${escape(docLink)}" target="_blank" rel="noopener noreferrer" class="bg-primary-900 hover:bg-primary-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-arrow-down mr-1"></i> डॉक्यूमेंट</a>` : ''}
                             ${req.document_url ? `<button type="button" onclick="deleteStudentDoc('${escape(req.id)}')" class="bg-red-100 hover:bg-red-200 text-red-800 px-2.5 py-1.5 rounded-lg font-bold" title="छात्र का डॉक्यूमेंट सर्वर से हटाएं"><i class="fa-solid fa-trash-can mr-1"></i> डॉक्यूमेंट हटाएं</button>` : '<span class="bg-slate-100 text-slate-500 px-2 py-1.5 rounded-lg font-semibold">डॉक्यूमेंट नहीं/हटाया गया</span>'}
                             ${receiptLink ? `<a href="${escape(receiptLink)}" target="_blank" rel="noopener noreferrer" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-receipt mr-1"></i> रसीद</a>` : ''}
-                            <a href="https://wa.me/91${escape(req.mobile_number)}?text=Namaste%20${encodeURIComponent(req.student_name)}%2C%20Apna%20eMitra%20par%20aapke%20${encodeURIComponent(req.form_name)}%20form%20ka%20status%20update%20ho%20gaya%20hai." target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
+                            <a href="https://wa.me/91${escape(req.mobile_number)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>
                         </div>
                     </div>
                     <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
@@ -304,7 +322,7 @@
             $("admin-requests-list").innerHTML = itemsHtml.join("") || '<p class="text-xs text-slate-500">अभी कोई फॉर्म आवेदन नहीं आया है।</p>';
         }
 
-        // 2. छात्र का निजी डॉक्यूमेंट सर्वर से डिलीट करें (7-Day Privacy Policy के लिए)
+        // 2. छात्र का निजी डॉक्यूमेंट सर्वर से डिलीट करें
         window.deleteStudentDoc = async function(id) {
             const req = cachedRequests.find(r => String(r.id) === String(id));
             if (!req || !req.document_url) return;
@@ -312,13 +330,11 @@
             if (!confirm(`क्या आप ${req.student_name} का अपलोड किया गया डॉक्यूमेंट सर्वर से स्थायी रूप से हटाना चाहते हैं?`)) return;
 
             try {
-                // यदि relative path है तो Private Bucket से फाइल हटाएं
                 if (!req.document_url.startsWith("http")) {
                     const { error: delErr } = await supabase.storage.from(PRIVATE_BUCKET).remove([req.document_url]);
                     if (delErr) throw delErr;
                 }
 
-                // डेटाबेस में document_url खाली करें
                 const { error: dbErr } = await supabase
                     .from('form_submissions')
                     .update({ document_url: '' })
@@ -333,7 +349,7 @@
             }
         };
 
-        // 3. स्टेटस व फाइनल रसीद अपडेट करें (रसीद Public Bucket में ताकि छात्र डाउनलोड कर सके)
+        // 3. स्टेटस व फाइनल रसीद अपडेट करें (रसीद अब Private Bucket में सेव होगी)
         window.updateRequestStatus = async function(id) {
             const newStatus = $("status-" + id).value;
             const newRemark = clean($("remark-" + id).value);
@@ -345,18 +361,17 @@
                     if (receiptFile.size > 10 * 1024 * 1024) return alert("रसीद 10MB से छोटी होनी चाहिए।");
                     const safeName = receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
                     const filePath = `receipts/${Date.now()}-${randomToken()}-${safeName}`;
-                    const { error: upErr } = await supabase.storage.from(PUBLIC_BUCKET).upload(filePath, receiptFile);
+                    const { error: upErr } = await supabase.storage.from(PRIVATE_BUCKET).upload(filePath, receiptFile);
                     if (upErr) throw upErr;
 
-                    // पूरा Public URL सेव करें ताकि छात्र index.html से सीधे डाउनलोड कर सकें
-                    const { data: pubData } = supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(filePath);
-                    updatePayload.receipt_url = pubData.publicUrl;
+                    // प्राइवेट पथ सेव करें (Public URL नहीं)
+                    updatePayload.receipt_url = filePath;
                 }
 
                 const { error } = await supabase.from('form_submissions').update(updatePayload).eq('id', id);
                 if (error) throw error;
 
-                alert("✅ फॉर्म स्टेटस और रसीद सफलतापूर्वक अपडेट हो गई है!");
+                alert("✅ फॉर्म स्टेटस और रसीद सुरक्षित रूप से अपडेट हो गई है!");
                 loadAssistanceRequests();
             } catch (err) {
                 alert("❌ अपडेट त्रुटि: " + err.message);
@@ -473,16 +488,16 @@
                     file_url = pubData.publicUrl;
                 }
 
-                const isJob = $("content-category").value === "jobs";
+                const showExtra = ["jobs", "admitCards", "results"].includes($("content-category").value);
                 const payload = {
                     category: $("content-category").value,
                     status: $("content-status").value,
                     title,
                     description: clean($("content-description").value),
-                    organization: isJob ? clean($("content-organization").value) : "",
-                    qualification: isJob ? clean($("content-qualification").value) : "",
-                    last_date: isJob ? clean($("content-lastdate").value) : "",
-                    fee: isJob ? clean($("content-fee").value) : "",
+                    organization: showExtra ? clean($("content-organization").value) : "",
+                    qualification: showExtra ? clean($("content-qualification").value) : "",
+                    last_date: showExtra ? clean($("content-lastdate").value) : "",
+                    fee: showExtra ? clean($("content-fee").value) : "",
                     official_url: url,
                     file_path,
                     file_url,
