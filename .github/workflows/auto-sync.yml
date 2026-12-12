@@ -2,9 +2,21 @@ name: Auto Fetch Govt Jobs & Schemes (Drafts)
 
 on:
   schedule:
-    # Runs automatically every 6 hours
+    # हर 6 घंटे में स्वचालित रूप से चलेगा
     - cron: '0 */6 * * *'
-  workflow_dispatch: # Allows manual 1-click run anytime
+  workflow_dispatch:
+    inputs:
+      write_drafts:
+        type: boolean
+        default: false
+        description: Save new verified items as drafts in Supabase
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apna-auto-content
+  cancel-in-progress: false
 
 jobs:
   sync-content:
@@ -13,15 +25,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          node-version: '22'
+          python-version: '3.12'
 
-      - name: Install Supabase client
-        run: npm install @supabase/supabase-js
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
 
-      - name: Run Auto-Fetch Script
+      - name: Run Unit Tests
+        run: python -m unittest discover -s scripts -p "test_*.py"
+
+      - name: Run Auto-Fetch Engine (Preview Only)
+        if: ${{ !inputs.write_drafts && vars.AUTO_CONTENT_WRITE != 'true' }}
+        run: python scripts/auto_content.py
+
+      - name: Run Auto-Fetch & Archive Engine (Write Drafts)
+        if: ${{ inputs.write_drafts || vars.AUTO_CONTENT_WRITE == 'true' }}
         env:
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: node scripts/auto-fetch.mjs
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/auto_content.py --write --archive-expired
+
+      - name: Upload Fetch Report & Preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto-fetch-report
+          path: |
+            preview.json
+            source-report.json
+          if-no-files-found: ignore
