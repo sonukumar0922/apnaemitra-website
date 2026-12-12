@@ -165,14 +165,15 @@ def render_individual_page(item, slug):
 
 
 def main():
-    base = os.environ["SUPABASE_URL"].rstrip("/")
-    key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+    base = os.environ.get("SUPABASE_URL", "https://nldekfmoswqecdvydoee.supabase.co").strip().rstrip("/")
+    # Public published records can be read safely with the publishable anon key
+    public_key = "sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY"
     endpoint = f"{base}/rest/v1/portal_content"
 
     res = requests.get(
         endpoint,
         params={"select": "*", "status": "eq.published", "order": "created_at.desc", "limit": "500"},
-        headers={"apikey": key, "Authorization": f"Bearer {key}"},
+        headers={"apikey": public_key},
         timeout=25,
     )
     res.raise_for_status()
@@ -193,7 +194,6 @@ def main():
         lastmod = str(item.get("updated_at") or item.get("created_at") or TODAY_IST)[:10]
         urls.append((f"{BASE_URL}/updates/{filename}", lastmod, "0.8", "weekly"))
 
-    # Remove stale pages that are no longer published
     for existing_file in UPDATES_DIR.glob("*.html"):
         if existing_file.name not in generated_files:
             existing_file.unlink()
@@ -210,7 +210,3 @@ def main():
     )
     (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
     print(f"SEO build complete: {len(generated_files)} individual pages and {len(urls)} sitemap URLs.")
-
-
-if __name__ == "__main__":
-    main()
