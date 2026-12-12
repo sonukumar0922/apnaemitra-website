@@ -129,7 +129,27 @@ def collect():
     Path('source-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     return list({r['id']:r for r in rows}.values()),successes,failures
 
-def insert(rows):
+def normalize_title(t):
+    return re.sub(r'\s+', ' ', re.sub(r'[^\w\s\u0900-\u097F]', ' ', str(t or '').casefold())).strip()
+
+def archive_expired_jobs(db, endpoint):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today_ist = datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat()
+    r = db.get(endpoint, params={'select': 'id,title,last_date', 'status': 'eq.published', 'last_date': f'lt.{today_ist}', 'limit': 100}, timeout=20, allow_redirects=False)
+    if r.status_code != 200:
+        print(f'Archive check skipped: HTTP {r.status_code}', file=sys.stderr)
+        return 0
+    expired = [x for x in r.json() if x.get('last_date')]
+    archived_count = 0
+    for item in expired:
+        patch = db.patch(endpoint, params={'id': 'eq.' + str(item['id'])}, json={'status': 'archived'}, headers={'Prefer': 'return=minimal'}, timeout=20, allow_redirects=False)
+        if patch.status_code in (200, 204):
+            archived_count += 1
+            print('Auto-archived expired item:', item.get('title'))
+    return archived_count
+
+def insert(rows, do_archive=False):
     base=os.environ['SUPABASE_URL'].rstrip('/')
     if not re.fullmatch(r'https://[a-z0-9]+\.supabase\.co',base): raise ValueError('Invalid Supabase URL')
     key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
@@ -137,26 +157,36 @@ def insert(rows):
     endpoint=base+'/rest/v1/portal_content'
     with requests.Session() as db:
         db.headers.update(headers)
+        if do_archive:
+            archive_expired_jobs(db, endpoint)
+        existing_res = db.get(endpoint, params={'select': 'title,official_url,file_url', 'limit': 1000}, timeout=20, allow_redirects=False)
+        if existing_res.status_code != 200:
+            raise RuntimeError(f'Existing records fetch failed: HTTP {existing_res.status_code}')
+        existing_rows = existing_res.json()
+        known_urls = {x.get('official_url') for x in existing_rows if x.get('official_url')} | {x.get('file_url') for x in existing_rows if x.get('file_url')}
+        known_titles = {normalize_title(x.get('title')) for x in existing_rows if x.get('title')}
+        inserted_count = 0
         for row in rows:
-            # Exact URL, PDF URL or title match against existing manual entries.
-            duplicate=False
-            for field in ('official_url','file_url','title'):
-                value=row.get(field) or (row['official_url'] if field=='file_url' else '')
-                if not value: continue
-                r=db.get(endpoint,params={'select':'id',field:'eq.'+value,'limit':1},timeout=20,allow_redirects=False)
-                if r.status_code!=200: raise RuntimeError(f'Duplicate check failed: HTTP {r.status_code}')
-                if r.json(): duplicate=True; break
-            if duplicate: continue
+            norm_t = normalize_title(row.get('title'))
+            if row.get('official_url') in known_urls or (row.get('file_url') and row.get('file_url') in known_urls) or norm_t in known_titles:
+                continue
             r=db.post(endpoint,params={'on_conflict':'id'},json=row,headers={'Prefer':'resolution=ignore-duplicates,return=minimal'},timeout=20,allow_redirects=False)
             if r.status_code not in (200,201,204): raise RuntimeError(f'Insert failed: HTTP {r.status_code}')
+            known_urls.add(row.get('official_url'))
+            known_titles.add(norm_t)
+            inserted_count += 1
             print('Draft submitted:',row['title'])
+        print(f'Total new drafts inserted: {inserted_count}')
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--write',action='store_true'); args=p.parse_args()
+    p=argparse.ArgumentParser()
+    p.add_argument('--write',action='store_true')
+    p.add_argument('--archive-expired',action='store_true')
+    args=p.parse_args()
     rows,ok,fail=collect()
     Path('preview.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'{len(rows)} candidates; {ok} sources successful; {fail} skipped')
     if not ok: return 1
-    if args.write: insert(rows)
+    if args.write: insert(rows, do_archive=args.archive_expired)
     return 0
 if __name__=='__main__': sys.exit(main())
