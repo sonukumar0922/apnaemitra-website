@@ -210,3 +210,5 @@ def main():
     )
     (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
     print(f"SEO build complete: {len(generated_files)} individual pages and {len(urls)} sitemap URLs.")
+    if __name__ == "__main__":
+    main()
