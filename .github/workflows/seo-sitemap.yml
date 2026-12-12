@@ -1,4 +1,4 @@
-name: Auto Generate SEO Pages & Sitemap
+name: Auto Generate SEO Pages & Telegram Post
 
 on:
   schedule:
@@ -30,19 +30,25 @@ jobs:
       - name: Generate Individual Pages & Sitemap
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/generate_seo.py
 
-      - name: Commit & Push Updated SEO Files
+      - name: Auto-Post New Updates to Telegram
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/telegram_autopost.py
+
+      - name: Commit & Push Updated SEO & Telegram State
         run: |
           git config user.name "Apna eMitra SEO Bot"
           git config user.email "apnaemitra.official@gmail.com"
-          mkdir -p updates
+          mkdir -p updates data
           touch updates/.gitkeep
-          git add sitemap.xml updates/
+          git add sitemap.xml updates/ data/
           if git diff --cached --quiet; then
-            echo "No SEO changes to commit."
+            echo "No changes to commit."
           else
-            git commit -m "chore(seo): update sitemap and individual pages"
+            git commit -m "chore(seo+tg): update sitemap, pages, and telegram state"
             git push
           fi
