@@ -2,7 +2,6 @@ name: Auto Generate SEO Pages & Sitemap
 
 on:
   schedule:
-    # रोज़ सुबह 8:00 बजे IST (02:30 UTC) चलेगा
     - cron: '30 2 * * *'
   workflow_dispatch:
 
@@ -34,7 +33,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/generate_seo.py
 
-    - name: Commit & Push Updated SEO Files
+      - name: Commit & Push Updated SEO Files
         run: |
           git config user.name "Apna eMitra SEO Bot"
           git config user.email "apnaemitra.official@gmail.com"
