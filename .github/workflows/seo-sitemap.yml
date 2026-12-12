@@ -34,10 +34,12 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/generate_seo.py
 
-      - name: Commit & Push Updated SEO Files
+    - name: Commit & Push Updated SEO Files
         run: |
           git config user.name "Apna eMitra SEO Bot"
           git config user.email "apnaemitra.official@gmail.com"
+          mkdir -p updates
+          touch updates/.gitkeep
           git add sitemap.xml updates/
           if git diff --cached --quiet; then
             echo "No SEO changes to commit."
