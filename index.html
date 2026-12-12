@@ -605,7 +605,7 @@
                     </div>
                 </form>
 
-                <!-- Application Status Tracker Box -->
+              <!-- Application Status Tracker Box -->
                 <div class="mt-5 pt-4 border-t border-slate-200" id="status-tracker">
                     <h4 class="text-xs font-extrabold text-primary-900 mb-2 flex items-center gap-1.5">
                         <i class="fa-solid fa-magnifying-glass-chart text-emerald-600"></i>
@@ -614,14 +614,12 @@
                     <div class="space-y-2">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input type="tel" id="track-phone-input" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs">
-                            <input type="text" id="track-name-input" placeholder="नाम के पहले 3 अक्षर..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" id="track-token-input" placeholder="Tracking Token (UUID)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono">
                         </div>
                         <button type="button" id="track-status-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">स्टेटस जांचें</button>
                     </div>
                     <div id="track-status-result" class="mt-3 space-y-2 hidden"></div>
                 </div>
-            </div>
-        </div>
     </section>
 
     <!-- Footer (Updated with Pure Hindi, Support Timing & Disclaimer) -->
@@ -793,40 +791,39 @@
         }
       });
 
-      // 2. Application Status Tracker
+     // 2. Application Status Tracker (Secure Token + Mobile)
       $("track-status-btn").addEventListener("click", async () => {
         const phone = clean($("track-phone-input").value);
-        const namePrefix = clean($("track-name-input").value);
+        const token = clean($("track-token-input").value);
         const resultBox = $("track-status-result");
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-        if (!/^[0-9]{10}$/.test(phone) || namePrefix.length < 3) {
+        if (!/^[0-9]{10}$/.test(phone) || !uuidRegex.test(token)) {
           resultBox.classList.remove("hidden");
-          resultBox.innerHTML = `<p class="text-xs text-red-600 font-semibold">कृपया 10 अंकों का मोबाइल नंबर और नाम के पहले 3 अक्षर दर्ज करें।</p>`;
+          resultBox.innerHTML = `<p class="text-xs text-red-600 font-semibold">कृपया 10 अंकों का मोबाइल नंबर और सही Tracking Token दर्ज करें। (टोकन के लिए WhatsApp पर संपर्क करें)</p>`;
           return;
         }
 
         resultBox.classList.remove("hidden");
         resultBox.innerHTML = `<p class="text-xs text-slate-500">विवरण सत्यापित किया जा रहा है...</p>`;
 
-        const { data, error } = await supabase.rpc('track_application_status', {
-          p_mobile: phone,
-          p_name_prefix: namePrefix
+        const { data, error } = await supabase.rpc('track_application_secure', {
+          p_token: token,
+          p_mobile: phone
         });
 
         if (error || !data || data.length === 0) {
-          resultBox.innerHTML = `<p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">इस मोबाइल नंबर और नाम से कोई आवेदन नहीं मिला।</p>`;
+          resultBox.innerHTML = `<p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">इस मोबाइल नंबर और टोकन से कोई आवेदन नहीं मिला।</p>`;
           return;
         }
 
         resultBox.innerHTML = data.map(item => `
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
             <div class="flex justify-between items-center gap-2">
-              <strong class="text-slate-900">${escape(item.form_name)}</strong>
+              <strong class="text-slate-900">आवेदन स्थिति (Status)</strong>
               <span class="px-2 py-0.5 rounded-full font-bold text-[10px] bg-emerald-100 text-emerald-800">${escape(item.status || 'Pending')}</span>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1">आवेदक: ${escape(item.student_name)} · ${new Date(item.created_at).toLocaleDateString('hi-IN')}</p>
-            ${item.admin_remark ? `<p class="text-[11px] text-primary-900 bg-blue-50 p-1.5 rounded mt-1.5 font-medium"><strong>संदेश:</strong> ${escape(item.admin_remark)}</p>` : ''}
-            ${item.receipt_url && httpsUrl(item.receipt_url) ? `<a href="${escape(httpsUrl(item.receipt_url))}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 bg-primary-900 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">रसीद डाउनलोड करें</a>` : ''}
+            <p class="text-[11px] text-slate-500 mt-1">आवेदन तिथि: ${new Date(item.created_at).toLocaleDateString('hi-IN')}</p>
           </div>
         `).join("");
       });
