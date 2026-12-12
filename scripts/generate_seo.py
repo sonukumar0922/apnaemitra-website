@@ -166,7 +166,6 @@ def render_individual_page(item, slug):
 
 def main():
     base = os.environ.get("SUPABASE_URL", "https://nldekfmoswqecdvydoee.supabase.co").strip().rstrip("/")
-    # Public published records can be read safely with the publishable anon key
     public_key = "sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY"
     endpoint = f"{base}/rest/v1/portal_content"
 
@@ -210,5 +209,7 @@ def main():
     )
     (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
     print(f"SEO build complete: {len(generated_files)} individual pages and {len(urls)} sitemap URLs.")
-    if __name__ == "__main__":
+
+
+if __name__ == "__main__":
     main()
