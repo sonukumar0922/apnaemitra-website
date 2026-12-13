@@ -18,7 +18,11 @@ ROOT = Path("study-output")
 
 
 def validate(day):
-    date = dt.date.fromisoformat(day["date"])
+    # यदि तारीख में गलती से लंबा डैश (—) आ गया हो तो उसे सामान्य डैश (-) में बदलें
+    raw_date = str(day.get("date", "")).replace("—", "-").replace("–", "-").strip()
+    date = dt.date.fromisoformat(raw_date)
+    day["date"] = str(date)
+
     if date > dt.date.today() or day.get("verified") is not True:
         raise ValueError("Unverified or future date is not allowed")
 
@@ -67,7 +71,7 @@ def render(days, label, path):
 
     for day in days:
         parts.append(f'<h2 class="sec-title">📌 {e(day["date"])} — प्रमुख तथ्य एवं समाचार</h2>')
-      for i, f in enumerate(day["facts"], 1):
+        for i, f in enumerate(day["facts"], 1):
             parts.append(f'<div class="fact-box"><b>{i}.</b> {e(f["text"])}</div>')
 
         parts.append('<h2 class="sec-title">📝 अभ्यास प्रश्न (MCQs & व्याख्या)</h2>')
@@ -110,6 +114,7 @@ a {{ color: #0369a1; text-decoration: none; font-size: 9pt; }}
 </html>"""
     HTML(string=html_doc).write_pdf(path)
 
+
 def upload(path, label):
     base = os.environ["SUPABASE_URL"].strip().rstrip("/")
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
@@ -146,7 +151,6 @@ def upload(path, label):
             title=f"हिंदी करेंट अफेयर्स — {label}",
             description="संपादकीय सत्यापन वाली अध्ययन सामग्री और बहुविकल्पीय प्रश्न (MCQs)। PDF में आधिकारिक स्रोत शामिल हैं।",
             official_url="",
-            file_path=obj,
             file_url=url,
         )
     ])
