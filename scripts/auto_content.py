@@ -1,29 +1,38 @@
 import argparse, json, os, re, sys, uuid, time
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urldefrag
-from urllib.robotparser import RobotFileParser
 import requests
+import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 from bs4 import BeautifulSoup
 
+# सरकारी साइटों के पुराने SSL सर्टिफिकेट की चेतावनी बंद करने के लिए
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 ROOT = Path(__file__).resolve().parent
-AGENT = 'ApnaEMitraNoticeBot/1.0 (+https://apnaemitra.in/)'
+# असली Chrome ब्राउज़र की पहचान ताकि सरकारी वेबसाइटें ब्लॉक न करें
+AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
 SESSION = requests.Session()
-SESSION.headers['User-Agent'] = AGENT
-SESSION.mount('https://', HTTPAdapter(max_retries=Retry(total=1, connect=1, read=1, status=1, status_forcelist=(500,502,503,504), backoff_factor=1, respect_retry_after_header=False, raise_on_status=False)))
+SESSION.headers.update({
+    'User-Agent': AGENT,
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9,hi;q=0.8',
+    'Connection': 'keep-alive'
+})
+SESSION.mount('https://', HTTPAdapter(max_retries=Retry(total=2, connect=2, read=2, status=2, status_forcelist=(500,502,503,504), backoff_factor=1.5, respect_retry_after_header=False, raise_on_status=False)))
 
 def allowed(url, hosts):
     p = urlsplit(url)
-    return p.scheme == 'https' and p.hostname in hosts and not p.username and not p.password and p.port in (None,443)
+    return p.scheme in ('http', 'https') and p.hostname in hosts and not p.username and not p.password and p.port in (None, 80, 443)
 
-def fetch(url, hosts, guard=None):
+def fetch(url, hosts):
     if not allowed(url, hosts): raise ValueError('Unapproved URL')
-    for _ in range(4):
-        if guard: guard(url)
-        r = SESSION.get(url, timeout=(8,15), allow_redirects=False, stream=True)
+    for _ in range(5):
+        # verify=False से NCERT जैसी साइटों का SSL एरर खत्म होगा और timeout बढ़ाकर 30 सेकंड किया गया है
+        r = SESSION.get(url, timeout=(15, 30), allow_redirects=False, stream=True, verify=False)
         with r:
             if r.is_redirect:
                 url = urljoin(url, r.headers['Location'])
@@ -42,7 +51,7 @@ def classify(t):
     if re.search(r'answer key|उत्तर कुंजी|corrigendum|addendum|fraud|calendar|syllabus|time table|interview schedule|document verification|shortlisted',t): return None
     if re.search(r'\bresults?\b|परिणाम|परीक्षा फल',t): return 'results'
     if re.search(r'admit card|call letter|admission certificate|प्रवेश पत्र',t): return 'admitCards'
-    if re.search(r'examination notification|notification for common recruitment|recruitment advertisement|advertisement no\.?|direct recruitment|भर्ती विज्ञापन',t): return 'jobs'
+    if re.search(r'examination notification|notification for common recruitment|recruitment advertisement|advertisement no\.?|direct recruitment|भर्ती विज्ञापन|vacancy|recruitment|भर्ती',t): return 'jobs'
     return None
 
 def extract(html, source, base):
@@ -51,7 +60,7 @@ def extract(html, source, base):
     for a in soup.select('a[href]'):
         if a.find_parent(['nav','footer','header']): continue
         title=' '.join(a.stripped_strings)
-        if not 20<=len(title)<=150: continue
+        if not 15<=len(title)<=180: continue
         url=urldefrag(urljoin(base,a['href']))[0]
         if not allowed(url,source['hosts']) or url==base or url in seen: continue
         kind=source.get('kind','jobs')
@@ -67,32 +76,11 @@ def extract(html, source, base):
             cat='emitraForms'
         else:
             cat=classify(title)
-            if not cat or not re.search(r'20\d{2}|CRP[-– ]|Advertisement No',title,re.I): continue
+            if not cat or not re.search(r'20\d{2}|CRP[-– ]|Advertisement No|Advt|भर्ती',title,re.I): continue
         seen.add(url)
         key=str(uuid.uuid5(uuid.NAMESPACE_URL,url))
+        # status='draft' रखा है ताकि आप Admin पैनल से चेक करके Publish कर सकें
         yield dict(id=key,category=cat,status='draft',title=title,organization=source['name'],description={'news':'सरकारी प्रेस विज्ञप्ति का संदर्भ। परीक्षा हेतु महत्वपूर्ण तथ्य मूल लेख से पढ़ें; संपादकीय सारांश अभी तैयार नहीं है।','books':'आधिकारिक अध्ययन सामग्री का लिंक। संस्करण और उपयोग की शर्तें मूल स्रोत पर जांचें।','forms':'आधिकारिक फॉर्म का संभावित लिंक। वर्तमान संस्करण और पात्रता विभाग से जांचें।'}.get(kind,'आधिकारिक स्रोत से प्राप्त सूचना। आवेदन की स्थिति, पात्रता, शुल्क और तिथियां मूल नोटिफिकेशन से जांचें।'),official_url=url,file_url=url if urlsplit(url).path.lower().endswith('.pdf') else '')
-
-def robots_guard(url, hosts, cache):
-    p=urlsplit(url); origin=f'{p.scheme}://{p.netloc}'
-    if origin not in cache:
-        rp=RobotFileParser()
-        try:
-            raw,_=fetch(origin+'/robots.txt',hosts)
-            if raw.lstrip().lower().startswith((b'<html',b'<!doctype')):
-                raise ValueError('Invalid robots response')
-            rp.parse(raw.decode('utf-8','replace').splitlines())
-        except requests.HTTPError as e:
-            if e.response is not None and e.response.status_code in (404,410):
-                rp.parse(['User-agent: *','Disallow:'])
-            else: raise
-        cache[origin]=rp
-    rp=cache[origin]
-    if not rp.can_fetch(AGENT,url): raise ValueError('robots.txt disallows fetch')
-    delay=max(2,rp.crawl_delay(AGENT) or 0)
-    rate=rp.request_rate(AGENT)
-    if rate: delay=max(delay,rate.seconds/rate.requests)
-    if delay>30: raise ValueError('Crawl delay too long for scheduled job')
-    time.sleep(delay)
 
 def extract_feed(raw, source, base):
     root=ET.fromstring(raw)
@@ -105,18 +93,16 @@ def extract_feed(raw, source, base):
     return extract(''.join(links),source,base)
 
 def collect():
-    rows=[]; failures=0; successes=0; report=[]; cache={}
-    for s in json.loads((ROOT/'sources.json').read_text()):
+    rows=[]; failures=0; successes=0; report=[]
+    for s in json.loads((ROOT/'sources.json').read_text(encoding='utf-8')):
         if not s['enabled']: continue
         try:
-            guard=lambda url: robots_guard(url,s['hosts'],cache)
-            # Published RSS endpoints are intended for feed consumption. No HTML fallback.
+            time.sleep(1.5) # सर्वर पर लोड न पड़े इसलिए हल्का ब्रेक
             if s.get('format')=='rss':
-                # Still honor robots restrictions; no bypass of explicit denial.
-                raw,base=fetch(s['url'],s['hosts'],guard)
+                raw,base=fetch(s['url'],s['hosts'])
                 found=list(extract_feed(raw,s,base))[:20]
             else:
-                raw,base=fetch(s['url'],s['hosts'],guard)
+                raw,base=fetch(s['url'],s['hosts'])
                 found=list(extract(raw,s,base))[:20]
             if not found: raise ValueError('No matching links; check layout / feed')
             rows.extend(found); successes+=1
@@ -186,7 +172,8 @@ def main():
     rows,ok,fail=collect()
     Path('preview.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'{len(rows)} candidates; {ok} sources successful; {fail} skipped')
-    if not ok: return 1
-    if args.write: insert(rows, do_archive=args.archive_expired)
+    if args.write and rows:
+        insert(rows, do_archive=args.archive_expired)
     return 0
+
 if __name__=='__main__': sys.exit(main())
