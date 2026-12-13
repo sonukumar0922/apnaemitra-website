@@ -2,6 +2,7 @@ name: Auto Generate SEO Pages & Telegram Post
 
 on:
   schedule:
+    # रोज़ सुबह 8:00 बजे IST (2:30 UTC)
     - cron: '30 2 * * *'
   workflow_dispatch:
 
@@ -14,15 +15,20 @@ concurrency:
 
 jobs:
   build-seo:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
 
       - name: Install requests
         run: pip install requests
@@ -33,6 +39,7 @@ jobs:
         run: python scripts/generate_seo.py
 
       - name: Auto-Post New Updates to Telegram
+        continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -45,10 +52,11 @@ jobs:
           git config user.email "apnaemitra.official@gmail.com"
           mkdir -p updates data
           touch updates/.gitkeep
-          git add sitemap.xml updates/ data/
+          git add -A sitemap.xml updates/ data/
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
             git commit -m "chore(seo+tg): update sitemap, pages, and telegram state"
-            git push
+            git pull --rebase origin main
+            git push origin main
           fi
