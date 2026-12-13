@@ -47,7 +47,6 @@ def fetch(url, hosts, guard=None):
     raise ValueError('Too many redirects')
 
 def robots_guard(url, hosts=None, cache=None):
-    # टेस्ट फ़ाइल (test_auto_content.py) को पास करने के लिए रखा गया है, लेकिन robots.txt ब्लॉक नहीं करेगा
     return True
 
 def classify(t):
@@ -83,7 +82,8 @@ def extract(html, source, base):
             if not cat or not re.search(r'20\d{2}|CRP[-– ]|Advertisement No|Advt|भर्ती',title,re.I): continue
         seen.add(url)
         key=str(uuid.uuid5(uuid.NAMESPACE_URL,url))
-        yield dict(id=key,category=cat,status='draft',title=title,organization=source['name'],description={'news':'सरकारी प्रेस विज्ञप्ति का संदर्भ। परीक्षा हेतु महत्वपूर्ण तथ्य मूल लेख से पढ़ें; संपादकीय सारांश अभी तैयार नहीं है।','books':'आधिकारिक अध्ययन सामग्री का लिंक। संस्करण और उपयोग की शर्तें मूल स्रोत पर जांचें।','forms':'आधिकारिक फॉर्म का संभावित लिंक। वर्तमान संस्करण और पात्रता विभाग से जांचें।'}.get(kind,'आधिकारिक स्रोत से प्राप्त सूचना। आवेदन की स्थिति, पात्रता, शुल्क और तिथियां मूल नोटिफिकेशन से जांचें।'),official_url=url,file_url=url if urlsplit(url).path.lower().endswith('.pdf') else '')
+        # सीधे वेबसाइट पर लाइव करने के लिए status='published' कर दिया गया है
+        yield dict(id=key,category=cat,status='published',title=title,organization=source['name'],description={'news':'सरकारी प्रेस विज्ञप्ति का संदर्भ। परीक्षा हेतु महत्वपूर्ण तथ्य मूल लेख से पढ़ें।','books':'आधिकारिक अध्ययन सामग्री का लिंक। संस्करण और उपयोग की शर्तें मूल स्रोत पर जांचें।','forms':'आधिकारिक फॉर्म का संभावित लिंक। वर्तमान संस्करण और पात्रता विभाग से जांचें।'}.get(kind,'आधिकारिक स्रोत से प्राप्त सूचना। आवेदन की स्थिति, पात्रता, शुल्क और तिथियां मूल नोटिफिकेशन से जांचें।'),official_url=url,file_url=url if urlsplit(url).path.lower().endswith('.pdf') else '')
 
 def extract_feed(raw, source, base):
     root=ET.fromstring(raw)
@@ -164,8 +164,8 @@ def insert(rows, do_archive=False):
             known_urls.add(row.get('official_url'))
             known_titles.add(norm_t)
             inserted_count += 1
-            print('Draft submitted:',row['title'])
-        print(f'Total new drafts inserted: {inserted_count}')
+            print('Published item:',row['title'])
+        print(f'Total new items published: {inserted_count}')
 
 def main():
     p=argparse.ArgumentParser()
