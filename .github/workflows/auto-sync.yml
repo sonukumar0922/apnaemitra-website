@@ -8,7 +8,7 @@ on:
     inputs:
       write_drafts:
         type: boolean
-        default: false
+        default: true
         description: Save new verified items as drafts in Supabase
 
 permissions:
@@ -22,6 +22,7 @@ jobs:
   sync-content:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,6 +31,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
 
       - name: Install dependencies
         run: pip install -r scripts/requirements.txt
@@ -38,17 +41,18 @@ jobs:
         run: python -m unittest discover -s scripts -p "test_*.py"
 
       - name: Run Auto-Fetch Engine (Preview Only)
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.write_drafts }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.write_drafts }}
         run: python scripts/auto_content.py
 
       - name: Run Auto-Fetch Engine (Write Drafts)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.write_drafts }}
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.write_drafts) }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/auto_content.py --write
 
       - name: Upload Fetch Report & Preview
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: auto-fetch-report
