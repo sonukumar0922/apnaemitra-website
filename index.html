@@ -14,7 +14,7 @@
 
     <!-- Favicon & PWA -->
     <link rel="icon" type="image/png" href="/apnaemitralogo.png">
-    <link rel="apple-touch-icon" href="/apnaemitralogo.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#0f294a">
 
@@ -26,30 +26,7 @@
     <meta property="og:image" content="https://apnaemitra.in/apnaemitralogo.png">
 
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              primary: {
-                50: '#eff6ff',
-                100: '#dbeafe',
-                500: '#3b82f6',
-                600: '#2563eb',
-                700: '#1d4ed8',
-                800: '#1e40af',
-                900: '#0f294a',
-              }
-            },
-            boxShadow: {
-              'soft': '0 10px 30px -10px rgba(15, 41, 74, 0.08)',
-              'glow': '0 0 25px rgba(16, 185, 129, 0.25)'
-            }
-          }
-        }
-      }
-    </script>
+    <link rel="stylesheet" href="/assets/tailwind.css">
 
     <!-- FontAwesome & Google Fonts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -127,7 +104,7 @@
                 </span>
                 <p class="font-medium text-slate-200" data-translate="top_ticker">सरकारी नौकरी से ई-मित्र तक — आपका डिजिटल साथी</p>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap justify-center items-center gap-4">
                 <a href="https://wa.me/918058331989?text=Namaste%2C%20mujhe%20Apna%20eMitra%20se%20sahayata%20chahiye." target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition flex items-center gap-1.5 font-semibold text-slate-100">
                     <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i> <span data-translate="whatsapp_support">व्हाट्सएप सहायता</span>
                 </a>
@@ -232,7 +209,7 @@
             <div class="inline-flex flex-wrap items-center justify-center gap-4 bg-slate-950/40 border border-white/15 rounded-full px-5 py-2 text-xs text-slate-200">
                 <span class="text-emerald-300 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i>आधिकारिक सरकारी पोर्टल्स</span>
                 <span class="hidden sm:inline text-slate-500">|</span>
-                <span><i class="fa-solid fa-indian-rupee-sign text-amber-300 mr-1"></i>ऑनलाइन फॉर्म सहायता: सरकारी फीस + ₹40 सेवा शुल्क</span>
+                <span><i class="fa-solid fa-indian-rupee-sign text-amber-300 mr-1"></i>सरकारी सेवाओं की सामान्य जानकारी</span>
             </div>
         </div>
     </section>
@@ -560,12 +537,12 @@
                 <span class="bg-white/15 text-emerald-300 border border-white/20 text-xs font-bold px-3.5 py-1 rounded-full uppercase">ऑनलाइन ई-मित्र सहायता केंद्र</span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold mt-4 mb-4 leading-tight">घर बैठे फॉर्म भरवाने या दस्तावेज मार्गदर्शन के लिए मदद चाहिए?</h2>
                 <p class="text-slate-200 text-sm leading-relaxed mb-6">
-                    अपने दस्तावेज़ यहाँ अपलोड करें या सीधे व्हाट्सएप पर संपर्क करें—हम सटीकता के साथ आपका फॉर्म भरने में पूरी सहायता करते हैं।
+                    फॉर्म और सरकारी सेवाओं की जानकारी के लिए संपर्क करें। इस वेबसाइट पर फिलहाल निजी दस्तावेज़ या भुगतान स्वीकार नहीं किए जाते।
                 </p>
                 
                 <div class="bg-white/10 border border-white/15 rounded-2xl p-4 mb-6 text-xs space-y-2 text-slate-100">
                     <p><i class="fa-solid fa-clock text-emerald-400 mr-2"></i><strong>अनुमानित सेवा समय:</strong> 24 से 48 कार्य घंटे</p>
-                    <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-2"></i><strong>दस्तावेज़ सुरक्षा:</strong> रसीद मिलने के 7 दिनों के भीतर दस्तावेज़ सर्वर से हटा दिए जाते हैं।</p>
+                    <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-2"></i><strong>दस्तावेज़ सुरक्षा:</strong> आधार, निजी दस्तावेज़, OTP या भुगतान विवरण साझा न करें।</p>
                     <p><i class="fa-solid fa-rotate-left text-emerald-400 mr-2"></i><strong>रिफंड नियम:</strong> तकनीकी कारण से फॉर्म न भरे जाने पर 100% रिफंड (<a href="/privacy.html#refund" class="underline text-emerald-300">नियम देखें</a>)।</p>
                 </div>
 
@@ -578,32 +555,9 @@
             <div class="w-full lg:w-[420px] bg-white text-slate-900 rounded-2xl p-6 shadow-2xl">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-lg font-extrabold text-slate-900">ऑनलाइन फॉर्म आवेदन</h3>
-                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">₹40 सेवा शुल्क</span>
-                </div>
-                <form id="assistance-form" class="space-y-3">
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">
-                        <p class="text-[11px] font-bold text-amber-900">शुल्क: सरकारी फीस + ₹40 सेवा शुल्क</p>
-                        <p class="text-xs font-extrabold text-primary-900 mt-0.5 select-all">UPI: 894947***@axl</p>
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=8949470103@axl%26pn=Bharti%20Meena%26cu=INR" alt="UPI QR Code" class="mx-auto my-1.5 rounded-lg border border-slate-200 w-24 h-24">
-                        <a href="upi://pay?pa=8949470103@axl&pn=Bharti%20Meena&cu=INR" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1 rounded-lg transition">UPI App से पेमेंट करें</a>
-                    </div>
-                    <input type="text" id="assist-name" required placeholder="आवेदक का पूरा नाम *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs">
-                    <input type="tel" id="assist-phone" required pattern="[0-9]{10}" placeholder="10 अंकों का WhatsApp नंबर *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs">
-                    <input type="text" id="assist-service" required placeholder="किस फॉर्म या सेवा के लिए आवेदन करना है? *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">डॉक्यूमेंट अपलोड करें (PDF / Photo - Max 10MB)</label>
-                        <input type="file" id="assist-doc" accept="application/pdf,image/*" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
-                    </div>
-                    <input type="text" id="assist-utr" placeholder="UPI Transaction ID / UTR नंबर (पेमेंट के बाद)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs">
-                    <button type="submit" id="assist-submit-btn" class="w-full bg-primary-900 hover:bg-primary-800 text-white font-bold py-3 rounded-xl transition text-xs shadow-md">फॉर्म व डॉक्यूमेंट सबमिट करें</button>
                     
-                    <div id="assist-feedback-box" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2.5">
-                        <p id="assist-feedback" class="text-xs font-bold text-emerald-800"></p>
-                        <a id="assist-wa-confirm-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs shadow">
-                            <i class="fa-brands fa-whatsapp text-base"></i> <span>WhatsApp पर विवरण भेजें (Confirm)</span>
-                        </a>
-                    </div>
-                </form>
+                </div>
+                <div id="assistance-form" role="status" class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">नए ऑनलाइन आवेदन, दस्तावेज़ अपलोड और भुगतान अस्थायी रूप से बंद हैं। सामान्य जानकारी के लिए ऊपर दिए गए संपर्क विकल्प का उपयोग करें। पुराने आवेदन का स्टेटस नीचे जांच सकते हैं।</div>
 
               <!-- Application Status Tracker Box -->
                 <div class="mt-5 pt-4 border-t border-slate-200" id="status-tracker">
@@ -732,64 +686,6 @@
 
       const escape = window.escapeHtml;
       const httpsUrl = window.httpsUrl;
-
-      // 1. Assistance Form Submission
-      $("assistance-form").addEventListener("submit", async e => {
-        e.preventDefault();
-        const btn = $("assist-submit-btn");
-        const feedbackBox = $("assist-feedback-box");
-        const feedback = $("assist-feedback");
-        const waBtn = $("assist-wa-confirm-btn");
-
-        btn.disabled = true;
-        btn.textContent = "अपलोड व सबमिट हो रहा है...";
-        feedbackBox.classList.add("hidden");
-
-        try {
-          const student_name = clean($("assist-name").value);
-          const mobile_number = clean($("assist-phone").value);
-          const form_name = clean($("assist-service").value);
-          const utr_number = clean($("assist-utr").value);
-          let document_url = "";
-
-          const docFile = $("assist-doc").files[0];
-          if (docFile) {
-            if (docFile.size > 10 * 1024 * 1024) throw new Error("फाइल 10MB से छोटी होनी चाहिए।");
-            const filePath = `student-docs/${Date.now()}-${docFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-            const { error: upErr } = await supabase.storage.from('portal-files').upload(filePath, docFile);
-            if (upErr) throw upErr;
-            document_url = filePath;
-          }
-
-          const { error } = await supabase
-            .from('form_submissions')
-            .insert([{
-              student_name,
-              mobile_number,
-              form_name,
-              utr_number,
-              payment_status: utr_number ? 'UTR Submitted' : 'Pending',
-              document_url
-            }]);
-
-          if (error) throw error;
-
-          const waMessage = `Namaste Apna eMitra,%0AMaine website par online form apply kiya hai:%0A• *Naam:* ${encodeURIComponent(student_name)}%0A• *Mobile:* ${encodeURIComponent(mobile_number)}%0A• *Form/Seva:* ${encodeURIComponent(form_name)}%0A• *UTR/Payment:* ${encodeURIComponent(utr_number || 'Pending')}`;
-          waBtn.href = `https://wa.me/918058331989?text=${waMessage}`;
-          waBtn.classList.remove("hidden");
-
-          feedback.textContent = `धन्यवाद ${student_name}! आपका आवेदन सुरक्षित सबमिट हो गया है। नीचे बटन दबाकर WhatsApp पर कन्फर्म करें:`;
-          feedbackBox.classList.remove("hidden");
-          e.target.reset();
-        } catch (err) {
-          waBtn.classList.add("hidden");
-          feedback.textContent = "त्रुटि: " + err.message;
-          feedbackBox.classList.remove("hidden");
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "फॉर्म व डॉक्यूमेंट सबमिट करें";
-        }
-      });
 
      // 2. Application Status Tracker (Secure Token + Mobile)
       $("track-status-btn").addEventListener("click", async () => {
@@ -1311,5 +1207,12 @@
             link.addEventListener('click', () => mobileMenu?.classList.add('hidden'));
         });
     </script>
+    <script>
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')
+          .catch(err => console.warn('PWA registration unavailable', err)));
+      }
+    </script>
 </body>
 </html>
+
