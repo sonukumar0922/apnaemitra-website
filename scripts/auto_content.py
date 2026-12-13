@@ -1,20 +1,16 @@
 import argparse, json, os, re, sys, uuid, time
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urldefrag
+from urllib.parse import urljoin, urlsplit, urldefrag, quote
 import requests
-import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 from bs4 import BeautifulSoup
 
-# सरकारी साइटों के पुराने SSL सर्टिफिकेट की चेतावनी बंद करने के लिए
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 ROOT = Path(__file__).resolve().parent
-# असली Chrome ब्राउज़र की पहचान ताकि सरकारी वेबसाइटें ब्लॉक न करें
-AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+BOT = 'ApnaEMitraBot'
+AGENT = BOT + '/1.0 (+https://apnaemitra.in/)'
 SESSION = requests.Session()
 SESSION.headers.update({
     'User-Agent': AGENT,
@@ -22,32 +18,163 @@ SESSION.headers.update({
     'Accept-Language': 'en-US,en;q=0.9,hi;q=0.8',
     'Connection': 'keep-alive'
 })
-SESSION.mount('https://', HTTPAdapter(max_retries=Retry(total=2, connect=2, read=2, status=2, status_forcelist=(500,502,503,504), backoff_factor=1.5, respect_retry_after_header=False, raise_on_status=False)))
+SESSION.mount('https://', HTTPAdapter(max_retries=Retry(total=2, connect=2, read=2, status=2, status_forcelist=(500,502,503,504), backoff_factor=1.5, respect_retry_after_header=True, raise_on_status=False)))
 
+# Exact HTTPS authorities; malformed URLs and credentials are never accepted.
 def allowed(url, hosts):
-    p = urlsplit(url)
-    return p.scheme in ('http', 'https') and p.hostname in hosts and not p.username and not p.password and p.port in (None, 80, 443)
+    try:
+        if not isinstance(url, str) or re.search(r'[\\\x00-\x20\x7f]', url):
+            return False
+        p = urlsplit(url)
+        return (p.scheme == 'https' and p.hostname in hosts
+                and p.username is None and p.password is None
+                and p.port in (None, 443)
+                and p.netloc.lower() in (p.hostname, p.hostname + ':443'))
+    except (ValueError, TypeError):
+        return False
 
-def fetch(url, hosts, guard=None):
-    if not allowed(url, hosts): raise ValueError('Unapproved URL')
-    for _ in range(5):
-        if guard: guard(url)
-        r = SESSION.get(url, timeout=(15, 30), allow_redirects=False, stream=True, verify=False)
-        with r:
-            if r.is_redirect:
-                url = urljoin(url, r.headers['Location'])
-                if not allowed(url, hosts): raise ValueError('Unapproved redirect')
-                continue
-            r.raise_for_status()
-            data = bytearray()
-            for chunk in r.iter_content(65536):
-                data.extend(chunk)
-                if len(data)>5_000_000: raise ValueError('Response too large')
-            return bytes(data), url
-    raise ValueError('Too many redirects')
+
+def validate_source(source):
+    hosts = source.get('hosts')
+    if not isinstance(hosts, list) or not hosts or any(
+        not isinstance(host, str) or not re.fullmatch(r'[a-z0-9.-]+', host)
+        or not (host.endswith(('.gov.in', '.nic.in')) or host in ('ibps.in', 'www.ibps.in'))
+        for host in hosts
+    ):
+        raise ValueError('Invalid official source hosts')
+    if not allowed(source.get('url'), hosts):
+        raise ValueError('Invalid official source URL')
+    if source.get('kind', 'jobs') not in ('jobs', 'news', 'books', 'forms'):
+        raise ValueError('Invalid source kind')
+    if source.get('format', 'html') not in ('html', 'rss'):
+        raise ValueError('Invalid source format')
+
+
+def _request(url):
+    return SESSION.get(url, timeout=(15, 30), allow_redirects=False,
+                       stream=True, verify=True)
+
+
+def _body(response, limit):
+    data = bytearray()
+    for chunk in response.iter_content(65536):
+        data.extend(chunk)
+        if len(data) > limit:
+            raise ValueError('Response too large')
+    return bytes(data)
+
+
+def _robots_rules(raw):
+    """Parse groups, combining equally specific user-agent matches."""
+    groups = []
+    agents, rules = [], []
+    has_rules = False
+    for line in raw.decode('utf-8-sig', errors='strict').splitlines():
+        line = line.split('#', 1)[0].strip()
+        if ':' not in line:
+            continue
+        field, value = (part.strip() for part in line.split(':', 1))
+        field = field.lower()
+        if field == 'user-agent':
+            if has_rules:
+                groups.append((agents, rules))
+                agents, rules, has_rules = [], [], False
+            agents.append(value.lower())
+        elif agents and field in ('allow', 'disallow'):
+            has_rules = True
+            if value:
+                rules.append((field == 'allow', value))
+    if agents:
+        groups.append((agents, rules))
+    specific = [rules for agents, rules in groups if BOT.lower() in agents]
+    selected = specific or [rules for agents, rules in groups if '*' in agents]
+    return [rule for rules in selected for rule in rules]
+
+
+def _normalize_path(value):
+    # Decode only unreserved percent escapes; retain encoded reserved bytes.
+    def replace(match):
+        byte = int(match.group(1), 16)
+        char = chr(byte)
+        return char if char in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~' else '%' + match.group(1).upper()
+    value = quote(value, safe="/?:@!$&'()*+,;=%")
+    return re.sub(r'%([0-9a-fA-F]{2})', replace, value)
+
+
+def _robots_allowed(url, rules):
+    p = urlsplit(url)
+    target = _normalize_path((p.path or '/') + ('?' + p.query if p.query else ''))
+    if len(target) > 8192:
+        return False
+    matches = []
+    for permit, pattern in rules:
+        anchored = pattern.endswith('$')
+        pattern = _normalize_path(pattern[:-1] if anchored else pattern)
+        # Avoid expensive backtracking on pathological patterns; fail closed.
+        if len(pattern) > 2048 or pattern.count('*') > 4:
+            return False
+        regex = '^' + '.*'.join(re.escape(part) for part in pattern.split('*'))
+        if anchored:
+            regex += '$'
+        if re.search(regex, target):
+            matches.append((len(pattern.replace('*', '')), permit))
+    return max(matches, default=(0, True))[1]
+
 
 def robots_guard(url, hosts=None, cache=None):
+    if hosts is None or not allowed(url, hosts):
+        raise ValueError('Unapproved URL')
+    if cache is None:
+        cache = {}
+    origin = 'https://' + urlsplit(url).netloc.lower()
+    if origin not in cache:
+        robots_url = origin + '/robots.txt'
+        try:
+            for _ in range(5):
+                if not allowed(robots_url, hosts):
+                    raise ValueError('Unapproved robots redirect')
+                with _request(robots_url) as response:
+                    if response.is_redirect:
+                        robots_url = urljoin(robots_url, response.headers['Location'])
+                        continue
+                    if response.status_code in (404, 410):
+                        cache[origin] = []
+                    elif response.status_code == 200:
+                        cache[origin] = _robots_rules(_body(response, 512000))
+                    else:
+                        raise ValueError('robots.txt unavailable: HTTP ' + str(response.status_code))
+                    break
+            else:
+                raise ValueError('Too many robots redirects')
+        except (requests.RequestException, ValueError, KeyError) as exc:
+            cache[origin] = 'robots.txt unavailable: ' + type(exc).__name__ + ': ' + str(exc)[:150]
+    rules = cache[origin]
+    if isinstance(rules, str):
+        raise ValueError(rules)
+    if not _robots_allowed(url, rules):
+        raise ValueError('robots.txt explicitly denies path or unsupported rule')
     return True
+
+
+def fetch(url, hosts, guard=None, cache=None):
+    if cache is None:
+        cache = {}
+    for _ in range(5):
+        if not allowed(url, hosts):
+            raise ValueError('Unapproved URL or redirect')
+        url = requests.Request('GET', url).prepare().url
+        if not allowed(url, hosts):
+            raise ValueError('Unapproved normalized URL')
+        robots_guard(url, hosts, cache)
+        if guard is not None and guard(url) is False:
+            raise ValueError('URL denied by additional guard')
+        with _request(url) as response:
+            if response.is_redirect:
+                url = urljoin(url, response.headers['Location'])
+                continue
+            response.raise_for_status()
+            return _body(response, 5_000_000), url
+    raise ValueError('Too many redirects')
 
 def classify(t):
     t=t.casefold()
@@ -63,8 +190,19 @@ def extract(html, source, base):
     for a in soup.select('a[href]'):
         if a.find_parent(['nav','footer','header']): continue
         title=' '.join(a.stripped_strings)
+        # SSC PDF icons sometimes have no visible anchor text. Only use
+        # explicit link metadata or the containing table row, never a whole page.
+        if source['name'] == 'SSC' and len(title) < 15:
+            title = a.get('aria-label') or a.get('title') or ''
+            if len(title) < 15:
+                row = a.find_parent('tr')
+                if row:
+                    title = ' '.join(row.stripped_strings)
         if not 15<=len(title)<=180: continue
-        url=urldefrag(urljoin(base,a['href']))[0]
+        try:
+            url=urldefrag(urljoin(base,a['href']))[0]
+        except ValueError:
+            continue
         if not allowed(url,source['hosts']) or url==base or url in seen: continue
         kind=source.get('kind','jobs')
         path=urlsplit(url).path.lower()
@@ -82,8 +220,8 @@ def extract(html, source, base):
             if not cat or not re.search(r'20\d{2}|CRP[-– ]|Advertisement No|Advt|भर्ती',title,re.I): continue
         seen.add(url)
         key=str(uuid.uuid5(uuid.NAMESPACE_URL,url))
-        # सीधे वेबसाइट पर लाइव करने के लिए status='published' कर दिया गया है
-        yield dict(id=key,category=cat,status='published',title=title,organization=source['name'],description={'news':'सरकारी प्रेस विज्ञप्ति का संदर्भ। परीक्षा हेतु महत्वपूर्ण तथ्य मूल लेख से पढ़ें।','books':'आधिकारिक अध्ययन सामग्री का लिंक। संस्करण और उपयोग की शर्तें मूल स्रोत पर जांचें।','forms':'आधिकारिक फॉर्म का संभावित लिंक। वर्तमान संस्करण और पात्रता विभाग से जांचें।'}.get(kind,'आधिकारिक स्रोत से प्राप्त सूचना। आवेदन की स्थिति, पात्रता, शुल्क और तिथियां मूल नोटिफिकेशन से जांचें।'),official_url=url,file_url=url if urlsplit(url).path.lower().endswith('.pdf') else '')
+        # नई सूचना Admin verification के लिए draft में रखें।
+        yield dict(id=key,category=cat,status='draft',title=title,organization=source['name'],description={'news':'सरकारी प्रेस विज्ञप्ति का संदर्भ। परीक्षा हेतु महत्वपूर्ण तथ्य मूल लेख से पढ़ें।','books':'आधिकारिक अध्ययन सामग्री का लिंक। संस्करण और उपयोग की शर्तें मूल स्रोत पर जांचें।','forms':'आधिकारिक फॉर्म का संभावित लिंक। वर्तमान संस्करण और पात्रता विभाग से जांचें।'}.get(kind,'आधिकारिक स्रोत से प्राप्त सूचना। आवेदन की स्थिति, पात्रता, शुल्क और तिथियां मूल नोटिफिकेशन से जांचें।'),official_url=url,file_url=url if urlsplit(url).path.lower().endswith('.pdf') else '')
 
 def extract_feed(raw, source, base):
     root=ET.fromstring(raw)
@@ -95,19 +233,25 @@ def extract_feed(raw, source, base):
         links.append(f'<a href="{escape(url,quote=True)}">{escape(title)}</a>')
     return extract(''.join(links),source,base)
 
-def collect():
+def collect(robots_cache=None):
+    if robots_cache is None: robots_cache={}
     rows=[]; failures=0; successes=0; report=[]
     for s in json.loads((ROOT/'sources.json').read_text(encoding='utf-8')):
         if not s['enabled']: continue
         try:
+            validate_source(s)
             time.sleep(1.5)
             if s.get('format')=='rss':
-                raw,base=fetch(s['url'],s['hosts'])
+                raw,base=fetch(s['url'],s['hosts'],cache=robots_cache)
                 found=list(extract_feed(raw,s,base))[:20]
             else:
-                raw,base=fetch(s['url'],s['hosts'])
+                raw,base=fetch(s['url'],s['hosts'],cache=robots_cache)
                 found=list(extract(raw,s,base))[:20]
-            if not found: raise ValueError('No matching links; check layout / feed')
+            if not found:
+                if s.get('format') != 'rss':
+                    soup = BeautifulSoup(raw, 'html.parser')
+                    print('LAYOUT_DIAG', s['name'], 'anchors', len(soup.select('a[href]')), 'scripts', len(soup.select('script')), 'pdf anchors', sum('.pdf' in a['href'].lower() for a in soup.select('a[href]')))
+                raise ValueError('No matching links; check layout / feed')
             rows.extend(found); successes+=1
             report.append(dict(source=s['name'],status='ok',count=len(found)))
             print(s['name'],len(found),'candidates')

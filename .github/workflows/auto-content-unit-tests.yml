@@ -1,0 +1,23 @@
+name: Auto Content Unit Tests (Safe)
+on:
+  push:
+    branches:
+      - fix/auto-content
+      - main
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: pip install 'requests>=2.32.4,<3' 'beautifulsoup4>=4.12,<5' 'defusedxml>=0.7.1,<1'
+      - name: Run unit tests only
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v

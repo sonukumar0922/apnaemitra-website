@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   sync-content:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -37,15 +38,15 @@ jobs:
         run: python -m unittest discover -s scripts -p "test_*.py"
 
       - name: Run Auto-Fetch Engine (Preview Only)
-        if: ${{ !inputs.write_drafts && vars.AUTO_CONTENT_WRITE != 'true' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.write_drafts }}
         run: python scripts/auto_content.py
 
-      - name: Run Auto-Fetch & Archive Engine (Write Drafts)
-        if: ${{ inputs.write_drafts || vars.AUTO_CONTENT_WRITE == 'true' }}
+      - name: Run Auto-Fetch Engine (Write Drafts)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.write_drafts }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python scripts/auto_content.py --write --archive-expired
+        run: python scripts/auto_content.py --write
 
       - name: Upload Fetch Report & Preview
         uses: actions/upload-artifact@v4
