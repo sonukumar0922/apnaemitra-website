@@ -67,11 +67,8 @@ def render(days, label, path):
 
     for day in days:
         parts.append(f'<h2 class="sec-title">📌 {e(day["date"])} — प्रमुख तथ्य एवं समाचार</h2>')
-        for i, f in enumerate(day["facts"], 1):
-            parts.append(
-                f'<div class="fact-box"><b>{i}.</b> {e(f["text"])} '
-                f'<a href="{e(f["url"])}">[आधिकारिक स्रोत]</a></div>'
-            )
+      for i, f in enumerate(day["facts"], 1):
+            parts.append(f'<div class="fact-box"><b>{i}.</b> {e(f["text"])}</div>')
 
         parts.append('<h2 class="sec-title">📝 अभ्यास प्रश्न (MCQs & व्याख्या)</h2>')
         for i, q in enumerate(day["mcq"], 1):
@@ -112,7 +109,6 @@ a {{ color: #0369a1; text-decoration: none; font-size: 9pt; }}
 <body>{''.join(parts)}</body>
 </html>"""
     HTML(string=html_doc).write_pdf(path)
-
 
 def upload(path, label):
     base = os.environ["SUPABASE_URL"].strip().rstrip("/")
