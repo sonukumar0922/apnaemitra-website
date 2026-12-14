@@ -1,0 +1,41 @@
+name: Mobile Interface Smoke Tests (Safe)
+on:
+  push:
+    branches: [apnaemitra-2-1-mobile-first]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'tests/mobile-smoke.cjs'
+      - '.github/workflows/mobile-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium for mobile viewport tests
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Test synthetic public data and mobile layout
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/apna-test-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
+          node tests/mobile-smoke.cjs
+      - name: Save screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-interface-screenshots
+          path: mobile-test-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
