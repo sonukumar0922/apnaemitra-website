@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: apna-seo-build
@@ -18,6 +18,12 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      expected_sha: ${{ steps.push.outputs.expected_sha }}
+      sitemap_sha256: ${{ steps.push.outputs.sitemap_sha256 }}
+      jobs_sha256: ${{ steps.push.outputs.jobs_sha256 }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -55,17 +61,128 @@ jobs:
             telegram-preview.json
             seo-health.json
       - name: Commit & Push Updated SEO Pages
+        id: push
         run: |
+          set -euo pipefail
+          base_sha=$(git rev-parse HEAD)
           git config user.name "Apna eMitra SEO Bot"
           git config user.email "apnaemitra.official@gmail.com"
           mkdir -p updates data
           touch updates/.gitkeep
           git add -A sitemap.xml updates/ latest-jobs/ rajasthan-jobs/ admit-card/ results/ current-affairs/ study-material/ services/ exam-preparation/
+          # Existing public records remain untouched; refuse newly generated or changed
+          # recruitment detail pages that still carry the missing-source warning.
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          paths = subprocess.check_output(
+              ['git', 'diff', '--cached', '--name-only', '--diff-filter=AM', '-z', '--', 'updates/']
+          ).decode().split('\0')
+          for path in filter(None, paths):
+              if path.endswith('.html') and 'मूल आधिकारिक लिंक की पुष्टि बाकी है।' in Path(path).read_text(encoding='utf-8'):
+                  raise SystemExit('Refusing changed recruitment page without confirmed source: ' + path)
+          PY
+          git fetch --no-tags origin refs/heads/main
+          [[ "$(git rev-parse FETCH_HEAD)" == "$base_sha" ]] || {
+            echo "::error::Main changed during SEO generation; rerun from fresh main"
+            exit 1
+          }
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
             git commit -m "chore(seo): update sitemap and verified public pages"
-            git pull --rebase origin main
-            git push origin main
+            # A normal non-force push rejects concurrent changes; never rebase validated output.
+            git push origin HEAD:refs/heads/main
           fi
-
+          echo "expected_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          sitemap_hash=$(git show HEAD:sitemap.xml | sha256sum | cut -d ' ' -f1)
+          jobs_hash=$(git show HEAD:latest-jobs/index.html | sha256sum | cut -d ' ' -f1)
+          echo "sitemap_sha256=$sitemap_hash" >> "$GITHUB_OUTPUT"
+          echo "jobs_sha256=$jobs_hash" >> "$GITHUB_OUTPUT"
+  publish-seo-pages:
+    needs: build-seo
+    if: github.ref == 'refs/heads/main' && needs.build-seo.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Verify and request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EXPECTED_SHA: ${{ needs.build-seo.outputs.expected_sha }}
+          SITEMAP_SHA256: ${{ needs.build-seo.outputs.sitemap_sha256 }}
+          JOBS_SHA256: ${{ needs.build-seo.outputs.jobs_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$SITEMAP_SHA256" =~ ^[0-9a-f]{64}$ && "$JOBS_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          assert_main() {
+            local main_sha
+            main_sha=$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+            [[ "$main_sha" == "$EXPECTED_SHA" ]] || {
+              echo "::error::Main moved; refusing to confirm stale deployment"
+              exit 1
+            }
+          }
+          assert_main
+          # Do not change Pages settings. This API is for branch-based publication.
+          config=$(gh api "repos/$REPOSITORY/pages")
+          jq -e '.source.branch == "main" and .source.path == "/" and .build_type == "legacy"' <<< "$config" >/dev/null
+          latest=$(gh api "repos/$REPOSITORY/pages/builds/latest")
+          commit=$(jq -r '.commit' <<< "$latest")
+          state=$(jq -r '.status' <<< "$latest")
+          if [[ "$commit" == "$EXPECTED_SHA" && "$state" == built ]]; then
+            echo "Expected build already exists; verifying live files"
+          else
+            if [[ "$state" == building || "$state" == queued ]]; then
+              [[ "$commit" == "$EXPECTED_SHA" ]] || { echo "::error::Another Pages build is active"; exit 1; }
+            else
+              assert_main
+              # GitHub builds the latest default-branch revision, not a supplied SHA.
+              # A concurrent external push can still race this API; verify again below.
+              gh api --method POST "repos/$REPOSITORY/pages/builds" --silent
+            fi
+            built=false
+            for attempt in {1..30}; do
+              assert_main
+              latest=$(gh api "repos/$REPOSITORY/pages/builds/latest")
+              state=$(jq -r '.status' <<< "$latest")
+              commit=$(jq -r '.commit' <<< "$latest")
+              if [[ "$commit" == "$EXPECTED_SHA" && "$state" == built ]]; then
+                built=true
+                break
+              fi
+              if [[ "$commit" == "$EXPECTED_SHA" && "$state" == errored ]]; then
+                echo "::error::Expected Pages build failed"
+                exit 1
+              fi
+              sleep 10
+            done
+            [[ "$built" == true ]] || { echo "::error::Expected Pages build not confirmed"; exit 1; }
+          fi
+          assert_main
+          # Verify deployed bytes, not merely a successful build status.
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          verify_file() {
+            local url="$1" hash="$2" file="$3" code
+            code=$(curl --silent --show-error --fail --proto '=https' --max-time 15 \
+              --header 'Cache-Control: no-cache' --output "$file" --write-out '%{http_code}' "$url") || return 1
+            [[ "$code" == 200 ]] || return 1
+            [[ "$(sha256sum "$file" | cut -d ' ' -f1)" == "$hash" ]]
+          }
+          for attempt in {1..12}; do
+            assert_main
+            if verify_file 'https://apnaemitra.in/sitemap.xml' "$SITEMAP_SHA256" "$tmp/sitemap" &&
+               verify_file 'https://apnaemitra.in/latest-jobs/' "$JOBS_SHA256" "$tmp/jobs"; then
+              assert_main
+              echo "Verified exact Pages commit and live SEO files: $EXPECTED_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Live SEO files do not yet match validated commit"
+          exit 1
