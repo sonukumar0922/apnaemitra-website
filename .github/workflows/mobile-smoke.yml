@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'editor.html'
+      - 'tests/editor-desk-browser.cjs'
       - 'assets/**'
       - 'tests/mobile-smoke.cjs'
       - '.github/workflows/mobile-smoke.yml'
@@ -31,6 +33,7 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/apna-test-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
           node tests/mobile-smoke.cjs
+          node tests/editor-desk-browser.cjs
       - name: Save screenshots for review
         if: always()
         uses: actions/upload-artifact@v4
