@@ -85,8 +85,8 @@
 
                     <label class="text-xs font-bold text-slate-700">स्थिति (Status)
                         <select id="content-status" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
-                            <option value="published">Published (वेबसाइट पर तुरंत दिखाएं)</option>
-                            <option value="draft">Draft (अभी ड्राफ्ट में सुरक्षित रखें)</option>
+                            <option value="draft" selected>Draft (पहले समीक्षा करें)</option>
+                            <option value="published">Published (सत्यापन के बाद)</option>
                         </select>
                     </label>
 
@@ -454,6 +454,20 @@
             if (!title) return notice("Title आवश्यक है।", true);
             if (url && !httpsUrl(url)) return notice("केवल HTTPS official URL स्वीकार होगा।", true);
 
+            const category = $("content-category").value;
+            const status = $("content-status").value;
+            if (status === 'published' && ['jobs','admitCards','results','schemes'].includes(category)) {
+                let valid = false;
+                try {
+                    const u = new URL(url);
+                    const h = u.hostname.toLowerCase();
+                    valid = u.protocol === 'https:' && !u.username && !u.password && (!u.port || u.port === '443') &&
+                      (h.endsWith('.gov.in') || h.endsWith('.nic.in') || ['ibps.in','www.ibps.in','ibpsreg.ibps.in','sbi.co.in','www.sbi.co.in','sbi.bank.in','www.sbi.bank.in','rbi.org.in','www.rbi.org.in','nta.ac.in','www.nta.ac.in','rrcnr.org','www.rrcnr.org','app.rrcnr.org'].includes(h));
+                } catch {}
+                if (!valid) return notice("प्रकाशन के लिए मूल आधिकारिक URL जरूरी है। पहले Draft रखें।", true);
+            }
+            if (status === 'published' && !confirm("क्या आपने मूल आधिकारिक सूचना, तिथि, पात्रता, शुल्क तथा सार्वजनिक PDF का संपादकीय सत्यापन कर लिया है?")) return;
+            if (status !== 'published' && $("content-file").files.length) return notice("PDF अभी अपने डिवाइस पर रखें। सत्यापन के बाद Published चुनकर केवल सार्वजनिक अध्ययन सामग्री अपलोड करें।", true);
             const saveBtn = $("content-save-btn");
             saveBtn.disabled = true;
             saveBtn.textContent = "Saving...";
@@ -470,6 +484,7 @@
                     if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) {
                         throw new Error("केवल PDF/JPG/PNG/WebP और अधिकतम 10 MB file स्वीकार है।");
                     }
+                    if (file.type === "application/pdf" && new TextDecoder().decode(await file.slice(0,5).arrayBuffer()) !== "%PDF-") throw new Error("Invalid PDF signature");
                     file_path = `${$("content-category").value}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
                     const { error: upErr } = await supabase.storage.from(PUBLIC_BUCKET).upload(file_path, file);
                     if (upErr) throw upErr;
@@ -504,7 +519,7 @@
                 $("content-form").reset();
                 $("content-id").value = "";
                 toggleJobFields();
-                notice("✅ Content सफलतापूर्वक save और मुख्य वेबसाइट पर अपडेट हो गया है!");
+                notice(status === "published" ? "✅ सत्यापित सामग्री प्रकाशित हुई।" : "✅ ड्राफ्ट सुरक्षित है; अभी सार्वजनिक नहीं।");
                 await loadAdminRows();
             } catch (err) {
                 notice("❌ Save error: " + err.message, true);

@@ -312,7 +312,10 @@
     </section>
 
     <!-- LIVE UPDATES SECTION (With Mobile Tabs + Desktop 4-Column Grid) -->
-    <section id="latest-jobs-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <nav aria-label="विषयवार अपडेट" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-3 text-sm font-bold">
+<a href="/latest-jobs/" class="text-primary-900 underline">Latest Jobs</a><a href="/rajasthan-jobs/" class="text-primary-900 underline">Rajasthan Jobs</a><a href="/admit-card/" class="text-primary-900 underline">Admit Card</a><a href="/results/" class="text-primary-900 underline">Results</a><a href="/current-affairs/" class="text-primary-900 underline">Current Affairs</a><a href="/study-material/" class="text-primary-900 underline">Study Material</a><a href="/exam-preparation/" class="text-primary-900 underline">परीक्षा तैयारी</a>
+</nav>
+<section id="latest-jobs-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
             <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-3 py-1 rounded-full">Live Updates</span>
@@ -738,11 +741,27 @@
       });
 
       // 2. Render Official Recruitment Portals
-      const blockedThirdParty = ['sarkariresult', 'sarkari result', 'freejobalert', 'free job alert'];
-      function isOfficialOnly(src) {
-        const check = `${src.organization || ''} ${src.official_url || ''}`.toLowerCase();
-        return !blockedThirdParty.some(bad => check.includes(bad));
+      function officialUrl(value) {
+        try {
+          const u = new URL(value);
+          const h = u.hostname.toLowerCase();
+          const exact = ['ibps.in','www.ibps.in','ibpsreg.ibps.in','sbi.co.in','www.sbi.co.in','sbi.bank.in','www.sbi.bank.in','rbi.org.in','www.rbi.org.in','nta.ac.in','www.nta.ac.in','rrcnr.org','www.rrcnr.org','app.rrcnr.org','ndl.iitkgp.ac.in'];
+          return u.protocol === 'https:' && !u.username && !u.password && (!u.port || u.port === '443') && (h.endsWith('.gov.in') || h.endsWith('.nic.in') || exact.includes(h)) ? u.href : '';
+        } catch { return ''; }
       }
+      function publicPdf(value) {
+        try {
+          const u = new URL(value);
+          if (u.hostname === 'nldekfmoswqecdvydoee.supabase.co') return u.protocol === 'https:' && !u.username && !u.password && !u.port && !u.search && u.pathname.startsWith('/storage/v1/object/public/portal-pdfs/') ? u.href : '';
+          return officialUrl(value);
+        } catch { return ''; }
+      }
+      function detailSlug(item) {
+        const clean=String(item.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'update';
+        const id=String(item.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,8);
+        return clean.slice(0,60)+'-'+id;
+      }
+      function isOfficialOnly(src) { return !!officialUrl(src.official_url); }
 
       window.renderJobSourcesGrid = function(list) {
         const publicGrid = $("public-job-sources-grid");
@@ -750,10 +769,10 @@
         const items = (list || window.allJobSources || []).filter(isOfficialOnly);
 
         publicGrid.innerHTML = items.map(src => {
-          const official = httpsUrl(src.official_url) || "#";
+          const official = officialUrl(src.official_url) || "#";
           const boards = Array.isArray(src.notice_board_urls) ? src.notice_board_urls : [];
           const boardLinks = boards.map((bUrl, i) => {
-            const safeBoard = httpsUrl(bUrl);
+            const safeBoard = officialUrl(bUrl);
             if (!safeBoard) return "";
             const label = boards.length > 1 ? `Notice Board ${i + 1}` : "Notice Board";
             return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">${label} <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`;
@@ -787,7 +806,7 @@
           const matchesSearch = !q || (x.title || '').toLowerCase().includes(q) || (x.description || '').toLowerCase().includes(q);
           if (matchesTab && matchesSearch) {
             const isCA = x.category === 'currentAffairs';
-            const link = httpsUrl(x.file_url || x.official_url);
+            const link = publicPdf(x.file_url) || officialUrl(x.official_url);
             const rawDesc = String(x.description || '').trim();
             const isLong = rawDesc.length > 160 || rawDesc.split('\n').length > 4;
             const descId = `study-desc-${idx}`;
@@ -867,8 +886,8 @@
       function renderUpdateCards(items, emptyText, primaryBtnLabel) {
         if (!items.length) return '<p class="update-empty">'+escape(emptyText)+'</p>';
         return items.map(item => {
-          const official = httpsUrl(item.official_url);
-          const file = httpsUrl(item.file_url);
+          const official = officialUrl(item.official_url);
+          const file = publicPdf(item.file_url);
           const fields = [
             ['विभाग', item.organization], ['महत्वपूर्ण तिथि', item.last_date],
             ['योग्यता / विवरण', item.qualification], ['शुल्क / स्थिति', item.fee],
@@ -883,7 +902,7 @@
                 ${official ? `<a href="${escape(official)}" target="_blank" rel="noopener noreferrer">${escape(primaryBtnLabel)}</a>` : ''}
                 ${file ? `<a href="${escape(file)}" target="_blank" rel="noopener noreferrer">PDF देखें</a>` : ''}
               </div>
-              ${!official && !file ? '<p>स्रोत लिंक अभी उपलब्ध नहीं है।</p>' : ''}
+              ${!official && !file ? '<p>आधिकारिक स्रोत की पुष्टि बाकी है। आवेदन करने से पहले भर्ती बोर्ड पर जांचें।</p>' : ''}
             </div></details>`;
         }).join('');
       }
@@ -907,13 +926,13 @@
 
       // Load All Data
       async function loadJobSources() {
-        const { data } = await supabase.from('job_sources').select('*').eq('is_active', true).order('category', { ascending: true });
+        const { data } = await supabase.from('job_sources').select('category,organization,official_url,notice_board_urls,source_type').eq('is_active', true).order('category', { ascending: true });
         window.allJobSources = (data || []).filter(isOfficialOnly);
         window.renderJobSourcesGrid(window.allJobSources);
       }
 
       async function loadPublicResources() {
-        const { data } = await supabase.from('public_resources').select('*').eq('is_active', true).order('created_at', { ascending: true });
+        const { data } = await supabase.from('public_resources').select('resource_type,category,title,description,official_url').eq('is_active', true).order('created_at', { ascending: true });
         const items = data || [];
         window.allGovtServices = items.filter(x => x.resource_type === 'govt_service');
         window.govtStudyPortals = items.filter(x => x.resource_type === 'study_portal');
@@ -924,8 +943,9 @@
       async function loadPortalContent() {
         const { data, error } = await supabase
           .from('portal_content')
-          .select('*')
+          .select('id,title,category,organization,qualification,last_date,fee,description,official_url,file_url,created_at,updated_at')
           .eq('status', 'published')
+          .limit(200)
           .order('created_at', { ascending: false });
 
         if (error || !data) {
@@ -952,7 +972,7 @@
         if (formsSection && formsBox && forms.length > 0) {
           formsSection.classList.remove('hidden');
           formsBox.innerHTML = forms.map(form => {
-            const file = httpsUrl(form.file_url);
+            const file = publicPdf(form.file_url);
             return `
               <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
                 <div>

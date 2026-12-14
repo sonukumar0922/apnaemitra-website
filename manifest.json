@@ -2,10 +2,10 @@
   "name": "Apna eMitra - Digital Assistance & Jobs",
   "short_name": "Apna eMitra",
   "description": "सरकारी नौकरियां, प्राइवेट जॉब्स, एडमिट कार्ड, रिजल्ट और ऑनलाइन फॉर्म सहायता पोर्टल।",
-  "start_url": "/index.html",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#172554",
-  "theme_color": "#172554",
+  "theme_color": "#0f294a",
   "orientation": "portrait",
   "icons": [
     {
@@ -20,5 +20,7 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "scope": "/",
+  "id": "/"
 }
