@@ -3,13 +3,16 @@ on:
   push:
     branches:
       - fix/auto-content
+      - apnaemitra-2-0-safe-growth
       - main
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,5 +22,9 @@ jobs:
           python-version: '3.12'
       - name: Install test dependencies
         run: pip install 'requests>=2.32.4,<3' 'beautifulsoup4>=4.12,<5' 'defusedxml>=0.7.1,<1'
-      - name: Run unit tests only
+      - name: Run unit tests without credentials
         run: python -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Compile Python
+        run: python -m compileall -q scripts
+      - name: Validate service worker
+        run: node --check sw.js

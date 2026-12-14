@@ -2,17 +2,13 @@
 import argparse
 import calendar
 import datetime as dt
-import hashlib
 import html
 import json
-import os
-import re
-import uuid
 from collections import defaultdict
 from pathlib import Path
-import requests
 from weasyprint import HTML
-from auto_content import insert
+from content_safety import official_url
+from zoneinfo import ZoneInfo
 
 ROOT = Path("study-output")
 
@@ -23,7 +19,7 @@ def validate(day):
     date = dt.date.fromisoformat(raw_date)
     day["date"] = str(date)
 
-    if date > dt.date.today() or day.get("verified") is not True:
+    if date > dt.datetime.now(ZoneInfo('Asia/Kolkata')).date() or day.get("verified") is not True:
         raise ValueError("Unverified or future date is not allowed")
 
     facts = day.get("facts") or []
@@ -35,15 +31,18 @@ def validate(day):
         raise ValueError("Need between 1 and 50 MCQs")
 
     for f in facts:
-        if not str(f.get("text", "")).strip() or not str(f.get("url", "")).startswith("https://"):
+        if not str(f.get("text", "")).strip() or not official_url(f.get("url")):
             raise ValueError("Each fact must have text and a valid https:// source URL")
 
     for q in questions:
         opts = q.get("options") or []
         ans = q.get("answer")
-        fact_idx = q.get("fact", 0)
+        fact_idx = q.get("fact")
         if (
-            len(opts) != 4
+            not isinstance(q.get('question'), str) or not q['question'].strip()
+            or not isinstance(opts, list)
+            or any(not isinstance(o, str) or not o.strip() for o in opts)
+            or len(opts) != 4
             or len(set(opts)) != 4
             or type(ans) is not int
             or not (0 <= ans < 4)
@@ -72,7 +71,7 @@ def render(days, label, path):
     for day in days:
         parts.append(f'<h2 class="sec-title">📌 {e(day["date"])} — प्रमुख तथ्य एवं समाचार</h2>')
         for i, f in enumerate(day["facts"], 1):
-            parts.append(f'<div class="fact-box"><b>{i}.</b> {e(f["text"])}</div>')
+            parts.append(f'<div class="fact-box"><b>{i}.</b> {e(f["text"])}<br><a href="{e(f["url"])}">स्रोत: {e(f["url"])}</a></div>')
 
         parts.append('<h2 class="sec-title">📝 अभ्यास प्रश्न (MCQs & व्याख्या)</h2>')
         for i, q in enumerate(day["mcq"], 1):
@@ -115,52 +114,12 @@ a {{ color: #0369a1; text-decoration: none; font-size: 9pt; }}
     HTML(string=html_doc).write_pdf(path)
 
 
-def upload(path, label):
-    base = os.environ["SUPABASE_URL"].strip().rstrip("/")
-    key = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
-    if not re.fullmatch(r"https://[a-z0-9]+\.supabase\.co", base):
-        raise ValueError("Invalid Supabase URL")
-
-    data = path.read_bytes()
-    digest = hashlib.sha256(data).hexdigest()[:16]
-    if len(data) > 10 * 1024 * 1024:
-        raise ValueError("PDF exceeds 10 MB")
-
-    obj = f"currentAffairs/{path.stem}-{digest}.pdf"
-    url = f"{base}/storage/v1/object/public/portal-pdfs/{obj}"
-    headers = {"apikey": key, "Content-Type": "application/pdf", "x-upsert": "true"}
-    if not key.startswith("sb_secret_"):
-        headers["Authorization"] = f"Bearer {key}"
-
-    r = requests.post(
-        f"{base}/storage/v1/object/portal-pdfs/{obj}",
-        data=data,
-        headers=headers,
-        timeout=60,
-        allow_redirects=False,
-    )
-    if r.status_code not in (200, 201):
-        if r.status_code not in (400, 409) or "already exists" not in r.text.lower():
-            raise RuntimeError(f"Storage HTTP {r.status_code}: {r.text}")
-
-    insert([
-        dict(
-            id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"apna-study:{label}")),
-            category="currentAffairs",
-            status="draft",
-            title=f"हिंदी करेंट अफेयर्स — {label}",
-            description="संपादकीय सत्यापन वाली अध्ययन सामग्री और बहुविकल्पीय प्रश्न (MCQs)। PDF में आधिकारिक स्रोत शामिल हैं।",
-            official_url="",
-            file_url=url,
-        )
-    ])
-
-
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--write", action="store_true")
     p.add_argument("--input", default="study-data")
     a = p.parse_args()
+    if a.write: raise SystemExit("Public PDF upload paused: review artifact and publish via Admin.")
 
     ROOT.mkdir(exist_ok=True)
     groups = defaultdict(list)

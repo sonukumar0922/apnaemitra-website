@@ -8,8 +8,8 @@ on:
     inputs:
       write_drafts:
         type: boolean
-        default: true
-        description: Save new verified items as drafts in Supabase
+        default: false
+        description: Save official-source candidates as drafts in Supabase
 
 permissions:
   contents: read

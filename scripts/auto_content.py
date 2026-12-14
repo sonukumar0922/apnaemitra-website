@@ -269,11 +269,11 @@ def archive_expired_jobs(db, endpoint):
     from datetime import datetime
     from zoneinfo import ZoneInfo
     today_ist = datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat()
-    r = db.get(endpoint, params={'select': 'id,title,last_date', 'status': 'eq.published', 'last_date': f'lt.{today_ist}', 'limit': 100}, timeout=20, allow_redirects=False)
+    r = db.get(endpoint, params={'select': 'id,title,last_date', 'status': 'eq.published', 'category': 'eq.jobs', 'last_date': f'lt.{today_ist}', 'limit': 100}, timeout=20, allow_redirects=False)
     if r.status_code != 200:
         print(f'Archive check skipped: HTTP {r.status_code}', file=sys.stderr)
         return 0
-    expired = [x for x in r.json() if x.get('last_date')]
+    expired = [x for x in r.json() if re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(x.get('last_date') or ''))]
     archived_count = 0
     for item in expired:
         patch = db.patch(endpoint, params={'id': 'eq.' + str(item['id'])}, json={'status': 'archived'}, headers={'Prefer': 'return=minimal'}, timeout=20, allow_redirects=False)
@@ -286,20 +286,28 @@ def insert(rows, do_archive=False):
     base=os.environ['SUPABASE_URL'].rstrip('/')
     if not re.fullmatch(r'https://[a-z0-9]+\.supabase\.co',base): raise ValueError('Invalid Supabase URL')
     key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
-    headers={'apikey':key,'Authorization':'Bearer '+key}
+    headers={'apikey':key}
+    if not key.startswith('sb_secret_'): headers['Authorization']='Bearer '+key
     endpoint=base+'/rest/v1/portal_content'
     with requests.Session() as db:
         db.headers.update(headers)
         if do_archive:
             archive_expired_jobs(db, endpoint)
-        existing_res = db.get(endpoint, params={'select': 'title,official_url,file_url', 'limit': 1000}, timeout=20, allow_redirects=False)
-        if existing_res.status_code != 200:
-            raise RuntimeError(f'Existing records fetch failed: HTTP {existing_res.status_code}')
-        existing_rows = existing_res.json()
+        existing_rows = []
+        offset = 0
+        while True:
+            existing_res = db.get(endpoint, params={'select':'id,title,official_url,file_url','order':'id.asc','limit':200,'offset':offset}, timeout=20, allow_redirects=False)
+            if existing_res.status_code != 200:
+                raise RuntimeError(f'Existing records fetch failed: HTTP {existing_res.status_code}')
+            batch = existing_res.json()
+            existing_rows.extend(batch)
+            if len(batch)<200: break
+            offset += len(batch)
         known_urls = {x.get('official_url') for x in existing_rows if x.get('official_url')} | {x.get('file_url') for x in existing_rows if x.get('file_url')}
         known_titles = {normalize_title(x.get('title')) for x in existing_rows if x.get('title')}
         inserted_count = 0
         for row in rows:
+            if row.get('status') != 'draft': raise ValueError('Automation may insert drafts only')
             norm_t = normalize_title(row.get('title'))
             if row.get('official_url') in known_urls or (row.get('file_url') and row.get('file_url') in known_urls) or norm_t in known_titles:
                 continue
@@ -308,8 +316,8 @@ def insert(rows, do_archive=False):
             known_urls.add(row.get('official_url'))
             known_titles.add(norm_t)
             inserted_count += 1
-            print('Published item:',row['title'])
-        print(f'Total new items published: {inserted_count}')
+            print('Draft candidate submitted:',row['title'])
+        print(f'Total draft insert attempts accepted: {inserted_count}')
 
 def main():
     p=argparse.ArgumentParser()
@@ -319,6 +327,9 @@ def main():
     rows,ok,fail=collect()
     Path('preview.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'{len(rows)} candidates; {ok} sources successful; {fail} skipped')
+    if ok == 0:
+        print('No source yielded candidates; inspect source-report.json.', file=sys.stderr)
+        return 1
     if args.write and rows:
         insert(rows, do_archive=args.archive_expired)
     return 0

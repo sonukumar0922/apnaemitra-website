@@ -1,4 +1,4 @@
-name: Auto Generate SEO Pages & Telegram Post
+name: Generate SEO Pages & Social Drafts
 
 on:
   schedule:
@@ -29,6 +29,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
 
       - name: Install requests
         run: pip install requests
@@ -38,25 +39,27 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
         run: python scripts/generate_seo.py
 
-      - name: Auto-Post New Updates to Telegram
-        continue-on-error: true
+      - name: Generate Telegram Review Queue
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/telegram_autopost.py
 
-      - name: Commit & Push Updated SEO & Telegram State
+      - name: Upload Social Drafts
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegram-review-queue
+          path: telegram-preview.json
+      - name: Commit & Push Updated SEO Pages
         run: |
           git config user.name "Apna eMitra SEO Bot"
           git config user.email "apnaemitra.official@gmail.com"
           mkdir -p updates data
           touch updates/.gitkeep
-          git add -A sitemap.xml updates/ data/
+          git add -A sitemap.xml updates/ latest-jobs/ rajasthan-jobs/ admit-card/ results/ current-affairs/ study-material/ services/ exam-preparation/
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(seo+tg): update sitemap, pages, and telegram state"
+            git commit -m "chore(seo): update sitemap and verified public pages"
             git pull --rebase origin main
             git push origin main
           fi

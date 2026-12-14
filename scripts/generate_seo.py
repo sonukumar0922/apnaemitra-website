@@ -1,215 +1,100 @@
 #!/usr/bin/env python3
-"""Generate individual SEO pages and dynamic sitemap.xml from published Supabase records."""
-import html
-import json
-import os
-import re
+"""Build static, crawlable pages from published public content only."""
+import argparse, html, json, os, re
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
-import requests
+from content_safety import official_url, public_pdf, expired, fetch_published, RECRUITMENT
 
-ROOT = Path(__file__).resolve().parents[1]
-UPDATES_DIR = ROOT / "updates"
-BASE_URL = "https://apnaemitra.in"
-TODAY_IST = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
-
-STATIC_PAGES = [
-    ("/", "1.0", "daily"),
-    ("/privacy.html", "0.3", "monthly"),
-]
-
-CATEGORY_LABELS = {
-    "jobs": ("Latest Govt Job", "सरकारी नौकरी भर्ती सूचना"),
-    "admitCards": ("Admit Card", "परीक्षा प्रवेश पत्र डाउनलोड"),
-    "results": ("Exam Result", "परीक्षा परिणाम एवं कट-ऑफ"),
-    "currentAffairs": ("Current Affairs", "करेंट अफेयर्स एवं सामान्य ज्ञान"),
-    "books": ("Books & Study PDF", "निःशुल्क अध्ययन सामग्री व किताबें"),
-    "emitraForms": ("e-Mitra Form PDF", "ई-मित्र आवेदन फॉर्म व शपथ पत्र"),
-    "schemes": ("Govt Scheme", "सरकारी एवं किसान योजना"),
-    "documents": ("Document Guide", "दस्तावेज़ बनवाने की प्रक्रिया"),
+ROOT=Path(__file__).resolve().parents[1]
+UPDATES_DIR=ROOT/'updates'
+BASE_URL='https://apnaemitra.in'
+TODAY_IST=datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat()
+PUBLIC_KEY='sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY'
+PAGES={
+ 'latest-jobs':('नवीनतम सरकारी नौकरियाँ','jobs'),
+ 'rajasthan-jobs':('राजस्थान सरकारी भर्तियाँ','rajasthan'),
+ 'admit-card':('एडमिट कार्ड','admitCards'),
+ 'results':('परीक्षा परिणाम','results'),
+ 'current-affairs':('करेंट अफेयर्स हिंदी','currentAffairs'),
+ 'study-material':('किताबें, नोट्स और PDF','study'),
+ 'services':('ऑनलाइन ई-मित्र एवं सरकारी सेवाएँ','services'),
+ 'exam-preparation':('प्रतियोगी परीक्षा तैयारी','prep'),
 }
+def e(x): return html.escape(str(x or ''),quote=True)
+def make_slug(title,item_id):
+    clean=re.sub(r'[^a-zA-Z0-9]+','-',str(title or '').lower()).strip('-') or 'update'
+    uid=re.sub(r'[^a-zA-Z0-9]','',str(item_id or ''))[:8]
+    return f'{clean[:60]}-{uid}' if uid else clean[:60]
 
+def nav():
+    return '<nav aria-label="मुख्य नेविगेशन"><a href="/">होम</a> '+''.join(f'<a href="/{p}/">{e(t)}</a> ' for p,(t,_) in PAGES.items())+'</nav>'
+def layout(title,description,path,body,schema=None,robots='index, follow'):
+    data=json.dumps(schema,ensure_ascii=False).replace('</','<\\/') if schema else ''
+    schema_tag=f'<script type="application/ld+json">{data}</script>' if schema else ''
+    return f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | Apna eMitra</title><meta name="description" content="{e(description[:155])}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE_URL}{e(path)}"><meta property="og:title" content="{e(title)} | Apna eMitra"><meta property="og:description" content="{e(description[:155])}"><meta property="og:url" content="{BASE_URL}{e(path)}"><meta property="og:image" content="{BASE_URL}/apnaemitralogo.png"><link rel="icon" href="/apnaemitralogo.png"><link rel="stylesheet" href="/assets/content-pages.css">{schema_tag}</head><body><header><a href="/" class="brand"><img width="40" height="40" src="/apnaemitralogo.png" alt="">Apna <span>eMitra</span></a><p>आवेदन से सफलता तक</p></header>{nav()}<main>{body}</main><footer>Apna eMitra स्वतंत्र शैक्षणिक मंच है, सरकारी वेबसाइट नहीं। आवेदन से पहले विभाग की मूल सूचना पढ़ें। <a href="/privacy.html">गोपनीयता नीति</a></footer></body></html>'''
 
-def safe_https(url):
-    try:
-        p = urlparse(str(url or "").strip())
-        return p.geturl() if p.scheme == "https" and p.netloc else ""
-    except Exception:
-        return ""
-
-
-def make_slug(title, item_id):
-    clean = re.sub(r"[^a-zA-Z0-9]+", "-", str(title or "").lower()).strip("-")
-    short_id = re.sub(r"[^a-zA-Z0-9]", "", str(item_id or ""))[:8]
-    if not clean:
-        clean = "update"
-    return f"{clean[:60]}-{short_id}" if short_id else clean[:60]
-
-
-def render_individual_page(item, slug):
-    esc = lambda v: html.escape(str(v or "").strip())
-    cat = item.get("category", "jobs")
-    en_label, hi_label = CATEGORY_LABELS.get(cat, ("Update", "नवीनतम सूचना"))
-    title = esc(item.get("title") or "Apna eMitra Update")
-    org = esc(item.get("organization") or "Official Board / Department")
-    qual = esc(item.get("qualification"))
-    last_date = esc(item.get("last_date"))
-    fee = esc(item.get("fee"))
-    desc = esc(item.get("description") or f"{title} की संपूर्ण जानकारी, पात्रता, महत्वपूर्ण तिथियां और आधिकारिक लिंक।")
-    meta_desc = esc(re.sub(r"\s+", " ", item.get("description") or f"{title} - {hi_label} | Apna eMitra")[:155])
-    official_url = safe_https(item.get("official_url"))
-    file_url = safe_https(item.get("file_url"))
-    page_url = f"{BASE_URL}/updates/{slug}.html"
-    created_date = str(item.get("created_at") or TODAY_IST)[:10]
-
-    schema_data = {
-        "@context": "https://schema.org",
-        "@type": "JobPosting" if cat == "jobs" else "Article",
-        "headline": item.get("title") or "",
-        "title": item.get("title") or "",
-        "description": re.sub(r"\s+", " ", item.get("description") or item.get("title") or "")[:300],
-        "datePosted": created_date,
-        "publisher": {
-            "@type": "Organization",
-            "name": "Apna eMitra",
-            "url": BASE_URL,
-            "logo": {"@type": "ImageObject", "url": f"{BASE_URL}/apnaemitralogo.png"},
-        },
-        "mainEntityOfPage": page_url,
-    }
-    if cat == "jobs":
-        schema_data["hiringOrganization"] = {"@type": "Organization", "name": item.get("organization") or "Government Department"}
-        if item.get("last_date"):
-            schema_data["validThrough"] = item["last_date"]
-        schema_data["jobLocation"] = {"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": "IN"}}
-
-    schema_json = json.dumps(schema_data, ensure_ascii=False).replace("</", "<\\/")
-
-    rows = []
-    if item.get("organization"):
-        rows.append(f"<tr><th class='text-left py-2.5 px-3 bg-slate-100 w-1/3'>विभाग / बोर्ड</th><td class='py-2.5 px-3'>{org}</td></tr>")
-    if qual:
-        rows.append(f"<tr><th class='text-left py-2.5 px-3 bg-slate-100'>योग्यता (Qualification)</th><td class='py-2.5 px-3'>{qual}</td></tr>")
-    if last_date:
-        rows.append(f"<tr><th class='text-left py-2.5 px-3 bg-slate-100'>अंतिम तिथि (Last Date)</th><td class='py-2.5 px-3 font-bold text-red-700'>{last_date}</td></tr>")
-    if fee:
-        rows.append(f"<tr><th class='text-left py-2.5 px-3 bg-slate-100'>आवेदन शुल्क (Fee)</th><td class='py-2.5 px-3'>{fee}</td></tr>")
-
-    table_html = f"<table class='w-full text-xs sm:text-sm border border-slate-200 rounded-xl overflow-hidden mb-5 divide-y divide-slate-200'>{''.join(rows)}</table>" if rows else ""
-
-    return f"""<!DOCTYPE html>
-<html lang="hi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{title} | Apna eMitra</title>
-    <meta name="description" content="{meta_desc}">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="{page_url}">
-    <link rel="icon" type="image/png" href="/apnaemitralogo.png">
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="{page_url}">
-    <meta property="og:title" content="{title} | Apna eMitra">
-    <meta property="og:description" content="{meta_desc}">
-    <meta property="og:image" content="{BASE_URL}/apnaemitralogo.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>body {{ font-family: 'Poppins', sans-serif; }}</style>
-    <script type="application/ld+json">{schema_json}</script>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-    <header class="bg-[#0f294a] text-white py-4 px-4 shadow">
-        <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
-            <a href="/" class="flex items-center gap-2.5">
-                <img src="/apnaemitralogo.png" alt="Apna eMitra" class="w-9 h-9 rounded-xl border border-white/20">
-                <div>
-                    <span class="text-lg font-extrabold">Apna <span class="text-emerald-400">eMitra</span></span>
-                    <p class="text-[10px] text-slate-300">आवेदन से सफलता तक</p>
-                </div>
-            </a>
-            <a href="/" class="bg-white/10 hover:bg-white/20 text-xs font-bold px-3.5 py-2 rounded-xl">← सभी अपडेट्स देखें</a>
-        </div>
-    </header>
-
-    <main class="max-w-4xl mx-auto w-full px-4 py-8 flex-1">
-        <nav class="text-xs text-slate-500 mb-4">
-            <a href="/" class="hover:underline">Home</a> &rsaquo; <span>{esc(en_label)}</span>
-        </nav>
-
-        <article class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
-            <span class="inline-block text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full mb-3">{esc(hi_label)}</span>
-            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug mb-2">{title}</h1>
-            <p class="text-xs text-slate-500 mb-5">प्रकाशित तिथि: {esc(created_date)} · स्रोत: {org}</p>
-
-            {table_html}
-
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-line mb-6">{desc}</div>
-
-            <div class="flex flex-wrap gap-3">
-                {f'<a href="{esc(official_url)}" target="_blank" rel="noopener noreferrer" class="bg-[#0f294a] hover:bg-blue-900 text-white font-bold px-5 py-3 rounded-xl text-xs sm:text-sm">आधिकारिक वेबसाइट / लिंक खोलें →</a>' if official_url else ''}
-                {f'<a href="{esc(file_url)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl text-xs sm:text-sm">आधिकारिक PDF डाउनलोड करें</a>' if file_url else ''}
-                <a href="/#assistance" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-3 rounded-xl text-xs sm:text-sm">घर बैठे फॉर्म भरवाएं (₹40 शुल्क)</a>
-            </div>
-        </article>
-    </main>
-
-    <footer class="bg-slate-950 text-slate-400 text-xs py-6 px-4 text-center mt-10">
-        <p class="max-w-3xl mx-auto mb-2">अस्वीकरण: Apna eMitra एक स्वतंत्र सूचना एवं डिजिटल सहायता मंच है। अंतिम पुष्टि संबंधित आधिकारिक वेबसाइट से अवश्य करें।</p>
-        <p>&copy; 2026 Apna eMitra (apnaemitra.in)</p>
-    </footer>
-</body>
-</html>
-"""
-
-
-def main():
-    base = os.environ.get("SUPABASE_URL", "https://nldekfmoswqecdvydoee.supabase.co").strip().rstrip("/")
-    public_key = "sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY"
-    endpoint = f"{base}/rest/v1/portal_content"
-
-    res = requests.get(
-        endpoint,
-        params={"select": "*", "status": "eq.published", "order": "created_at.desc", "limit": "500"},
-        headers={"apikey": public_key},
-        timeout=25,
-    )
-    res.raise_for_status()
-    items = res.json()
-
+def render_individual_page(item,slug):
+    title=str(item.get('title') or 'अपडेट')
+    cat=item.get('category')
+    org=item.get('organization') or ''
+    desc=str(item.get('description') or 'सटीक पात्रता और तिथियों की पुष्टि मूल स्रोत पर करें।')
+    source=official_url(item.get('official_url'))
+    pdf=public_pdf(item.get('file_url'))
+    date=str(item.get('created_at') or TODAY_IST)[:10]
+    path=f'/updates/{slug}.html'
+    # Existing records have no independently verified date/employer/application data. Use Article,
+    # never imply eligibility for the active jobs rich result.
+    schema={'@context':'https://schema.org','@type':'Article','headline':title,'description':desc[:300],'datePublished':date,'mainEntityOfPage':BASE_URL+path,'publisher':{'@type':'Organization','name':'Apna eMitra','url':BASE_URL}}
+    fields=''.join(f'<dt>{label}</dt><dd>{e(item[key])}</dd>' for label,key in [('विभाग','organization'),('योग्यता','qualification'),('अंतिम तिथि','last_date'),('फीस','fee')] if item.get(key))
+    msg='आवेदन की अंतिम तिथि समाप्त हो सकती है। नया आधिकारिक नोटिस देखें।' if cat=='jobs' and expired(item.get('last_date')) else 'मूल सूचना से पात्रता, शुल्क और महत्वपूर्ण तिथियों की पुष्टि करें।'
+    if cat in RECRUITMENT and not source: msg='मूल आधिकारिक लिंक की पुष्टि बाकी है। इस सूचना के आधार पर आवेदन या भुगतान न करें। संबंधित भर्ती बोर्ड पर जाएँ।'
+    links=(f'<a class="button" href="{e(source)}" target="_blank" rel="noopener noreferrer">आधिकारिक स्रोत देखें</a>' if source else '')+(f'<a class="button green" href="{e(pdf)}" target="_blank" rel="noopener noreferrer">सार्वजनिक PDF / संसाधन</a>' if pdf else '')
+    if item.get('file_url') and not pdf: links+='<p>इस PDF का सार्वजनिक लिंक अभी उपलब्ध नहीं है।</p>'
+    body=f'<article><p class="eyebrow">Apna eMitra • {e(date)}</p><h1>{e(title)}</h1><p class="notice">{e(msg)}</p><dl>{fields}</dl><p class="description">{e(desc)}</p><div class="actions">{links}<a class="button secondary" href="/#official-portals">भर्ती बोर्ड और सरकारी पोर्टल</a><a class="button secondary" href="/exam-preparation/">परीक्षा की तैयारी</a></div><p>नई आवेदन, दस्तावेज़ अपलोड और भुगतान सेवाएँ बंद हैं।</p></article>'
+    return layout(title,desc,path,body,schema)
+def match(item,group):
+    c=item.get('category')
+    if group=='rajasthan': return c=='jobs' and bool(re.search(r'rajasthan|rssb|rpsc|rsmssb|राजस्थान',str(item.get('title',''))+' '+str(item.get('organization','')),re.I))
+    if group=='study': return c in ('currentAffairs','books')
+    if group=='services': return c in ('schemes','documents','emitraForms')
+    return c==group
+def build(items):
     UPDATES_DIR.mkdir(exist_ok=True)
-    generated_files = set()
-    urls = []
-
-    for path, priority, freq in STATIC_PAGES:
-        urls.append((f"{BASE_URL}{path}", TODAY_IST, priority, freq))
-
+    existing={}
+    for f in sorted(UPDATES_DIR.glob('*.html')):
+        existing.setdefault(f.stem.rsplit('-',1)[-1],f.stem)
+    entries=[]; urls=[('/',TODAY_IST),('/privacy.html',TODAY_IST)]
     for item in items:
-        slug = make_slug(item.get("title"), item.get("id"))
-        filename = f"{slug}.html"
-        generated_files.add(filename)
-        (UPDATES_DIR / filename).write_text(render_individual_page(item, slug), encoding="utf-8")
-        lastmod = str(item.get("updated_at") or item.get("created_at") or TODAY_IST)[:10]
-        urls.append((f"{BASE_URL}/updates/{filename}", lastmod, "0.8", "weekly"))
-
-    for existing_file in UPDATES_DIR.glob("*.html"):
-        if existing_file.name not in generated_files:
-            existing_file.unlink()
-
-    sitemap_entries = [
-        f"  <url>\n    <loc>{html.escape(loc)}</loc>\n    <lastmod>{html.escape(lastmod)}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n  </url>"
-        for loc, lastmod, prio, freq in urls
-    ]
-    sitemap_xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(sitemap_entries)
-        + "\n</urlset>\n"
-    )
-    (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
-    print(f"SEO build complete: {len(generated_files)} individual pages and {len(urls)} sitemap URLs.")
-
-
-if __name__ == "__main__":
-    main()
+        uid=str(item.get('id') or '')
+        if not re.fullmatch(r'[0-9a-fA-F-]{36}',uid): raise ValueError('Invalid record ID')
+        slug=existing.get(uid[:8],make_slug(item.get('title'),uid))
+        if not re.fullmatch(r'[a-zA-Z0-9-]+',slug): raise ValueError('Unsafe slug')
+        path=f'/updates/{slug}.html'
+        (UPDATES_DIR/(slug+'.html')).write_text(render_individual_page(item,slug),encoding='utf-8')
+        entries.append((item,path))
+        urls.append((path,str(item.get('updated_at') or item.get('created_at') or TODAY_IST)[:10]))
+    # Do not silently delete older files or rewrite them without positive knowledge of their identity.
+    for page,(title,group) in PAGES.items():
+        cards=[]
+        for item,path in entries:
+            if not match(item,group): continue
+            suffix=' • अंतिम तिथि बीत चुकी है' if item.get('category')=='jobs' and expired(item.get('last_date')) else ''
+            if item.get('category') in RECRUITMENT and not official_url(item.get('official_url')): suffix+=' • आधिकारिक लिंक की पुष्टि बाकी'
+            cards.append(f'<li><a href="{e(path)}">{e(item.get("title"))}</a><small>{e(str(item.get("created_at") or "")[:10]+suffix)}</small></li>')
+        if group=='prep':
+            cards=['<li><strong>SSC / रेलवे / बैंकिंग:</strong> मूल सिलेबस देखें। रोज गणित, रीजनिंग, भाषा और सामान्य ज्ञान का अभ्यास करें।</li>','<li><strong>राजस्थान CET, REET, RPSC, RSSB:</strong> बोर्ड का नोटिफिकेशन, विषयवार पाठ्यक्रम और राजस्थान GK पढ़ें।</li>','<li><a href="/current-affairs/">करेंट अफेयर्स</a> तथा <a href="/study-material/">अध्ययन सामग्री</a>। NCERT की <a href="https://ncert.nic.in/textbook.php">मूल किताबें</a> देखें।</li>','<li>साप्ताहिक पुनरावृत्ति, पिछले प्रश्नपत्र और गलत उत्तरों की नोटबुक बनाएँ।</li>']
+        if group=='services': cards.append('<li><a href="https://emitra.rajasthan.gov.in/">राजस्थान ई-मित्र</a> · <a href="https://sso.rajasthan.gov.in/">SSO</a> · <a href="https://digilocker.gov.in/">DigiLocker</a> — व्यक्तिगत जानकारी केवल मूल सरकारी पोर्टल पर दें।</li>')
+        body=f'<h1>{e(title)}</h1><p>मूल आधिकारिक जानकारी की पुष्टि करें। नवीनतम प्रकाशित सामग्री नीचे है।</p><ul class="cards">{"".join(cards) or "<li>नई सत्यापित सामग्री आने पर यहाँ उपलब्ध होगी।</li>"}</ul>'
+        directory=ROOT/page; directory.mkdir(exist_ok=True);(directory/'index.html').write_text(layout(title,title+' — Apna eMitra',f'/{page}/',body),encoding='utf-8');urls.append((f'/{page}/',TODAY_IST))
+    (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE_URL}{e(p)}</loc><lastmod>{e(d)}</lastmod></url>\n' for p,d in urls)+'</urlset>\n',encoding='utf-8')
+    print(f'Built {len(entries)} detail pages, {len(PAGES)} category pages, {len(urls)} sitemap entries')
+def main():
+    a=argparse.ArgumentParser();a.add_argument('--input',help='Local snapshot of public published rows only, for offline build');args=a.parse_args()
+    if args.input: items=json.loads(Path(args.input).read_text())
+    else:
+        import requests
+        items=fetch_published(requests,os.environ.get('SUPABASE_URL','https://nldekfmoswqecdvydoee.supabase.co').strip().rstrip('/'),PUBLIC_KEY)
+    if not isinstance(items,list) or not items: raise ValueError('Empty response: refuse to replace website output')
+    build(items)
+if __name__=='__main__':main()
