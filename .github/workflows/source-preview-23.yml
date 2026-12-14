@@ -3,6 +3,11 @@ on:
   push:
     branches: [apnaemitra-2-3-advanced-seo]
   workflow_dispatch:
+    inputs:
+      source:
+        description: "Optional exact source name; leave blank for full preview"
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -23,7 +28,14 @@ jobs:
       - name: Collect official-source candidates without writing
         id: preview
         continue-on-error: true
-        run: python scripts/auto_content.py
+        env:
+          PREVIEW_SOURCE: ${{ github.event_name == 'push' && 'SBI Careers' || inputs.source }}
+        run: |
+          if [ -n "$PREVIEW_SOURCE" ]; then
+            python scripts/auto_content.py --source "$PREVIEW_SOURCE"
+          else
+            python scripts/auto_content.py
+          fi
       - name: Report actual preview outcome
         if: always()
         run: |

@@ -21,3 +21,6 @@ References: Google Search Central job posting structured data, canonical consoli
 - https://developers.google.com/search/docs/appearance/structured-data/job-posting
 - https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
 - https://developers.google.com/search/docs/crawling-indexing/sitemaps/large-sitemaps
+
+## Source preview follow-up
+Full read-only run 49246769348: 0 candidates, 10 skipped; SBI page reachable, 400 PDF anchors but names were generic. SBI public notice cards use an explicit advertisement number, cutoff button and a separately linked accordion panel. Added guarded adapter for active advertisement PDFs only. Targeted preview branch runs SBI only; manual workflow can preview all sources after release. No bypass or PDF download, no draft writes in preview.
