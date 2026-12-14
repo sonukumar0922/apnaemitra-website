@@ -5,6 +5,7 @@ on:
       - fix/auto-content
       - apnaemitra-2-0-safe-growth
       - main
+      - apnaemitra-2-2-smart-content
   pull_request:
     branches: [main]
 permissions:
@@ -26,5 +27,8 @@ jobs:
         run: python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Compile Python
         run: python -m compileall -q scripts
+      - name: Test admin review helpers
+        run: node --test tests/admin-review.test.mjs
       - name: Validate service worker
         run: node --check sw.js
+

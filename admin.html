@@ -54,6 +54,17 @@
                     <button id="admin-logout" type="button" class="bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl px-4 py-2 text-xs transition">Logout</button>
                 </div>
 
+                <!-- Content review is the default; private assistance data is loaded only on explicit request. -->
+                <section class="mb-5 bg-slate-50 rounded-xl border border-slate-200 p-4" aria-labelledby="review-heading">
+                    <h4 id="review-heading" class="font-bold text-sm">Smart Content Review</h4>
+                    <p class="text-xs text-slate-600 mt-1">स्वचालित सूचनाएँ केवल Draft हैं। मूल नोटिफिकेशन खोलकर सत्यापित करें, फिर Publish करें।</p>
+                    <div id="review-counts" role="status" class="text-sm font-bold mt-2">लोड हो रहा है…</div>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button id="review-drafts" type="button" class="bg-blue-100 text-blue-900 rounded-lg px-3 py-2 text-xs font-bold">Draft समीक्षा करें</button>
+                        <button id="refresh-content" type="button" class="bg-white border rounded-lg px-3 py-2 text-xs font-bold">Content Refresh</button>
+                        <a href="https://github.com/sonukumar0922/apnaemitra-website/actions" target="_blank" rel="noopener noreferrer" class="bg-white border rounded-lg px-3 py-2 text-xs font-bold">Automation Reports</a>
+                    </div>
+                </section>
                 <!-- 1. Student Assistance Requests Viewer -->
                 <div class="mb-8 bg-blue-50/70 border border-blue-200 rounded-2xl p-5">
                     <div class="flex items-center justify-between mb-3">
@@ -61,7 +72,7 @@
                         <button id="refresh-requests" type="button" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-50 shadow-sm"><i class="fa-solid fa-rotate-right mr-1"></i> Refresh</button>
                     </div>
                     <div id="admin-requests-list" class="space-y-2.5 max-h-96 overflow-y-auto">
-                        <p class="text-xs text-slate-500">लोड हो रहा है...</p>
+                        <p class="text-xs text-slate-500">पुराने आवेदन देखने के लिए Refresh दबाएँ।</p>
                     </div>
                 </div>
 
@@ -87,11 +98,12 @@
                         <select id="content-status" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 text-sm">
                             <option value="draft" selected>Draft (पहले समीक्षा करें)</option>
                             <option value="published">Published (सत्यापन के बाद)</option>
+                            <option value="archived">Archived (सार्वजनिक सूची से हटाएँ)</option>
                         </select>
                     </label>
 
                     <label class="text-xs font-bold text-slate-700 md:col-span-2">शीर्षक (Title - हिंदी या English में) *
-                        <input id="content-title" required maxlength="150" placeholder="उदाहरण: राजस्थान पटवारी भर्ती 2026 ऑनलाइन फॉर्म व नोटिफिकेशन PDF" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                        <input id="content-title" required maxlength="180" placeholder="उदाहरण: राजस्थान पटवारी भर्ती 2026 ऑनलाइन फॉर्म व नोटिफिकेशन PDF" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
                     </label>
 
                     <!-- Job Specific Fields -->
@@ -118,12 +130,16 @@
                         <input id="content-url" type="url" placeholder="https://sso.rajasthan.gov.in" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
                     </label>
 
-                    <label class="text-xs font-bold text-slate-700">नोटिफिकेशन / फॉर्म PDF या फोटो अपलोड करें (Max 10MB)
+                    <label class="text-xs font-bold text-slate-700">केवल सार्वजनिक नोटिफिकेशन / अध्ययन PDF या फोटो (Max 10MB; निजी दस्तावेज़ नहीं)
                         <input id="content-file" type="file" accept="application/pdf,image/*" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
                     </label>
 
+                    <div id="editor-review" class="md:col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-3 hidden">
+                        <p id="editor-issues" class="text-xs font-bold" role="status"></p>
+                        <label class="flex items-start gap-2 text-xs mt-2"><input type="checkbox" id="review-confirm"> मैंने मूल स्रोत, तारीख, पात्रता, शुल्क और सार्वजनिक PDF (यदि लागू) स्वयं जांचे हैं।</label>
+                    </div>
                     <div class="md:col-span-2 flex flex-wrap gap-3 pt-1">
-                        <button type="submit" id="content-save-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-6 py-2.5 text-sm shadow transition">Save & Publish</button>
+                        <button type="submit" id="content-save-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-6 py-2.5 text-sm shadow transition">Save Draft</button>
                         <button id="content-reset" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl px-5 py-2.5 text-sm transition">Clear</button>
                     </div>
                 </form>
@@ -143,13 +159,19 @@
                         <option value="books">Books / Notes</option>
                     </select>
                 </div>
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <label class="text-xs font-bold">स्थिति<select id="filter-status" class="w-full border rounded-lg p-2"><option value="all">सभी</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
+                    <label class="text-xs font-bold">खोजें<input id="filter-query" type="search" class="w-full border rounded-lg p-2" placeholder="शीर्षक / विभाग"></label>
+                </div>
                 <div id="admin-content-list" class="space-y-2"></div>
+                <div class="flex justify-between items-center mt-3"><button type="button" id="review-prev" class="border rounded px-3 py-2">पिछला</button><span id="review-page" role="status" class="text-xs"></span><button type="button" id="review-next" class="border rounded px-3 py-2">अगला</button></div>
             </div>
         </div>
     </div>
 
     <script type="module">
         import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+        import {safeHttps, officialLink, publicFile, reviewIssues, reviewRows, reviewCounts} from './assets/admin-review.mjs';
 
         const SUPABASE_URL = 'https://nldekfmoswqecdvydoee.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY';
@@ -163,6 +185,19 @@
         let currentAdmin = null;
         let cachedRows = [];
         let cachedRequests = [];
+        let reviewPage = 0;
+        const PAGE_SIZE = 20;
+        function editorRow() {
+            const old = cachedRows.find(r => String(r.id) === $("content-id").value);
+            return {title: clean($("content-title").value), category: $("content-category").value, official_url: clean($("content-url").value), file_url: old?.file_url || ""};
+        }
+        function editorState() {
+            const status = $("content-status").value;
+            $("editor-review").classList.toggle("hidden", status !== "published");
+            $("editor-issues").textContent = reviewIssues(editorRow(), !!$("content-file").files.length).join(" · ") || "मूल सूचना की संपादकीय समीक्षा जरूरी है।";
+            $("content-save-btn").textContent = status === "published" ? "सत्यापित Publish" : status === "archived" ? "Archive" : "Save Draft";
+            $("review-confirm").checked = false;
+        }
 
         function toggleJobFields() {
             const cat = $("content-category").value;
@@ -230,7 +265,13 @@
             showLoggedIn(user);
             if (currentAdmin) {
                 loadAdminRows();
-                loadAssistanceRequests();
+            } else {
+                cachedRows = []; cachedRequests = [];
+                $("admin-content-list").replaceChildren();
+                $("admin-requests-list").textContent = "पुराने आवेदन देखने के लिए Refresh दबाएँ।";
+                $("content-form").reset();
+                $("content-id").value = "";
+                editorState();
             }
         });
 
@@ -368,33 +409,50 @@
         };
 
         $("refresh-requests").addEventListener("click", loadAssistanceRequests);
-        $("filter-category").addEventListener("change", renderAdminRows);
+        for (const id of ["filter-category","filter-status","filter-query"]) $(id).addEventListener(id === "filter-query" ? "input" : "change", () => { reviewPage = 0; renderAdminRows(); });
+        $("review-drafts").addEventListener("click", () => { $("filter-status").value = "draft"; $("filter-category").value = "all"; $("filter-query").value = ""; reviewPage = 0; renderAdminRows(); $("admin-content-list").scrollIntoView({behavior:"smooth"}); });
+        $("refresh-content").addEventListener("click", loadAdminRows);
+        $("review-prev").addEventListener("click", () => { reviewPage = Math.max(0, reviewPage - 1); renderAdminRows(); });
+        $("review-next").addEventListener("click", () => { reviewPage++; renderAdminRows(); });
+        $("content-form").addEventListener("input", e => { if (e.target.id !== "review-confirm") editorState(); });
+        $("content-form").addEventListener("change", e => { if (e.target.id !== "review-confirm") editorState(); });
 
         // 4. कंटेंट लोड और रेंडर करें
         async function loadAdminRows() {
-            const { data, error } = await supabase
-                .from('portal_content')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (error) return notice("Data load error: " + error.message, true);
-            cachedRows = data || [];
+            if (!currentAdmin) return;
+            const owner = currentAdmin;
+            const rows = [];
+            for (let offset = 0; ; offset += 200) {
+                const {data,error} = await supabase.from('portal_content').select('*')
+                    .order('created_at',{ascending:false}).order('id').range(offset,offset+199);
+                if (currentAdmin !== owner) return;
+                if (error) return notice("Data load error: " + error.message,true);
+                rows.push(...(data || []));
+                if (!data || data.length < 200) break;
+            }
+            cachedRows = rows;
             renderAdminRows();
         }
 
         function renderAdminRows() {
-            const filter = $("filter-category").value;
-            const filtered = filter === "all" ? cachedRows : cachedRows.filter(r => r.category === filter);
-
-            $("admin-content-list").innerHTML = filtered.map(row => `
+            const counts = reviewCounts(cachedRows);
+            $("review-counts").textContent = `Draft: ${counts.draft} · Published: ${counts.published} · Archived: ${counts.archived} · Other: ${counts.other}`;
+            const filtered = reviewRows(cachedRows,$("filter-category").value,$("filter-status").value,$("filter-query").value);
+            const pages = Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+            reviewPage = Math.min(reviewPage,pages-1);
+            $("review-page").textContent = `${reviewPage+1}/${pages} · ${filtered.length} रिकॉर्ड`;
+            $("review-prev").disabled = reviewPage===0;
+            $("review-next").disabled = reviewPage>=pages-1;
+            $("admin-content-list").innerHTML = filtered.slice(reviewPage*PAGE_SIZE,(reviewPage+1)*PAGE_SIZE).map(row => `
                 <div class="border border-slate-200 bg-slate-50 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <strong class="text-slate-900">${escape(row.title)}</strong>
                         <div class="text-xs text-slate-600 mt-0.5">
                             <span class="uppercase font-bold text-primary-900">${escape(row.category)}</span> · 
                             <span class="${row.status === 'published' ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}">${escape(row.status || "draft")}</span>
+                            ${officialLink(row.official_url) ? ` · <a href="${escape(officialLink(row.official_url))}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">मूल स्रोत</a>` : ' · स्रोत जांच बाकी'}
                             ${row.last_date ? ` · अंतिम तिथि: <strong>${escape(row.last_date)}</strong>` : ''}
-                            ${row.file_url ? ` · <a href="${escape(row.file_url)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline font-semibold">PDF देखें</a>` : ''}
+                            ${publicFile(row.file_url) ? ` · <a href="${escape(publicFile(row.file_url))}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline font-semibold">PDF देखें</a>` : ''}
                         </div>
                     </div>
                     <div class="flex gap-2">
@@ -412,6 +470,7 @@
             if (editId) {
                 const row = cachedRows.find(x => String(x.id) === String(editId));
                 if (!row) return;
+                $("content-form").reset();
                 $("content-id").value = row.id;
                 $("content-category").value = row.category;
                 toggleJobFields();
@@ -423,6 +482,7 @@
                 $("content-fee").value = row.fee || "";
                 $("content-description").value = row.description || "";
                 $("content-url").value = row.official_url || "";
+                editorState();
                 window.scrollTo({ top: $("content-form").getBoundingClientRect().top + window.scrollY - 100, behavior: "smooth" });
             }
 
@@ -442,9 +502,11 @@
             $("content-form").reset();
             $("content-id").value = "";
             toggleJobFields();
+            editorState();
         });
 
         // 5. नया कंटेंट सेव करें (PDF Public Bucket में अपलोड होगी)
+        editorState();
         $("content-form").addEventListener("submit", async e => {
             e.preventDefault();
             if (!currentAdmin) return notice("पहले Admin Login करें।", true);
@@ -452,21 +514,16 @@
             const title = clean($("content-title").value);
             const url = clean($("content-url").value);
             if (!title) return notice("Title आवश्यक है।", true);
-            if (url && !httpsUrl(url)) return notice("केवल HTTPS official URL स्वीकार होगा।", true);
+            if (url && !safeHttps(url)) return notice("केवल HTTPS official URL स्वीकार होगा।", true);
 
             const category = $("content-category").value;
             const status = $("content-status").value;
-            if (status === 'published' && ['jobs','admitCards','results','schemes'].includes(category)) {
-                let valid = false;
-                try {
-                    const u = new URL(url);
-                    const h = u.hostname.toLowerCase();
-                    valid = u.protocol === 'https:' && !u.username && !u.password && (!u.port || u.port === '443') &&
-                      (h.endsWith('.gov.in') || h.endsWith('.nic.in') || ['ibps.in','www.ibps.in','ibpsreg.ibps.in','sbi.co.in','www.sbi.co.in','sbi.bank.in','www.sbi.bank.in','rbi.org.in','www.rbi.org.in','nta.ac.in','www.nta.ac.in','rrcnr.org','www.rrcnr.org','app.rrcnr.org'].includes(h));
-                } catch {}
-                if (!valid) return notice("प्रकाशन के लिए मूल आधिकारिक URL जरूरी है। पहले Draft रखें।", true);
+            if (status === 'published') {
+                const issues = reviewIssues(editorRow(), !!$("content-file").files.length);
+                if (issues.length) return notice(issues.join(" · "), true);
+                if (!$("review-confirm").checked) return notice("पहले मूल स्रोत की समीक्षा की पुष्टि करें।", true);
+                if (!confirm("क्या आप सत्यापित सामग्री सार्वजनिक करना चाहते हैं?")) return;
             }
-            if (status === 'published' && !confirm("क्या आपने मूल आधिकारिक सूचना, तिथि, पात्रता, शुल्क तथा सार्वजनिक PDF का संपादकीय सत्यापन कर लिया है?")) return;
             if (status !== 'published' && $("content-file").files.length) return notice("PDF अभी अपने डिवाइस पर रखें। सत्यापन के बाद Published चुनकर केवल सार्वजनिक अध्ययन सामग्री अपलोड करें।", true);
             const saveBtn = $("content-save-btn");
             saveBtn.disabled = true;
@@ -519,16 +576,17 @@
                 $("content-form").reset();
                 $("content-id").value = "";
                 toggleJobFields();
-                notice(status === "published" ? "✅ सत्यापित सामग्री प्रकाशित हुई।" : "✅ ड्राफ्ट सुरक्षित है; अभी सार्वजनिक नहीं।");
+                notice(status === "published" ? "✅ सत्यापित सामग्री प्रकाशित हुई।" : status === "archived" ? "✅ रिकॉर्ड सुरक्षित है और सार्वजनिक सूची से हटाया गया।" : "✅ ड्राफ्ट सुरक्षित है; अभी सार्वजनिक नहीं।");
                 await loadAdminRows();
             } catch (err) {
                 notice("❌ Save error: " + err.message, true);
             } finally {
                 saveBtn.disabled = false;
-                saveBtn.textContent = "Save & Publish";
+                editorState();
             }
         });
     </script>
 </body>
 </html>
+
 

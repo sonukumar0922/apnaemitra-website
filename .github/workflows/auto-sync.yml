@@ -59,4 +59,7 @@ jobs:
           path: |
             preview.json
             source-report.json
+            review-report.json
+            current-affairs-review.json
           if-no-files-found: ignore
+

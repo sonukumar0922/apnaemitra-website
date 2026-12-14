@@ -28,7 +28,7 @@
   },
   {
     "name": "RSSB",
-    "url": "https://rsmssb.rajasthan.gov.in/page?menuName=Home",
+    "url": "https://rssb.rajasthan.gov.in/advertisements",
     "hosts": [
       "rsmssb.rajasthan.gov.in",
       "rssb.rajasthan.gov.in"
@@ -91,5 +91,25 @@
     "enabled": true,
     "kind": "news",
     "format": "rss"
+  },
+  {
+    "name": "SBI Careers",
+    "url": "https://sbi.co.in/web/careers/current-openings",
+    "hosts": [
+      "sbi.co.in",
+      "www.sbi.co.in",
+      "sbi.bank.in",
+      "www.sbi.bank.in"
+    ],
+    "enabled": true
+  },
+  {
+    "name": "RRB Chandigarh",
+    "url": "https://www.rrbcdg.gov.in/",
+    "hosts": [
+      "www.rrbcdg.gov.in",
+      "rrbcdg.gov.in"
+    ],
+    "enabled": true
   }
 ]
