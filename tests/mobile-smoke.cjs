@@ -68,7 +68,29 @@ fs.mkdirSync(out,{recursive:true});
    assert(sameRow(layout.tools)&&layout.tools.length===2,'tools side by side');
    assert(layout.plus.x>=layout.title.right-1&&layout.plus.y>=layout.title.y-2&&layout.plus.y<=layout.title.bottom+2,'plus at right of title');
    assert(layout.quick.every(x=>x.h>=44&&x.w>=44),'quick card targets');
-   assert(layout.columns.every(x=>x.w>0&&x.right<=layout.vw+2),'columns visible without overflow');
+   const slider=page.locator('#live-updates-wrapper');
+   const sliderState=()=>page.evaluate(()=>{
+     const slider=document.querySelector('#live-updates-wrapper'), box=slider.getBoundingClientRect();
+     const visible=[...slider.querySelectorAll('.update-column')].filter(c=>{const r=c.getBoundingClientRect();return r.left>=box.left-2&&r.right<=box.right+2;}).map(c=>c.id);
+     return {visible,scrollLeft:slider.scrollLeft,max:slider.scrollWidth-slider.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
+   });
+   const initial=await sliderState();
+   assert.deepEqual(initial.visible,mobile?['col-jobs','col-admitCards','col-results']:['col-jobs','col-admitCards','col-results','col-study']);
+   assert(!initial.overflow,'no page-level horizontal overflow');
+   if(mobile){
+     assert(initial.max>0,'slider scrolls horizontally');
+     await page.locator('#updates-slide-button').click();
+     await page.waitForFunction(()=>{const el=document.querySelector('#live-updates-wrapper');return Math.abs(el.scrollLeft-(el.scrollWidth-el.clientWidth))<=2});
+     assert.deepEqual((await sliderState()).visible,['col-admitCards','col-results','col-study']);
+     await slider.screenshot({path:path.join(out,'updates-slide-end-'+width+'.png')});
+     await page.locator('#updates-slide-button').click();
+     await page.waitForFunction(()=>document.querySelector('#live-updates-wrapper').scrollLeft<=2);
+     assert.deepEqual((await sliderState()).visible,['col-jobs','col-admitCards','col-results']);
+     await slider.screenshot({path:path.join(out,'updates-slide-start-'+width+'.png')});
+   } else {
+     assert(initial.max<=2);
+     assert(!(await page.locator('#updates-slide-button').isVisible()));
+   }
    assert.equal(await page.locator('#category-directory').count(),0);
    assert.equal(await page.locator('#mobile-update-tabs').count(),0);
    assert(!(await page.locator('#quick-panel').isVisible()));
@@ -159,6 +181,12 @@ fs.mkdirSync(out,{recursive:true});
    await search.fill('IBPS');await search.press('Enter');
    assert(await page.locator('#col-admitCards.search-highlight').isVisible());
    assert((await page.locator('#admit-container').innerText()).includes('Fixture IBPS'));
+   if(mobile){
+     await search.fill('Fixture Current Affairs'); await search.press('Enter');
+     await page.waitForFunction(()=>{const el=document.querySelector('#live-updates-wrapper');return el.scrollLeft>=el.scrollWidth-el.clientWidth-2});
+     assert((await sliderState()).visible.includes('col-study'),'search reveals offscreen current affairs');
+     assert(await page.locator('#col-study.search-highlight').isVisible());
+   }
    await search.fill('zzzz-no-match'); await search.press('Enter');
    assert((await page.locator('#search-status').innerText()).includes('कोई परिणाम नहीं मिला'));
    await search.fill('');await search.press('Enter');
@@ -201,7 +229,7 @@ fs.mkdirSync(out,{recursive:true});
     assert.equal(m.h1,1,p);assert(m.scroll<=m.viewport+2,p+' '+JSON.stringify(m));
    }
    assert.deepEqual(pageErrors,[]);
-   console.log('PASS viewport '+width+'px: 3x2, 4 columns, inline plus, detail, tools, search, tracker validation, language, category pages');
+   console.log('PASS viewport '+width+'px: 3x2, responsive update slider, inline plus, detail, tools, search, tracker validation, language, category pages');
   }catch(e){failures.push(width+': '+e.stack);await page.screenshot({path:path.join(out,'failure-'+width+'.png')}).catch(()=>{});}
   await context.close();
  }
