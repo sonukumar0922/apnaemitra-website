@@ -48,3 +48,29 @@ export function socialDraft({title,summary,link,category}){
   const tags='#ApnaEMitra #'+({jobs:'RajasthanJobs',admitCards:'AdmitCard',results:'SarkariResult',currentAffairs:'CurrentAffairsHindi',books:'StudyPDF',emitraForms:'eMitraServices'}[category]||'ExamPreparation');
   return {whatsapp:full,telegram:full,facebook:full+'\n'+tags,instagram:t+'\n'+s+'\nवेबसाइट: '+link+'\n'+tags,youtube:label+' | '+t+'\n\n'+full+'\n'+tags};
 }
+
+// Fixed campaign labels contain no personal identifiers. No network or storage.
+export const CAMPAIGNS = Object.freeze(['daily-updates','study-pack','exam-guide','weekly-recap']);
+const PLATFORMS = Object.freeze(['whatsapp','telegram','facebook','instagram','youtube']);
+export function campaignLinks(link,campaign=''){
+  // Require the exact canonical public URL, not tracking parameters, fragments or private paths.
+  if(typeof link!=='string'||link!==link.trim()||!/^https:\/\/apnaemitra\.in\/(?:updates\/[a-z0-9-]+\.html|latest-jobs\/|rajasthan-jobs\/|admit-card\/|results\/|current-affairs\/|study-material\/|services\/|exam-preparation\/)$/.test(link))throw Error('सार्वजनिक पेज का साफ, सही लिंक दें।');
+  if(campaign!==''&&!CAMPAIGNS.includes(campaign))throw Error('मान्य प्रचार समूह चुनें।');
+  return Object.fromEntries(PLATFORMS.map(platform=>{
+    const url=new URL(link);
+    if(campaign){url.searchParams.set('utm_source',platform);url.searchParams.set('utm_medium','social');url.searchParams.set('utm_campaign',campaign);}
+    return [platform,url.href];
+  }));
+}
+export function socialCampaignDraft(input){
+  if(!Object.hasOwn(CATEGORIES,input.category))throw Error('मान्य सामग्री श्रेणी चुनें।');
+  const drafts=socialDraft(input),links=campaignLinks(input.link,input.campaign??'');
+  // Rebuild per platform to avoid replacing text within the editor's summary.
+  const t=clean(input.title,180),s=clean(String(input.summary||'').replace(/\s+/g,' '),1200);
+  const tags='#ApnaEMitra #'+({jobs:'RajasthanJobs',admitCards:'AdmitCard',results:'SarkariResult',currentAffairs:'CurrentAffairsHindi',books:'StudyPDF',emitraForms:'eMitraServices'}[input.category]);
+  for(const platform of PLATFORMS){
+    const full='Apna eMitra | आवेदन से सफलता तक\n'+t+'\n'+s+'\nपूरी जानकारी: '+links[platform]+'\nआधिकारिक स्रोत अवश्य देखें।';
+    drafts[platform]=platform==='instagram'?'Apna eMitra | आवेदन से सफलता तक\n'+t+'\n'+s+'\nमूल सूचना अवश्य देखें। वेबसाइट लिंक प्रोफाइल में जोड़ें।\n'+tags:platform==='youtube'?CATEGORIES[input.category]+' | '+t+'\n\n'+full+'\n'+tags:platform==='facebook'?full+'\n'+tags:full;
+  }
+  return {drafts,links,title:t,label:CATEGORIES[input.category]};
+}
