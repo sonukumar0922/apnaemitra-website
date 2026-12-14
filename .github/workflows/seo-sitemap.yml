@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: apna-seo-build
@@ -18,6 +18,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      expected_sha: ${{ steps.push.outputs.expected_sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -55,6 +59,7 @@ jobs:
             telegram-preview.json
             seo-health.json
       - name: Commit & Push Updated SEO Pages
+        id: push
         run: |
           git config user.name "Apna eMitra SEO Bot"
           git config user.email "apnaemitra.official@gmail.com"
@@ -68,4 +73,43 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
-
+          echo "expected_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  publish-seo-pages:
+    needs: build-seo
+    if: github.ref == 'refs/heads/main' && needs.build-seo.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Verify and request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EXPECTED_SHA: ${{ needs.build-seo.outputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          main_sha=$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          [[ "$main_sha" == "$EXPECTED_SHA" ]] || { echo "::error::Main moved; refusing stale deployment"; exit 1; }
+          latest=$(gh api "repos/$REPOSITORY/pages/builds/latest")
+          if [[ "$(jq -r '.commit' <<< "$latest")" == "$EXPECTED_SHA" && "$(jq -r '.status' <<< "$latest")" == built ]]; then
+            exit 0
+          fi
+          gh api --method POST "repos/$REPOSITORY/pages/builds" --silent
+          for attempt in {1..24}; do
+            sleep 10
+            latest=$(gh api "repos/$REPOSITORY/pages/builds/latest")
+            state=$(jq -r '.status' <<< "$latest")
+            commit=$(jq -r '.commit' <<< "$latest")
+            if [[ "$commit" == "$EXPECTED_SHA" && "$state" == built ]]; then
+              echo "Verified Pages build: $commit"
+              exit 0
+            fi
+            if [[ "$commit" == "$EXPECTED_SHA" && "$state" == errored ]]; then
+              exit 1
+            fi
+          done
+          echo "::error::Expected Pages build not confirmed"
+          exit 1
