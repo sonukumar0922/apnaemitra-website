@@ -356,8 +356,8 @@
         /* Three fully visible update columns on mobile; native swipe to the fourth. */
         #updates-slide-button{display:none}
         @media(max-width:1023px){
-          #live-updates-wrapper{--updates-gap:5px;gap:var(--updates-gap);grid-template-columns:repeat(4,minmax(0,calc((100% - 2 * var(--updates-gap))/3)));overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin}
-          #live-updates-wrapper .update-column{scroll-snap-align:start}
+          #live-updates-wrapper{--updates-gap:5px;display:flex;flex-wrap:nowrap;gap:var(--updates-gap);width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin}
+          #live-updates-wrapper .update-column{flex:0 0 calc((100% - var(--updates-gap) - var(--updates-gap)) / 3);min-width:0;scroll-snap-align:start}
           #live-updates-wrapper .update-column.search-highlight{outline-offset:-2px}
           #updates-slide-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f294a;font-size:12px;font-weight:700;white-space:nowrap}
           #updates-slide-button:focus-visible{outline:2px solid #0d9488;outline-offset:2px}
