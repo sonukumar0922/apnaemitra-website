@@ -7,6 +7,7 @@ from urllib3.util.retry import Retry
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 from bs4 import BeautifulSoup
+from review_report import write_review_report
 
 ROOT = Path(__file__).resolve().parent
 BOT = 'ApnaEMitraBot'
@@ -38,7 +39,7 @@ def validate_source(source):
     hosts = source.get('hosts')
     if not isinstance(hosts, list) or not hosts or any(
         not isinstance(host, str) or not re.fullmatch(r'[a-z0-9.-]+', host)
-        or not (host.endswith(('.gov.in', '.nic.in')) or host in ('ibps.in', 'www.ibps.in'))
+        or not (host.endswith(('.gov.in', '.nic.in')) or host in ('ibps.in', 'www.ibps.in', 'sbi.co.in', 'www.sbi.co.in', 'sbi.bank.in', 'www.sbi.bank.in'))
         for host in hosts
     ):
         raise ValueError('Invalid official source hosts')
@@ -327,6 +328,7 @@ def main():
     rows,ok,fail=collect()
     Path('preview.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'{len(rows)} candidates; {ok} sources successful; {fail} skipped')
+    write_review_report(rows, ok, fail, Path('source-report.json'), ROOT/'sources.json')
     if ok == 0:
         print('No source yielded candidates; inspect source-report.json.', file=sys.stderr)
         return 1
@@ -335,3 +337,4 @@ def main():
     return 0
 
 if __name__=='__main__': sys.exit(main())
+
