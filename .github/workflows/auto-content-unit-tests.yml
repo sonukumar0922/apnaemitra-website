@@ -29,7 +29,7 @@ jobs:
       - name: Compile Python
         run: python -m compileall -q scripts
       - name: Test admin review helpers
-        run: node --test tests/admin-review.test.mjs
+        run: node --test tests/admin-review.test.mjs tests/editor-desk.test.mjs
       - name: Check sitemap, canonicals and indexability
         run: python scripts/check_seo.py
       - name: Validate service worker

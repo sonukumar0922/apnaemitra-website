@@ -20,7 +20,7 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
         run: python -m unittest discover -s scripts -p 'test_daily_source_review.py' -v
       - name: Read public official sources only
         env:
-          SCOPE: ${{ inputs.scope || 'pilot' }}
+          SCOPE: ${{ inputs.scope || (github.event_name == 'schedule' && 'all' || 'pilot') }}
         run: python scripts/daily_source_review.py --scope "$SCOPE"
       - name: Upload editorial review files
         if: always()
