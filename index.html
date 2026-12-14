@@ -353,6 +353,16 @@
         footer .footer-copyright{font-size:11px;margin-top:5px;line-height:1.35}
         @media(max-width:767px){footer .grid>div:first-child,footer .grid>div:nth-child(2){grid-column:1/-1}footer .grid>div:first-child p{margin-top:3px}footer .grid>div:first-child>span{font-size:16px}}
         @media(min-width:768px){#books-public-grid h3{font-size:14px}#books-public-grid>article{padding:10px}#study-filter-tabs{max-width:400px}}
+        /* Three fully visible update columns on mobile; native swipe to the fourth. */
+        #updates-slide-button{display:none}
+        @media(max-width:1023px){
+          #live-updates-wrapper{--updates-gap:5px;gap:var(--updates-gap);grid-template-columns:repeat(4,minmax(0,calc((100% - 2 * var(--updates-gap))/3)));overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin}
+          #live-updates-wrapper .update-column{scroll-snap-align:start}
+          #live-updates-wrapper .update-column.search-highlight{outline-offset:-2px}
+          #updates-slide-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f294a;font-size:12px;font-weight:700;white-space:nowrap}
+          #updates-slide-button:focus-visible{outline:2px solid #0d9488;outline-offset:2px}
+        }
+        @media(max-width:380px){#live-updates-wrapper{--updates-gap:3px}}
     </style>
 
     <script type="application/ld+json">
@@ -523,9 +533,10 @@
                 <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">नवीनतम सूचनाएं</h2>
             </div>
             <p class="text-xs text-slate-500">पूरी जानकारी के लिए शीर्षक या + दबाएँ।</p>
+            <button type="button" id="updates-slide-button" aria-controls="live-updates-wrapper" aria-label="अगली श्रेणी देखने के लिए स्वाइप करें या दबाएँ">और देखें →</button>
         </div>
 
-        <div id="live-updates-wrapper" class="live-updates-grid">
+        <div id="live-updates-wrapper" class="live-updates-grid" role="region" aria-label="नवीनतम सूचनाओं की चार श्रेणियाँ" tabindex="0">
             <section id="col-jobs" class="update-column mobile-active">
                 <header class="update-column-header" style="background:#0f294a">
                     <div><h3>Latest Jobs</h3></div>
@@ -1297,10 +1308,31 @@
 
     <!-- Tools, Mobile Tabs, Search, Language Switcher, Mobile Menu & PWA JS -->
     <script>
-        // 0A. Mobile Tabs & Column Focus
+        // 0A. Native horizontal swipe and accessible next/previous control.
+        const updatesSlider = document.getElementById('live-updates-wrapper');
+        const updatesSlideButton = document.getElementById('updates-slide-button');
+        const updatesMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        function updateSlideButton() {
+            const atEnd = updatesSlider.scrollWidth > updatesSlider.clientWidth + 2 && updatesSlider.scrollLeft >= updatesSlider.scrollWidth - updatesSlider.clientWidth - 2;
+            updatesSlideButton.textContent = atEnd ? '← पहले देखें' : 'और देखें →';
+            updatesSlideButton.setAttribute('aria-label',atEnd ? 'पहली श्रेणी फिर देखें' : 'अगली श्रेणी देखने के लिए स्वाइप करें या दबाएँ');
+        }
+        updatesSlideButton.addEventListener('click',()=>{
+            const atEnd = updatesSlider.scrollWidth > updatesSlider.clientWidth + 2 && updatesSlider.scrollLeft >= updatesSlider.scrollWidth - updatesSlider.clientWidth - 2;
+            updatesSlider.scrollTo({left:atEnd ? 0 : updatesSlider.scrollWidth - updatesSlider.clientWidth,behavior:updatesMotion()});
+        });
+        updatesSlider.addEventListener('scroll', updateSlideButton, {passive:true});
+        window.addEventListener('resize', updateSlideButton);
+        updateSlideButton();
         function setLiveUpdateFilter(category) {
             const target=document.getElementById('col-'+category);
             document.querySelectorAll('.update-column').forEach(col=>col.classList.toggle('search-highlight',col===target));
+            if (target && matchMedia('(max-width:1023px)').matches) {
+                const box = updatesSlider.getBoundingClientRect(), card = target.getBoundingClientRect();
+                if (card.right > box.right + 1 || card.left < box.left - 1) {
+                    updatesSlider.scrollTo({left:updatesSlider.scrollLeft + card.left - box.left,behavior:updatesMotion()});
+                }
+            }
         }
         document.querySelector('.tools-switch').addEventListener('click',e=>{
             const b=e.target.closest('[data-tool]');if(!b)return;
