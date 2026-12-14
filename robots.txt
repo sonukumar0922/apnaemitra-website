@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
+# Admin login and offline page carry noindex directives. Access control remains independent.
 
 Sitemap: https://apnaemitra.in/sitemap.xml

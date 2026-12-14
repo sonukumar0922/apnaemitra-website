@@ -6,6 +6,7 @@ on:
       - apnaemitra-2-0-safe-growth
       - main
       - apnaemitra-2-2-smart-content
+      - apnaemitra-2-3-advanced-seo
   pull_request:
     branches: [main]
 permissions:
@@ -29,6 +30,9 @@ jobs:
         run: python -m compileall -q scripts
       - name: Test admin review helpers
         run: node --test tests/admin-review.test.mjs
+      - name: Check sitemap, canonicals and indexability
+        run: python scripts/check_seo.py
       - name: Validate service worker
         run: node --check sw.js
+
 

@@ -185,8 +185,52 @@ def classify(t):
     if re.search(r'examination notification|notification for common recruitment|recruitment advertisement|advertisement no\.?|direct recruitment|भर्ती विज्ञापन|vacancy|recruitment|भर्ती',t): return 'jobs'
     return None
 
+def extract_sbi(soup, source, base):
+    """SBI's public notice headers and PDF panels are separate siblings.
+    Only explicit, currently open advertisement PDFs become draft candidates.
+    """
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today=datetime.now(ZoneInfo('Asia/Kolkata')).date()
+    seen=set()
+    for header in soup.select('div.accordion[data-articleid][aria-controls]'):
+        code=header.get('data-articleid','').strip()
+        if not re.fullmatch(r'CRPD/[A-Z0-9/-]+',code,re.I) or code in seen: continue
+        panel=header.find_next_sibling()
+        if not panel or panel.get('id')!=header.get('aria-controls') or 'accordion-content' not in panel.get('class',[]): continue
+        p=header.find('p')
+        headline=' '.join(p.stripped_strings) if p else ''
+        if not re.search(r'\b(?:recruitment|engagement)\b',headline,re.I): continue
+        if re.search(r'interview|result|selected|shortlisted|withdrawn|cancelled|wait.?list',headline,re.I): continue
+        cutoff=re.search(r'LAST DATE TO APPLY\s*:\s*(\d{2}-\d{2}-\d{4})',' '.join(header.stripped_strings),re.I)
+        if not cutoff: continue
+        try: last=datetime.strptime(cutoff.group(1),'%d-%m-%Y').date()
+        except ValueError: continue
+        if last<today: continue
+        candidates=[]
+        for a in panel.select('li a[href]'):
+            li=a.find_parent('li')
+            label=' '.join(li.stripped_strings)
+            if not re.match(r'DOWNLOAD ADVERTISEMENT\b',label,re.I): continue
+            try: url=urldefrag(urljoin(base,a['href']))[0]
+            except ValueError: continue
+            if not allowed(url,source['hosts']): continue
+            if not re.search(r'\.pdf(?:/|$)',urlsplit(url).path,re.I): continue
+            candidates.append((0 if 'english' in a.get_text(' ',strip=True).lower() else 1,url))
+        if not candidates: continue
+        url=min(candidates)[1]
+        seen.add(code)
+        title=(headline.split(' (')[0].strip()[:140]+' — '+code)[:180]
+        yield dict(id=str(uuid.uuid5(uuid.NAMESPACE_URL,'SBI:'+code.upper())),category='jobs',status='draft',
+                   title=title,organization='SBI Careers',last_date=last.isoformat(),
+                   description='SBI के सार्वजनिक भर्ती पेज से संभावित सूचना। मूल विज्ञापन, पात्रता, शुल्क और आवेदन अवधि की पुष्टि Admin समीक्षा में करें।',
+                   official_url=url,file_url=url)
+
 def extract(html, source, base):
     soup=BeautifulSoup(html,'html.parser')
+    if source['name']=='SBI Careers':
+        yield from extract_sbi(soup,source,base)
+        return
     seen=set()
     for a in soup.select('a[href]'):
         if a.find_parent(['nav','footer','header']): continue
@@ -234,11 +278,11 @@ def extract_feed(raw, source, base):
         links.append(f'<a href="{escape(url,quote=True)}">{escape(title)}</a>')
     return extract(''.join(links),source,base)
 
-def collect(robots_cache=None):
+def collect(robots_cache=None, source_name=None):
     if robots_cache is None: robots_cache={}
     rows=[]; failures=0; successes=0; report=[]
     for s in json.loads((ROOT/'sources.json').read_text(encoding='utf-8')):
-        if not s['enabled']: continue
+        if not s['enabled'] or (source_name and s['name']!=source_name): continue
         try:
             validate_source(s)
             time.sleep(1.5)
@@ -324,8 +368,10 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--write',action='store_true')
     p.add_argument('--archive-expired',action='store_true')
+    p.add_argument('--source',help='Optional exact configured source for read-only preview') 
     args=p.parse_args()
-    rows,ok,fail=collect()
+    if args.source and args.write: p.error('--source is preview-only')
+    rows,ok,fail=collect(source_name=args.source) if args.source else collect()
     Path('preview.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'{len(rows)} candidates; {ok} sources successful; {fail} skipped')
     write_review_report(rows, ok, fail, Path('source-report.json'), ROOT/'sources.json')
@@ -337,4 +383,5 @@ def main():
     return 0
 
 if __name__=='__main__': sys.exit(main())
+
 

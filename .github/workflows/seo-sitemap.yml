@@ -39,6 +39,9 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
         run: python scripts/generate_seo.py
 
+      - name: Validate generated SEO pages
+        run: python scripts/check_seo.py --report seo-health.json
+
       - name: Generate Telegram Review Queue
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -48,7 +51,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: telegram-review-queue
-          path: telegram-preview.json
+          path: |
+            telegram-preview.json
+            seo-health.json
       - name: Commit & Push Updated SEO Pages
         run: |
           git config user.name "Apna eMitra SEO Bot"
@@ -63,3 +68,4 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
+
