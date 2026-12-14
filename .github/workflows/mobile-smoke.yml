@@ -1,7 +1,7 @@
 name: Mobile Interface Smoke Tests (Safe)
 on:
   push:
-    branches: [apnaemitra-2-1-mobile-first]
+    branches: [apnaemitra-2-1-1-compact-homepage]
   pull_request:
     branches: [main]
     paths:
