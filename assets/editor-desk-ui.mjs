@@ -1,4 +1,4 @@
-import {CATEGORIES,todayIST,reviewReport,makeStudyDay,socialDraft} from './editor-desk.mjs';
+import {CATEGORIES,todayIST,reviewReport,makeStudyDay,socialCampaignDraft} from './editor-desk.mjs';
 const $=id=>document.getElementById(id), el=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
 const notice=t=>{$('status').textContent=t;};
 const entries=[];
@@ -38,7 +38,58 @@ $('print').onclick=()=>{try{
   d.facts.forEach((f,i)=>{const a=el('article');a.append(el('h3',(i+1)+'. '+f.category),el('p',f.text),el('p','स्रोत: '+f.source.title+' · '+f.source.published+' · जाँच '+f.source.checked));const link=el('a',f.source.url);link.href=f.source.url;a.append(link);p.append(a);});
   p.append(el('h2','अभ्यास प्रश्न'));d.mcq.forEach((q,i)=>{const a=el('article');a.append(el('h3',(i+1)+'. '+q.question));q.options.forEach((o,j)=>a.append(el('p',String.fromCharCode(65+j)+'. '+o)));p.append(a);});p.append(el('h2','उत्तरमाला'));d.mcq.forEach((q,i)=>p.append(el('p',(i+1)+'. '+q.options[q.answer])));window.print();
 }catch(err){notice(err.message);}};
-$('social-form').addEventListener('submit',e=>{e.preventDefault();try{
-  const drafts=socialDraft(Object.fromEntries(new FormData(e.target)));$('social-output').replaceChildren();
-  for(const [platform,value] of Object.entries(drafts)){const h=el('h3',platform),pre=el('pre',value),b=el('button','कॉपी करें');b.type='button';b.onclick=()=>copy(value);$('social-output').append(h,pre,b);}
-}catch(err){notice(err.message);}});
+// No social API calls: everything is calculated and rendered in this tab.
+const card=$('social-card'),downloadCard=$('card-download');
+function clearSocial(){ $('social-output').replaceChildren();card.hidden=true;downloadCard.hidden=true;card.removeAttribute('aria-label'); }
+function wrapCard(ctx,text,maxWidth){
+  const chars=[...new Intl.Segmenter('hi',{granularity:'grapheme'}).segment(text)].map(x=>x.segment),lines=[];
+  let line='';
+  for(const ch of chars){
+    if(line&&ctx.measureText(line+ch).width>maxWidth){
+      const split=line.lastIndexOf(' ');
+      if(split>0){lines.push(line.slice(0,split));line=line.slice(split+1)+ch;}else{lines.push(line);line=ch;}
+    }else line+=ch;
+  }
+  if(line.trim())lines.push(line.trim());
+  return lines;
+}
+function drawCard(title,label){
+  const ctx=card.getContext('2d');
+  if(!ctx||typeof Intl.Segmenter!=='function')return false;
+  const font='system-ui, "Noto Sans Devanagari", Mangal, sans-serif';
+  ctx.fillStyle='#102b49';ctx.fillRect(0,0,1080,1080);
+  ctx.fillStyle='#08765e';ctx.fillRect(0,0,1080,18);
+  ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.font='bold 65px '+font;ctx.fillText('Apna eMitra',70,72);
+  ctx.font='36px '+font;ctx.fillStyle='#a7f3d0';ctx.fillText('आवेदन से सफलता तक',74,157);
+  ctx.fillStyle='#fff';ctx.fillRect(60,248,960,606);
+  ctx.fillStyle='#08765e';ctx.font='bold 38px '+font;ctx.fillText(label,105,292);
+  let lines=[],size=62;
+  for(;size>=38;size-=4){ctx.font='bold '+size+'px '+font;lines=wrapCard(ctx,title,870);if(lines.length*(size+18)<=420)break;}
+  if(size<38)return false;
+  ctx.fillStyle='#102b49';lines.forEach((line,i)=>ctx.fillText(line,105,382+i*(size+18)));
+  ctx.fillStyle='#a7f3d0';ctx.font='bold 47px '+font;ctx.fillText('apnaemitra.in',74,890);
+  ctx.fillStyle='#fff';ctx.font='31px '+font;ctx.fillText('मूल आधिकारिक सूचना अवश्य देखें।',74,970);
+  card.setAttribute('aria-label','Apna eMitra — '+label+' · '+title);card.hidden=false;downloadCard.hidden=false;return true;
+}
+$('social-form').addEventListener('input',()=>{clearSocial();notice('');});
+$('social-form').addEventListener('submit',e=>{
+ e.preventDefault();clearSocial();
+ try{
+  if(!e.target.checkValidity())return;
+  const {drafts,links,title,label}=socialCampaignDraft(Object.fromEntries(new FormData(e.target)));
+  for(const [platform,value] of Object.entries(drafts)){
+    const box=el('div');box.className='entry';
+    const h=el('h3',platform),pre=el('pre',value),b=el('button','पोस्ट कॉपी करें'),linkButton=el('button','लिंक कॉपी करें'),link=el('p',links[platform]),row=el('div');row.className='row';link.style.overflowWrap='anywhere';
+    b.type=linkButton.type='button';b.onclick=()=>copy(value);linkButton.onclick=()=>copy(links[platform]);row.append(b,linkButton);box.append(h,pre,link,row);$('social-output').append(box);
+  }
+  notice(drawCard(title,label)?'ड्राफ्ट और कार्ड तैयार। समीक्षा के बाद स्वयं साझा करें।':'ड्राफ्ट तैयार। कार्ड इस ब्राउज़र या शीर्षक के लिए उपलब्ध नहीं है।');
+ }catch(err){notice(err.message);}
+});
+downloadCard.onclick=()=>{
+ if(card.hidden)return;
+ card.toBlob(blob=>{
+  if(!blob){notice('PNG तैयार नहीं हुआ।');return;}
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download='apnaemitra-post.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);notice('PNG तैयार। पोस्ट करने से पहले जाँचें।');
+ },'image/png');
+};
+$('copy-bio').onclick=()=>copy($('brand-bio').textContent);
