@@ -1,0 +1,48 @@
+name: Hindi Study Pack 2.5 (Review only)
+on:
+  push:
+    branches: [apnaemitra-2-5-hindi-study-packs]
+  pull_request:
+    paths:
+      - 'scripts/study_pack_v25.py'
+      - 'scripts/test_study_pack_v25.py'
+      - 'scripts/check_study_preview_browser.py'
+      - 'scripts/study_preview/**'
+      - '.github/workflows/study-pack-v25.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-review-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Hindi PDF renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core libpango-1.0-0 libpangoft2-1.0-0 poppler-utils
+          python -m pip install 'weasyprint==70.0' 'playwright>=1.50,<2'
+      - name: Validate source schema and safety
+        run: python -m unittest discover -s scripts -p 'test_study_pack_v25.py' -v
+      - name: Build review-only Hindi PDF and offline quiz
+        run: python scripts/study_pack_v25.py
+      - name: Verify offline quiz on five viewport widths
+        run: python scripts/check_study_preview_browser.py
+      - name: Render PDF pages for visual review
+        run: |
+          for pdf in study-preview-output/*.pdf; do
+            pdfinfo "$pdf"
+            pdftoppm -r 100 -png "$pdf" "${pdf%.pdf}-page"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apnaemitra-hindi-study-preview
+          path: study-preview-output/
+          if-no-files-found: error
+          retention-days: 14
