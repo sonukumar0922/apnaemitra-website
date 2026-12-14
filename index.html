@@ -321,6 +321,38 @@
         .purpose-panel, #status-tracker { scroll-margin-top:90px; }
         @media(max-width:380px){.quick-card{flex-direction:column;min-height:54px;padding:4px 3px;gap:2px}.quick-label{font-size:11px}}
         @media(min-width:1024px){.quick-card{min-height:48px}.purpose-directory-title{font-size:19px}#assistance>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:16px}#assistance>div>div{width:100%;min-width:0}}
+        /* Compact resource directory; retain all real links and readable touch targets. */
+        #study-filter-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+        #study-filter-tabs button{padding:4px 3px;font-size:11px;overflow-wrap:anywhere}
+        #books-public-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+        #books-public-grid>article{padding:6px;min-width:0;overflow-wrap:anywhere;box-shadow:none}
+        #books-public-grid article h3{font-size:12px;line-height:1.35;margin-top:4px}
+        #books-public-grid article>div>span{font-size:10px;line-height:1.3;padding:3px 5px;white-space:normal}
+        #books-public-grid article>div:last-child{padding-top:4px;margin-top:4px}
+        #books-public-grid article a{min-height:44px;font-size:11px;line-height:1.25;padding:4px 2px;text-align:center;overflow-wrap:anywhere}
+        #books-public-grid .resource-description summary{font-size:11px;gap:3px}
+        #public-job-sources-grid>div{padding:7px;box-shadow:none;overflow-wrap:anywhere}
+        #public-job-sources-grid h3{margin:0;font-size:14px;line-height:1.3}
+        #public-job-sources-grid .portal-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,60px),1fr));gap:4px;border:0;margin-top:5px;padding-top:0}
+        #public-job-sources-grid .portal-actions a{min-height:44px;min-width:0;justify-content:center;text-align:center;font-size:11px;line-height:1.25;padding:4px 3px;overflow-wrap:anywhere}
+        #official-portals .portal-toolbar{gap:4px;margin-bottom:6px}
+        #official-portals .portal-toolbar button,.study-all-btn{min-height:44px;min-width:44px}
+        #practice-quiz{margin-top:8px;scroll-margin-top:90px}
+        #practice-quiz form{padding:8px;display:grid;gap:6px}
+        #practice-quiz fieldset{border:1px solid #dbe3ed;border-radius:8px;padding:6px;min-width:0}
+        #practice-quiz legend{font-weight:700;font-size:13px;padding:0 4px}
+        #practice-quiz label{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;min-height:44px;font-size:13px}
+        #practice-quiz button{min-height:44px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700}
+        #practice-quiz output{font-size:13px;overflow-wrap:anywhere}
+        footer{padding:9px 0;font-size:12px}
+        footer .grid{gap:6px 10px;padding-bottom:7px;font-size:12px}
+        footer .grid p{line-height:1.45}
+        footer .grid ul>li+li,footer .space-y-2\.5>p+p{margin-top:4px}
+        footer .footer-links summary{min-height:44px;font-size:12px}
+        footer .footer-disclaimer{padding:7px;font-size:11px;line-height:1.45;margin-top:6px}
+        footer .footer-copyright{font-size:11px;margin-top:5px;line-height:1.35}
+        @media(max-width:767px){footer .grid>div:first-child,footer .grid>div:nth-child(2){grid-column:1/-1}footer .grid>div:first-child p{margin-top:3px}footer .grid>div:first-child>span{font-size:16px}}
+        @media(min-width:768px){#books-public-grid h3{font-size:14px}#books-public-grid>article{padding:10px}#study-filter-tabs{max-width:400px}}
     </style>
 
     <script type="application/ld+json">
@@ -655,15 +687,31 @@
                     <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">पोर्टल देखें →</span>
                 </a>
 
-                <a href="#official-portals" onclick="quickFilter('UPSC')" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
+                <a href="#practice-quiz" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
                     <div>
-                        <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-graduation-cap"></i></div>
-                        <h3 class="font-extrabold text-slate-900 text-sm">UPSC</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Civil Services, NDA, CDS</p>
+                        <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-list-check"></i></div>
+                        <h3 class="font-extrabold text-slate-900 text-sm">Quiz Test</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">गणित अभ्यास • MCQ</p>
                     </div>
-                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">पोर्टल देखें →</span>
+                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">टेस्ट दें →</span>
                 </a>
             </div>
+            <details id="practice-quiz" class="purpose-panel">
+                <summary><span><strong>गणित अभ्यास क्विज़</strong><small>3 मूल अभ्यास प्रश्न, कोई लॉगिन नहीं</small></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
+                <form id="practice-quiz-form">
+                    <fieldset><legend>1. 200 का 15% कितना है?</legend>
+                        <label><input type="radio" name="quiz1" value="20" required>20</label><label><input type="radio" name="quiz1" value="30">30</label><label><input type="radio" name="quiz1" value="40">40</label>
+                    </fieldset>
+                    <fieldset><legend>2. 12 × 8 कितना है?</legend>
+                        <label><input type="radio" name="quiz2" value="84" required>84</label><label><input type="radio" name="quiz2" value="96">96</label><label><input type="radio" name="quiz2" value="108">108</label>
+                    </fieldset>
+                    <fieldset><legend>3. 150 का 1/3 कितना है?</legend>
+                        <label><input type="radio" name="quiz3" value="25" required>25</label><label><input type="radio" name="quiz3" value="50">50</label><label><input type="radio" name="quiz3" value="75">75</label>
+                    </fieldset>
+                    <div class="flex flex-wrap gap-2"><button type="submit" class="bg-primary-900 text-white">स्कोर देखें</button><button type="reset" class="bg-slate-100 text-primary-900">फिर से अभ्यास</button></div>
+                    <output id="practice-quiz-result" aria-live="polite"></output>
+                </form>
+            </details>
         </div>
     </section>
 
@@ -677,13 +725,13 @@
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
                 <div>
                     <span class="text-emerald-700 font-bold uppercase tracking-wider text-xs bg-emerald-100 px-3 py-1 rounded-full">आज की पढ़ाई और नोट्स</span>
-                    <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">प्रतियोगी किताबें, नोट्स एवं करेंट अफेयर्स</h2>
+                    <div class="flex items-center justify-between gap-2"><h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">प्रतियोगी किताबें, नोट्स एवं करेंट अफेयर्स</h2>
+                    <button type="button" onclick="filterStudyMaterials('all', this)" class="study-tab-btn study-all-btn bg-primary-900 text-white text-xs font-bold px-2 py-2 rounded-xl" aria-pressed="true">सभी</button></div>
                 </div>
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="study-filter-tabs">
-                    <button type="button" onclick="filterStudyMaterials('all', this)" class="study-tab-btn bg-primary-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm whitespace-nowrap transition">सभी (All)</button>
-                    <button type="button" onclick="filterStudyMaterials('currentAffairs', this)" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">📅 Current Affairs</button>
-                    <button type="button" onclick="filterStudyMaterials('books', this)" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">📚 Books & PDFs</button>
-                    <button type="button" onclick="filterStudyMaterials('study_portal', this)" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">🏛️ Govt Study Portals</button>
+                    <button type="button" onclick="filterStudyMaterials('currentAffairs', this)" aria-pressed="false" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">Current Affairs</button>
+                    <button type="button" onclick="filterStudyMaterials('books', this)" aria-pressed="false" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">Books & PDF</button>
+                    <button type="button" onclick="filterStudyMaterials('study_portal', this)" aria-pressed="false" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">Govt Study Portals</button>
                 </div>
             </div>
 
@@ -696,16 +744,11 @@
 
     <!-- SECTION 5: Official Recruitment Portals -->
 <details class="purpose-panel" data-purpose="official">
-<summary><span><strong>आधिकारिक वेबसाइट व भर्ती लिंक</strong><small>संबंधित बोर्ड की मूल सूचना देखें</small></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
-    <section id="official-portals" class="py-12 bg-white border-t border-slate-200">
+<summary><span><strong>आधिकारिक भर्ती बोर्ड एवं जॉब पोर्टल्स</strong></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
+    <section id="official-portals" aria-label="आधिकारिक भर्ती बोर्ड एवं जॉब पोर्टल्स" class="py-12 bg-white border-t border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-                <div>
-                    <span class="text-primary-900 font-bold uppercase tracking-wider text-xs bg-primary-50 border border-primary-100 px-3 py-1 rounded-full">100% आधिकारिक स्रोत</span>
-                    <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">आधिकारिक भर्ती बोर्ड एवं जॉब पोर्टल्स</h2>
-                    <p class="text-slate-600 text-xs sm:text-sm mt-1">भर्ती, एडमिट कार्ड या परीक्षा परिणाम की सटीक जानकारी के लिए सीधे आधिकारिक सरकारी पोर्टल पर जाएं।</p>
-                </div>
-                <button type="button" onclick="quickFilter('')" class="text-xs font-bold text-primary-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl self-start">सभी पोर्टल्स दिखाएं</button>
+            <div class="portal-toolbar flex items-center justify-end">
+                <button type="button" onclick="quickFilter('')" class="text-xs font-bold text-primary-900 bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg">सभी पोर्टल्स</button>
             </div>
 
             <div id="public-job-sources-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -789,7 +832,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800 text-xs">
                 <div>
                     <span class="text-xl font-black text-white">Apna <span class="text-emerald-400">eMitra</span></span>
-                    <p class="text-slate-400 mt-2 leading-relaxed">करौली (राजस्थान) से संचालित ग्रामीण एवं शहरी युवाओं का भरोसेमंद डिजिटल ई-मित्र और परीक्षा तैयारी मंच।</p>
+                    <p class="text-slate-400 mt-2 leading-relaxed">जयपुर (राजस्थान) से संचालित ग्रामीण एवं शहरी युवाओं का भरोसेमंद डिजिटल ई-मित्र और परीक्षा तैयारी मंच।</p>
                     <p class="text-emerald-400 font-semibold mt-2.5"><i class="fa-regular fa-clock mr-1.5"></i>सहायता समय: सुबह 9:00 – रात 8:00 बजे</p>
                 </div>
                 <div>
@@ -832,11 +875,11 @@
                 </div>
             </div>
 
-            <div class="mt-6 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 text-[11px] text-slate-400 leading-relaxed text-center">
+            <div class="footer-disclaimer mt-6 bg-slate-900/90 border border-slate-800 rounded-xl text-slate-400 text-center">
                 <strong class="text-slate-200">अस्वीकरण (Disclaimer):</strong> Apna eMitra (apnaemitra.in) एक निजी शैक्षणिक एवं डिजिटल फॉर्म सहायता पोर्टल है। यह किसी भी सरकारी विभाग या भर्ती बोर्ड से संबद्ध नहीं है। किसी भी आवेदन से पूर्व संबंधित विभाग की आधिकारिक वेबसाइट पर जारी नोटिफिकेशन अवश्य जांचें।
             </div>
 
-            <div class="mt-5 flex items-center justify-center gap-2 text-xs text-slate-500">
+            <div class="footer-copyright mt-5 flex items-center justify-center gap-2 text-slate-400">
                 <p>&copy; 2026 Apna eMitra (apnaemitra.in). All Rights Reserved.</p>
                 <a href="/admin.html" aria-label="Admin Login" class="text-slate-800 hover:text-slate-400"><i class="fa-solid fa-lock text-[10px]"></i></a>
             </div>
@@ -946,6 +989,27 @@
       }
       function isOfficialOnly(src) { return !!officialUrl(src.official_url); }
 
+      function shortPortalName(name) {
+        const full = String(name || '').trim();
+        if (/state bank of india|sbi careers/i.test(full)) return 'SBI Careers';
+        if (/institute of banking personnel selection|\bibps\b/i.test(full)) return 'IBPS';
+        if (/railway recruitment board/i.test(full)) return 'RRB';
+        if (/rajasthan staff selection board|rajasthan subordinate.*ministerial/i.test(full)) return 'RSSB';
+        if (/rajasthan public service commission/i.test(full)) return 'RPSC';
+        if (/staff selection commission/i.test(full)) return 'SSC';
+        if (/union public service commission/i.test(full)) return 'UPSC';
+        if (/reserve bank of india/i.test(full)) return 'RBI';
+        if (/national testing agency/i.test(full)) return 'NTA';
+        if (/delhi subordinate services selection board/i.test(full)) return 'DSSSB';
+        if (/india post/i.test(full)) return 'India Post';
+        if (/railway recruitment cell/i.test(full)) return 'RRC' + (/(?:northern railway|\bNR\b)/i.test(full) ? ' NR' : '');
+        if (/indian army/i.test(full)) return 'Indian Army';
+        if (/indian navy/i.test(full)) return 'Indian Navy';
+        if (/indian air force/i.test(full)) return 'Indian Air Force';
+        const acronym = full.match(/\(([A-Z][A-Z0-9 .-]{1,15})\)\s*$/);
+        return acronym ? acronym[1] : full;
+      }
+      window.shortPortalName = shortPortalName;
       window.renderJobSourcesGrid = function(list) {
         const publicGrid = $("public-job-sources-grid");
         if (!publicGrid) return;
@@ -957,19 +1021,17 @@
           const boardLinks = boards.map((bUrl, i) => {
             const safeBoard = officialUrl(bUrl);
             if (!safeBoard) return "";
-            const label = boards.length > 1 ? `Notice Board ${i + 1}` : "Notice Board";
-            return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">${label} <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`;
+            const label = boards.length > 1 ? `Notice ${i + 1}` : "Notice";
+            return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(src.organization)} — ${label} Board" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-lg transition inline-flex items-center">${label}</a>`;
           }).join(" ");
 
           return `
             <div class="bg-slate-50/70 hover:bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
               <div>
-                <span class="text-[10px] font-bold uppercase bg-primary-100 text-primary-900 px-2.5 py-0.5 rounded-full">${escape(src.category)}</span>
-                <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-2.5 leading-snug">${escape(src.organization)}</h3>
-                <p class="text-xs text-slate-500 mt-1">${escape(src.source_type)}</p>
+                <h3 class="font-bold text-slate-900" title="${escape(src.organization)}">${escape(shortPortalName(src.organization))}</h3>
               </div>
-              <div class="mt-3.5 pt-3 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
-                <a href="${escape(official)}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-primary-900 hover:bg-primary-800 text-white font-bold px-3 py-1.5 rounded-lg transition">Official Site</a>
+              <div class="portal-actions">
+                <a href="${escape(official)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(src.organization)} — Official Site" class="bg-primary-900 hover:bg-primary-800 text-white font-bold rounded-lg transition inline-flex items-center">Official Site</a>
                 ${boardLinks}
               </div>
             </div>
@@ -991,20 +1053,19 @@
             const isCA = x.category === 'currentAffairs';
             const link = publicPdf(x.file_url) || officialUrl(x.official_url);
             const rawDesc = String(x.description || '').trim();
-            const isLong = rawDesc.length > 160 || rawDesc.split('\n').length > 4;
             const descId = `study-desc-${idx}`;
 
             combined.push(`
               <article class="${isCA ? 'bg-gradient-to-br from-amber-50/80 via-white to-emerald-50/70 border border-amber-300' : 'bg-white border border-slate-200'} rounded-2xl p-5 flex flex-col justify-between shadow-sm h-full">
                 <div>
                   <span class="inline-block text-[10px] font-bold uppercase px-3 py-1 rounded-full ${isCA ? 'bg-amber-500 text-white' : 'bg-primary-100 text-primary-900'}">
-                    ${isCA ? '📅 Current Affairs' : '📚 Book / Study Material'}
+                    ${isCA ? 'Current Affairs' : 'Books / PDF'}
                   </span>
                   <h3 class="font-extrabold text-slate-900 text-base mt-3 leading-snug">${escape(x.title)}</h3>
                   ${rawDesc ? `<details class="resource-description"><summary>विवरण <span aria-hidden="true">+</span></summary><div id="${descId}" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${escape(rawDesc)}</div></details>` : ''}
                 </div>
                 <div class="mt-4 pt-3.5 border-t border-slate-100">
-                  ${link ? `<a class="w-full justify-center inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition" href="${escape(link)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-file-arrow-down"></i> PDF डाउनलोड करें</a>` : '<span class="text-xs text-amber-800 font-semibold block text-center">PDF जल्द उपलब्ध होगी</span>'}
+                  ${link ? `<a class="w-full justify-center inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition" href="${escape(link)}" target="_blank" rel="noopener noreferrer">${publicPdf(x.file_url) ? "PDF देखें" : "स्रोत देखें"}</a>` : '<span class="text-xs text-amber-800 font-semibold block text-center">PDF जल्द उपलब्ध होगी</span>'}
                 </div>
               </article>
             `);
@@ -1019,7 +1080,7 @@
             combined.push(`
               <article class="bg-white border border-blue-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm h-full">
                 <div>
-                  <span class="inline-block text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-blue-50 text-primary-900">🏛️ ${escape(p.category)}</span>
+                  <span class="inline-block text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-blue-50 text-primary-900">${escape(p.category)}</span>
                   <h3 class="font-bold text-slate-900 text-base mt-3 leading-snug">${escape(p.title)}</h3>
                   <details class="resource-description"><summary>विवरण <span aria-hidden="true">+</span></summary><p class="text-xs text-slate-600 mt-2 leading-relaxed">${escape(p.description)}</p></details>
                 </div>
@@ -1036,10 +1097,14 @@
 
       window.filterStudyMaterials = function(type, btnEl) {
         document.querySelectorAll('.study-tab-btn').forEach(b => {
-          b.className = "study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition";
+          b.className = (b.getAttribute("onclick")?.includes("\x27all\x27") ? "study-all-btn " : "") + "study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-2 py-2 rounded-xl transition";
+          b.setAttribute('aria-pressed','false');
         });
         if (!btnEl) btnEl = [...document.querySelectorAll(".study-tab-btn")].find(b => b.getAttribute("onclick")?.includes("\x27" + type + "\x27"));
-        if (btnEl) btnEl.className = "study-tab-btn bg-primary-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm whitespace-nowrap transition";
+        if (btnEl) {
+          btnEl.className = (type === "all" ? "study-all-btn " : "") + "study-tab-btn bg-primary-900 text-white text-xs font-bold px-2 py-2 rounded-xl transition";
+          btnEl.setAttribute('aria-pressed','true');
+        }
         window.renderCombinedStudyGrid(type);
       };
 
@@ -1411,6 +1476,18 @@
             revealPurposeTarget(document.getElementById(id))?.scrollIntoView({behavior:'smooth'});
         }
 
+        // Original arithmetic practice; entirely in-browser, no submissions or storage.
+        const quizForm = document.getElementById('practice-quiz-form');
+        const quizResult = document.getElementById('practice-quiz-result');
+        quizForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const answers = new FormData(quizForm);
+            const expected = {quiz1:'30',quiz2:'96',quiz3:'50'};
+            const score = Object.entries(expected).filter(([key,value])=>answers.get(key)===value).length;
+            quizResult.textContent = 'आपका स्कोर: '+score+' / 3 | सही उत्तर: 30, 96, 50';
+        });
+        quizForm.addEventListener('reset', ()=>{quizResult.textContent='';});
+
         // 5. Global Search
         function quickFilter(keyword) {
             const input = document.getElementById('global-search-input');
@@ -1435,7 +1512,7 @@
             const dropdown = document.getElementById('live-search-dropdown');
 
             const filteredSources = (window.allJobSources || []).filter(s =>
-                (s.category || '').toLowerCase().includes(query) || (s.organization || '').toLowerCase().includes(query)
+                (s.category || '').toLowerCase().includes(query) || (s.organization || '').toLowerCase().includes(query) || (window.shortPortalName?.(s.organization) || '').toLowerCase().includes(query)
             );
             if (window.renderJobSourcesGrid) window.renderJobSourcesGrid(filteredSources);
             if (window.renderCombinedStudyGrid) window.renderCombinedStudyGrid('all', query);
