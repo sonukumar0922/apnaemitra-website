@@ -23,7 +23,7 @@ const base = process.env.TEST_ORIGIN || 'http://127.0.0.1:8000';
 const out = 'mobile-test-artifacts';
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
- const browser = await chromium.launch({headless:true});
+ const browser = await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH}: {})});
  let failures=[];
  for(const width of [320,360,390,768,1366]) {
   const mobile=width<1024, context=await browser.newContext({viewport:{width,height:width===320?700:844},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block',deviceScaleFactor:1});
@@ -60,6 +60,43 @@ fs.mkdirSync(out,{recursive:true});
    assert.equal(await page.locator('#category-directory').count(),0);
    assert.equal(await page.locator('#mobile-update-tabs').count(),0);
    assert(!(await page.locator('#quick-panel').isVisible()));
+   for(const key of ['study','official','services','tracker']) {
+     assert.equal(await page.locator('[data-purpose="'+key+'"]').getAttribute('open'),null,key+' initially collapsed');
+   }
+   const originalHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
+   const help=await page.locator('#assistance>div').boundingBox();
+   const helpText=await page.locator('#assistance .max-w-xl').boundingBox();
+   assert(help && helpText && helpText.width >= (mobile ? help.width*0.7 : help.width*0.35),'help text column stays readable');
+   if(!mobile) assert(help.height<450,'desktop assistance stays compact');
+   await page.locator('[data-purpose="study"] > summary').click();
+   assert(await page.locator('#books-public-grid').isVisible());
+   assert(await page.locator('#books-public-grid a[href="https://ncert.nic.in/"]').count()>=1);
+   await page.locator('[data-purpose="study"] > summary').press('Enter');
+   assert(!(await page.locator('#books-public-grid').isVisible()));
+   await page.locator('#exam-categories a[href="#official-portals"]').first().click();
+   assert(await page.locator('#public-job-sources-grid').isVisible());
+   await page.locator('[data-purpose="official"] > summary').click();
+   await page.locator('#global-search-input').fill('DigiLocker');
+   await page.locator('#global-search-input').press('Enter');
+   assert(await page.locator('#govt-services-portals-grid').isVisible());
+   assert(await page.locator('#govt-services-portals-grid a[href="https://digilocker.gov.in/"]').count()>=1);
+   await page.locator('#global-search-input').fill('');
+   await page.locator('[data-purpose="services"] > summary').click();
+   await page.locator('#global-search-input').fill('NCERT');
+   await page.locator('#global-search-input').press('Enter');
+   assert(await page.locator('#books-public-grid').isVisible());
+   await page.locator('#global-search-input').fill('');
+   await page.locator('[data-purpose="study"] > summary').click();
+   if(mobile) {
+     await page.locator('#mobile-bottom-nav a[href="#books-section"]').click();
+     assert(await page.locator('#books-public-grid').isVisible());
+     await page.locator('[data-purpose="study"] > summary').click();
+   }
+   await page.goto(base+'/#status-tracker',{waitUntil:'domcontentloaded'});
+   assert(await page.locator('#track-phone-input').isVisible());
+   await page.locator('#status-tracker > summary').click();
+   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+   console.log('Collapsed homepage height '+width+'px: '+originalHeight);
    await page.locator('[data-quick="jobs"]').click();
    assert((await page.locator('#quick-panel').innerText()).includes('Fixture RSSB'));
    await page.locator('[data-quick="admitCards"]').click();
@@ -105,6 +142,7 @@ fs.mkdirSync(out,{recursive:true});
    await page.locator('button[onclick="resizeStudentPhoto()"]').click();
    const download=await downloadPromise;assert(download.suggestedFilename().endsWith('.jpg')||download.suggestedFilename().endsWith('.png'));
    await page.locator('[data-tool=photo]').click();
+   await page.locator('#status-tracker > summary').click();
    await page.locator('#track-status-btn').click();
    assert((await page.locator('#track-status-result').innerText()).includes('10 अंकों'));
    await page.locator('#btn-en').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');
@@ -113,6 +151,9 @@ fs.mkdirSync(out,{recursive:true});
    await page.screenshot({path:path.join(out,'homepage-'+width+'.png'),fullPage:true});
    await page.locator('#jobs-container [data-update-key]').first().click();
    await page.screenshot({path:path.join(out,'expanded-'+width+'.png')});
+   await page.locator('[data-purpose=official] > summary').click();
+   assert(await page.locator('#public-job-sources-grid a[href="https://upsc.gov.in/"]').isVisible());
+   await page.screenshot({path:path.join(out,'official-links-'+width+'.png'),fullPage:true});
    for(const p of ['latest-jobs/','current-affairs/','exam-preparation/','offline.html']){
     const r=await page.goto(base+'/'+p,{waitUntil:'domcontentloaded'});assert(r.ok(),p);
     const m=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelectorAll('h1').length}));
