@@ -308,7 +308,7 @@
         .purpose-panel > section > div.max-w-7xl { padding-inline:10px; }
         .purpose-panel #emitra-forms-section { margin:0;padding:10px!important; }
         #assistance>div { background:#0f294a; }
-        #assistance .max-w-xl { max-width:620px; flex:1; }
+        #assistance .max-w-xl { max-width:100%; min-width:0; }
         #assistance .max-w-xl > span { display:none; }
         #assistance .max-w-xl > a { min-height:44px; }
         #status-tracker { padding:0;margin:8px 0 0; }
@@ -320,7 +320,7 @@
         .purpose-panel summary:focus-visible,.footer-links summary:focus-visible { outline:2px solid #0d9488;outline-offset:2px; }
         .purpose-panel, #status-tracker { scroll-margin-top:90px; }
         @media(max-width:380px){.quick-card{flex-direction:column;min-height:54px;padding:4px 3px;gap:2px}.quick-label{font-size:11px}}
-        @media(min-width:1024px){.quick-card{min-height:48px}.purpose-directory-title{font-size:19px}#assistance>div{align-items:center}}
+        @media(min-width:1024px){.quick-card{min-height:48px}.purpose-directory-title{font-size:19px}#assistance>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:16px}#assistance>div>div{width:100%;min-width:0}}
     </style>
 
     <script type="application/ld+json">
@@ -432,7 +432,7 @@
                 <div class="bg-white p-1.5 rounded-2xl shadow-xl flex items-center gap-2">
                     <div class="flex-1 flex items-center px-3 py-2">
                         <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-                        <input type="search" id="global-search-input" aria-label="भर्ती, रिजल्ट, किताब या सेवा खोजें" aria-controls="live-search-dropdown" aria-describedby="search-status" autocomplete="off" enterkeyhint="search" placeholder="भर्ती, एडमिट कार्ड, रिजल्ट, किताब या सेवा खोजें..." class="w-full bg-transparent text-slate-900 focus:outline-none text-xs sm:text-sm font-medium placeholder:text-slate-400">
+                        <input type="search" id="global-search-input" aria-label="भर्ती, रिजल्ट, किताब या सेवा खोजें" aria-controls="live-search-dropdown" aria-describedby="search-status" autocomplete="off" enterkeyhint="search" placeholder="भर्ती, किताब या सेवा खोजें…" class="w-full bg-transparent text-slate-900 focus:outline-none text-xs sm:text-sm font-medium placeholder:text-slate-400">
                         <button type="button" id="clear-search-btn" onclick="clearGlobalSearch()" aria-label="Clear search" class="hidden text-slate-400 hover:text-slate-700 ml-2">
                             <i class="fa-solid fa-xmark"></i>
                         </button>

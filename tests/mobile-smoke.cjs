@@ -64,6 +64,10 @@ fs.mkdirSync(out,{recursive:true});
      assert.equal(await page.locator('[data-purpose="'+key+'"]').getAttribute('open'),null,key+' initially collapsed');
    }
    const originalHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
+   const help=await page.locator('#assistance>div').boundingBox();
+   const helpText=await page.locator('#assistance .max-w-xl').boundingBox();
+   assert(help && helpText && helpText.width >= (mobile ? help.width*0.7 : help.width*0.35),'help text column stays readable');
+   if(!mobile) assert(help.height<450,'desktop assistance stays compact');
    await page.locator('[data-purpose="study"] > summary').click();
    assert(await page.locator('#books-public-grid').isVisible());
    assert(await page.locator('#books-public-grid a[href="https://ncert.nic.in/"]').count()>=1);
