@@ -11,10 +11,22 @@ const fixtures = {
     { id:'fixture-3', title:'Fixture SSC Exam Result', category:'results', organization:'SSC', official_url:'https://ssc.gov.in/' },
     { id:'fixture-4', title:'Fixture Current Affairs', category:'currentAffairs', description:'Practice fixture, not real news' },
     { id:'fixture-5', title:'Fixture Study PDF', category:'books', file_url:'https://nldekfmoswqecdvydoee.supabase.co/storage/v1/object/public/portal-pdfs/fixture.pdf' },
+    { id:'fixture-6', title:'Fixture Current Affairs 2', category:'currentAffairs' },
+    { id:'fixture-7', title:'Fixture Current Affairs 3', category:'currentAffairs' },
+    { id:'fixture-8', title:'Fixture Study PDF 2', category:'books' },
+    { id:'fixture-9', title:'Fixture Study PDF 3', category:'books' },
   ],
-  job_sources: [{ category:'UPSC', organization:'Fixture UPSC', official_url:'https://upsc.gov.in/', notice_board_urls:[], source_type:'Official' }],
+  job_sources: [
+    { category:'UPSC', organization:'Union Public Service Commission (UPSC)', official_url:'https://upsc.gov.in/', notice_board_urls:[], source_type:'Official' },
+    { category:'Banking', organization:'Institute of Banking Personnel Selection (IBPS)', official_url:'https://www.ibps.in/', notice_board_urls:['https://www.ibps.in/'], source_type:'Official Recruitment Body' },
+    { category:'Banking', organization:'State Bank of India (SBI Careers)', official_url:'https://sbi.bank.in/', notice_board_urls:['https://sbi.bank.in/web/careers/current-openings'], source_type:'Official Bank Career Portal' },
+    { category:'SSC', organization:'Staff Selection Commission (SSC)', official_url:'https://ssc.gov.in/', notice_board_urls:[], source_type:'Official' },
+    { category:'Invalid', organization:'Fixture Unsafe Portal', official_url:'https://fake.example/', notice_board_urls:[], source_type:'Untrusted' }
+  ],
   public_resources: [
     { resource_type:'study_portal', category:'NCERT', title:'Fixture NCERT Books', official_url:'https://ncert.nic.in/', description:'Practice fixture' },
+    { resource_type:'study_portal', category:'Current Affairs', title:'Fixture PIB India', official_url:'https://pib.gov.in/', description:'Practice fixture' },
+    { resource_type:'study_portal', category:'Digital Library', title:'Fixture NDLI', official_url:'https://ndl.iitkgp.ac.in/', description:'Practice fixture' },
     { resource_type:'govt_service', category:'Identity', title:'Fixture DigiLocker', official_url:'https://digilocker.gov.in/', description:'Practice fixture' },
   ]
 };
@@ -56,13 +68,47 @@ fs.mkdirSync(out,{recursive:true});
    assert(sameRow(layout.tools)&&layout.tools.length===2,'tools side by side');
    assert(layout.plus.x>=layout.title.right-1&&layout.plus.y>=layout.title.y-2&&layout.plus.y<=layout.title.bottom+2,'plus at right of title');
    assert(layout.quick.every(x=>x.h>=44&&x.w>=44),'quick card targets');
-   assert(layout.columns.every(x=>x.w>0&&x.right<=layout.vw+2),'columns visible without overflow');
+   const slider=page.locator('#live-updates-wrapper');
+   const sliderState=()=>page.evaluate(()=>{
+     const slider=document.querySelector('#live-updates-wrapper'), box=slider.getBoundingClientRect();
+     const visible=[...slider.querySelectorAll('.update-column')].filter(c=>{const r=c.getBoundingClientRect();return r.left>=box.left-2&&r.right<=box.right+2;}).map(c=>c.id);
+     return {visible,scrollLeft:slider.scrollLeft,max:slider.scrollWidth-slider.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
+   });
+   const initial=await sliderState();
+   assert.deepEqual(initial.visible,mobile?['col-jobs','col-admitCards','col-results']:['col-jobs','col-admitCards','col-results','col-study']);
+   assert(!initial.overflow,'no page-level horizontal overflow');
+   if(mobile){
+     assert(initial.max>0,'slider scrolls horizontally');
+     await page.locator('#updates-slide-button').click();
+     await page.waitForFunction(()=>{const el=document.querySelector('#live-updates-wrapper');return Math.abs(el.scrollLeft-(el.scrollWidth-el.clientWidth))<=2});
+     assert.deepEqual((await sliderState()).visible,['col-admitCards','col-results','col-study']);
+     await slider.screenshot({path:path.join(out,'updates-slide-end-'+width+'.png')});
+     await page.locator('#updates-slide-button').click();
+     await page.waitForFunction(()=>document.querySelector('#live-updates-wrapper').scrollLeft<=2);
+     assert.deepEqual((await sliderState()).visible,['col-jobs','col-admitCards','col-results']);
+     await slider.screenshot({path:path.join(out,'updates-slide-start-'+width+'.png')});
+   } else {
+     assert(initial.max<=2);
+     assert(!(await page.locator('#updates-slide-button').isVisible()));
+   }
    assert.equal(await page.locator('#category-directory').count(),0);
    assert.equal(await page.locator('#mobile-update-tabs').count(),0);
    assert(!(await page.locator('#quick-panel').isVisible()));
    for(const key of ['study','official','services','tracker']) {
      assert.equal(await page.locator('[data-purpose="'+key+'"]').getAttribute('open'),null,key+' initially collapsed');
    }
+   assert.equal(await page.locator('#exam-categories .grid h3').filter({hasText:/^UPSC$/}).count(),0);
+   assert.equal(await page.locator('#practice-quiz').getAttribute('open'),null);
+   assert((await page.locator('footer').innerText()).includes('जयपुर (राजस्थान)'));
+   assert(!(await page.locator('footer').innerText()).includes('करौली'));
+   await page.locator('#exam-categories a[href="#practice-quiz"]').click();
+   assert(await page.locator('#practice-quiz-form').isVisible());
+   for(const [name,value] of [['quiz1','30'],['quiz2','96'],['quiz3','50']]) await page.locator('input[name='+name+'][value="'+value+'"]').check();
+   await page.locator('#practice-quiz button[type=submit]').click();
+   assert((await page.locator('#practice-quiz-result').innerText()).includes('3 / 3'));
+   await page.locator('#practice-quiz button[type=reset]').click();
+   assert.equal(await page.locator('#practice-quiz-result').innerText(),'');
+   await page.locator('#practice-quiz > summary').click();
    const originalHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
    const help=await page.locator('#assistance>div').boundingBox();
    const helpText=await page.locator('#assistance .max-w-xl').boundingBox();
@@ -71,6 +117,16 @@ fs.mkdirSync(out,{recursive:true});
    await page.locator('[data-purpose="study"] > summary').click();
    assert(await page.locator('#books-public-grid').isVisible());
    assert(await page.locator('#books-public-grid a[href="https://ncert.nic.in/"]').count()>=1);
+   for(const type of ['currentAffairs','books','study_portal']){
+     await page.locator('#study-filter-tabs button[onclick*="'+type+'"]').click();
+     const cards=await page.locator('#books-public-grid article').all();
+     assert(cards.length>=3,type+' fixture count');
+     const bounds=await Promise.all(cards.slice(0,3).map(c=>c.boundingBox()));
+     assert(sameRow(bounds)&&bounds.every((x,i,a)=>i===0||x.x>a[i-1].x),type+' must have 3 columns');
+     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),type+' overflow');
+     await page.screenshot({path:path.join(out,'study-'+type+'-'+width+'.png'),fullPage:true});
+   }
+   await page.locator('.study-all-btn').click();
    await page.locator('[data-purpose="study"] > summary').press('Enter');
    assert(!(await page.locator('#books-public-grid').isVisible()));
    await page.locator('#exam-categories a[href="#official-portals"]').first().click();
@@ -125,6 +181,12 @@ fs.mkdirSync(out,{recursive:true});
    await search.fill('IBPS');await search.press('Enter');
    assert(await page.locator('#col-admitCards.search-highlight').isVisible());
    assert((await page.locator('#admit-container').innerText()).includes('Fixture IBPS'));
+   if(mobile){
+     await search.fill('Fixture Current Affairs'); await search.press('Enter');
+     await page.waitForFunction(()=>{const el=document.querySelector('#live-updates-wrapper');return el.scrollLeft>=el.scrollWidth-el.clientWidth-2});
+     assert((await sliderState()).visible.includes('col-study'),'search reveals offscreen current affairs');
+     assert(await page.locator('#col-study.search-highlight').isVisible());
+   }
    await search.fill('zzzz-no-match'); await search.press('Enter');
    assert((await page.locator('#search-status').innerText()).includes('कोई परिणाम नहीं मिला'));
    await search.fill('');await search.press('Enter');
@@ -153,6 +215,13 @@ fs.mkdirSync(out,{recursive:true});
    await page.screenshot({path:path.join(out,'expanded-'+width+'.png')});
    await page.locator('[data-purpose=official] > summary').click();
    assert(await page.locator('#public-job-sources-grid a[href="https://upsc.gov.in/"]').isVisible());
+   assert.equal(await page.locator('#public-job-sources-grid h3').filter({hasText:/^IBPS$/}).count(),1);
+   assert.equal(await page.locator('#public-job-sources-grid h3').filter({hasText:/^SBI Careers$/}).count(),1);
+   assert(await page.locator('#public-job-sources-grid a[href="https://sbi.bank.in/web/careers/current-openings"]').isVisible());
+   assert.equal(await page.locator('#public-job-sources-grid a[href="https://fake.example/"]').count(),0);
+   assert(!(await page.locator('#official-portals').innerText()).includes('100% आधिकारिक स्रोत'));
+   assert(!(await page.locator('#official-portals').innerText()).includes('Official Recruitment Body'));
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'official grid overflow');
    await page.screenshot({path:path.join(out,'official-links-'+width+'.png'),fullPage:true});
    for(const p of ['latest-jobs/','current-affairs/','exam-preparation/','offline.html']){
     const r=await page.goto(base+'/'+p,{waitUntil:'domcontentloaded'});assert(r.ok(),p);
@@ -160,7 +229,7 @@ fs.mkdirSync(out,{recursive:true});
     assert.equal(m.h1,1,p);assert(m.scroll<=m.viewport+2,p+' '+JSON.stringify(m));
    }
    assert.deepEqual(pageErrors,[]);
-   console.log('PASS viewport '+width+'px: 3x2, 4 columns, inline plus, detail, tools, search, tracker validation, language, category pages');
+   console.log('PASS viewport '+width+'px: 3x2, responsive update slider, inline plus, detail, tools, search, tracker validation, language, category pages');
   }catch(e){failures.push(width+': '+e.stack);await page.screenshot({path:path.join(out,'failure-'+width+'.png')}).catch(()=>{});}
   await context.close();
  }
