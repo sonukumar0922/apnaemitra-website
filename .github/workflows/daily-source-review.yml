@@ -1,0 +1,45 @@
+name: Daily Official Source Review (Read-only)
+on:
+  push:
+    branches: [apnaemitra-2-4-daily-source-review]
+  schedule:
+    - cron: '0 1 * * *' # 06:30 IST
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Pilot (SBI + PIB) or all enabled configured sources'
+        required: true
+        default: pilot
+        type: choice
+        options: [pilot, all]
+permissions:
+  contents: read
+concurrency:
+  group: daily-source-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'requests>=2.32.4,<3' 'beautifulsoup4>=4.12,<5' 'defusedxml>=0.7.1,<1'
+      - name: Test review collector (no credentials)
+        run: python -m unittest discover -s scripts -p 'test_daily_source_review.py' -v
+      - name: Read public official sources only
+        env:
+          SCOPE: ${{ inputs.scope || 'pilot' }}
+        run: python scripts/daily_source_review.py --scope "$SCOPE"
+      - name: Upload editorial review files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apnaemitra-daily-editor-review
+          path: daily-review/
+          if-no-files-found: warn
+          retention-days: 14
