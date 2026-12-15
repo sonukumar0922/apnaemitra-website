@@ -10,10 +10,9 @@
     <link rel="canonical" href="https://apnaemitra.in/">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 
-    <!-- Preconnect for Faster Loading -->
+    <!-- Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://nldekfmoswqecdvydoee.supabase.co" crossorigin>
 
     <!-- Favicon & PWA -->
@@ -26,343 +25,122 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Apna eMitra">
     <meta property="og:locale" content="hi_IN">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Apna eMitra – Latest Govt Jobs, Admit Card, Result &amp; PDF">
-    <meta name="twitter:description" content="सरकारी नौकरियां, राजस्थान भर्ती, एडमिट कार्ड, रिजल्ट, करेंट अफेयर्स, PDF और ई-मित्र सेवाएं।">
-    <meta name="twitter:image" content="https://apnaemitra.in/apnaemitralogo.png">
     <meta property="og:url" content="https://apnaemitra.in/">
-    <meta property="og:title" content="Apna eMitra – Latest Govt Jobs, Admit Card, Result &amp; PDF">
+    <meta property="og:title" content="Apna eMitra – Latest Govt Jobs, Admit Card, Result & PDF">
     <meta property="og:description" content="सरकारी नौकरियां, राजस्थान भर्ती, एडमिट कार्ड, रिजल्ट, करेंट अफेयर्स, PDF और ई-मित्र सेवाएं।">
     <meta property="og:image" content="https://apnaemitra.in/apnaemitralogo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Apna eMitra – Latest Govt Jobs, Admit Card, Result & PDF">
+    <meta name="twitter:description" content="सरकारी नौकरियां, राजस्थान भर्ती, एडमिट कार्ड, रिजल्ट, करेंट अफेयर्स, PDF और ई-मित्र सेवाएं।">
+    <meta name="twitter:image" content="https://apnaemitra.in/apnaemitralogo.png">
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS & Fonts -->
     <link rel="stylesheet" href="/assets/tailwind.css">
-
-    <!-- Non-blocking FontAwesome & Optimized Google Fonts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
 
     <style>
-        body {
-            font-family: 'Poppins', 'Tiro Devanagari Hindi', sans-serif;
-            overflow-x: hidden;
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(12px);
-        }
+        :root { --aem-nav-height: 64px; }
+        html { scroll-padding-top: 76px; }
+        body { font-family: 'Poppins', 'Tiro Devanagari Hindi', sans-serif; overflow-x: hidden; overflow-wrap: anywhere; }
+        [hidden] { display: none !important; }
+        .glass-card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .aem-icon { display: inline-block; width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+        .purpose-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+        :where(button, a, input, select):focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
 
-        /* Responsive Live Updates: 4-Column on Desktop, Clean Tabs on Mobile */
-        #live-updates-wrapper {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
-            align-items: start;
-            scroll-margin-top: 90px;
-        }
-        .update-column {
-            min-width: 0;
-            background: #fff;
-            border: 1px solid #dbe3ed;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 4px 16px #0f294a0b;
-            scroll-margin-top: 90px;
-        }
-        .update-column-header {
-            color: #fff;
-            padding: 14px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            min-height: 70px;
-        }
-        .update-column-header h3 { font-size: 15px; font-weight: 800; line-height: 1.25; margin: 0; }
-        .update-column-header p { font-size: 11px; opacity: .9; margin: 3px 0 0; }
-        .update-count { background: #ffffff28; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-        .update-list { padding: 4px 10px; }
-        .update-item { border-bottom: 1px solid #e2e8f0; overflow-wrap: anywhere; }
-        .update-item:last-child { border-bottom: 0; }
-        .update-item summary {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 8px;
-            cursor: pointer;
-            padding: 12px 4px;
-            color: #174b9b;
-            font-size: 14px;
-            font-weight: 600;
-            list-style: none;
-            line-height: 1.45;
-        }
-        .update-item summary::-webkit-details-marker { display: none; }
-        .update-item summary::after { content: "+"; font-size: 16px; flex-shrink: 0; color: #64748b; }
-        .update-item[open] summary::after { content: "−"; color: #0f294a; }
-        .update-item summary:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
-        .update-item summary:hover { background: #eff6ff; border-radius: 6px; }
-        .update-detail { background: #f8fafc; border-radius: 8px; padding: 10px; margin-bottom: 8px; font-size: 13px; line-height: 1.55; color: #334155; }
-        .update-detail p { margin: 0 0 8px; white-space: pre-line; }
-        .update-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-        .update-actions a { background: #0f294a; color: #fff; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 600; }
-        .update-empty { padding: 16px 6px; color: #64748b; font-size: 13px; text-align: center; }
-        .update-more { display: block; padding: 12px; text-align: center; border-top: 1px solid #e2e8f0; color: #6b21a8; font-size: 12px; font-weight: 700; }
-
-        /* Mobile Tab Switcher Behavior */
-        @media (max-width: 1023px) {
-            #live-updates-wrapper {
-                grid-template-columns: 1fr;
-                gap: 0;
-            }
-            .update-column { display: none; }
-            .update-column.mobile-active { display: block; }
-        }
-        /* Consistent visual language, without new network dependencies. */
-        .aem-icon { display:inline-block; width:20px; height:20px; flex:none; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
-        .aem-icon-small { width:17px; height:17px; }
-        #home { background:linear-gradient(145deg,#0f294a 0%,#164b68 100%); }
-        #home h1 { letter-spacing:-.025em; }
-        #home .hero-kicker { display:inline-flex; align-items:center; gap:6px; background:#ffffff14; border:1px solid #ffffff28; border-radius:999px; color:#d1fae5; font-size:12px; font-weight:600; padding:5px 12px; margin-bottom:12px; }
-        #quick-services a { border-color:#dce6ed; box-shadow:0 2px 7px #102f4908; }
-        #quick-services a:hover { border-color:#92bfbb; }
-        #quick-services a:active { transform:scale(.98); }
-        .update-column-header { min-height:60px; }
-        .update-list { padding:4px 12px; }
-        .update-item summary { padding-block:14px; }
-        #mobile-bottom-nav { box-shadow:0 -6px 24px #0f294a12; background:#fffffff7; backdrop-filter:blur(12px); }
-        #mobile-bottom-nav .aem-icon { width:21px;height:21px;margin-bottom:4px; }
-        #category-directory { max-width:1280px; }
-        #category-directory:before { content:"विषय चुनें"; width:100%; color:#475569;font-size:12px; }
-        @media(max-width:1023px) {
-            #category-directory { flex-wrap:nowrap!important; overflow-x:auto; scrollbar-width:thin; padding-bottom:10px; }
-            #category-directory:before { display:none; }
-            #category-directory a { white-space:nowrap; flex:none; }
-            #home .hero-kicker { margin-bottom:8px; }
-            #home h1 { margin-bottom:8px; }
-            #mobile-bottom-nav a span { white-space:nowrap; }
-            #mobile-bottom-nav a { margin-inline:3px; }
-        }
-        /* Mobile-first refinement: readable controls and safe fixed navigation. */
-        :root { --aem-nav-height: 67px; }
-        html { scroll-padding-top: 78px; }
-        body { overflow-wrap: anywhere; }
-        #home { overflow: visible; }
-        #home input { min-width: 0; }
-        #home .flex-1 { min-width: 0; }
+        /* Hero */
+        #home { background: linear-gradient(145deg, #0f294a 0%, #164b68 100%); padding: 14px 0 18px; }
+        #home h1 { font-size: clamp(23px, 3.6vw, 34px); letter-spacing: -.02em; margin-bottom: 4px; }
+        #home .hero-kicker { display: inline-flex; align-items: center; gap: 6px; color: #d1fae5; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+        #global-search-input { font-size: 16px; min-width: 0; }
         #live-search-dropdown { position: relative; max-height: 15rem; z-index: 20; }
-        #global-search-input { font-size: 16px; }
-        :where(button,a,input,select):focus-visible { outline: 3px solid #0ea5e9; outline-offset: 3px; }
-        #mobile-menu { max-height: 65vh; overflow-y: auto; }
-        #mobile-menu-btn { min-width:44px; min-height:44px; }
-        #category-directory { display:flex; flex-wrap:wrap; gap:8px; padding-block:6px 12px; }
-        #category-directory a { display:inline-flex; align-items:center; min-height:40px; padding:7px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; color:#174b72; text-decoration:none; font-size:13px; }
-        #category-directory a:hover { background:#e0f2fe; }
-        #quick-services a { min-width:0; min-height:76px; }
-        #mobile-update-tabs button { min-height:48px; font-size:12px; line-height:1.25; }
-        .update-item summary { min-height:48px; font-size:15px; line-height:1.5; }
-        .update-detail { font-size:14px; }
-        .update-actions a, .update-more { min-height:44px; display:flex; align-items:center; justify-content:center; }
-        #mobile-bottom-nav a { flex:1; display:flex; align-items:center; justify-content:center; min-height:52px; padding:4px 2px; line-height:1.2; font-size:11px; text-align:center; }
-        #mobile-bottom-nav a[aria-current="location"] { color:#0f766e; background:#ecfdf5; border-radius:10px; }
-        #mobile-bottom-nav { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-        #search-status { color:#dbeafe; font-size:13px; margin-top:8px; text-align:left; }
-        #search-status:empty { display:none; }
-        #study-filter-tabs { scrollbar-width:thin; }
-        #study-filter-tabs button { min-height:44px; }
-        @media(max-width:1023px) {
-            body { padding-bottom:calc(var(--aem-nav-height) + env(safe-area-inset-bottom)); }
-            section[id] { scroll-margin-top:8px; }
-            #home { padding-top:24px; padding-bottom:24px; }
-            #home h1 { font-size:clamp(25px,6.1vw,36px); line-height:1.27; }
-            #home p { font-size:14px; line-height:1.6; }
-            #home a, #home button { min-height:44px; }
-            #home > div > div { min-width:0; }
-            #quick-services { padding-block:14px; }
-            #quick-services a { padding:8px 4px; }
-            #quick-services a span { font-size:12px; line-height:1.35; }
-            #latest-jobs-section { padding-block:16px 24px; }
-            #exam-categories, #digital-tools, #books-section, #official-portals, #govt-services-section, #assistance { padding-block:26px; }
-            #digital-tools input,#digital-tools select,#status-tracker input { min-width:0; min-height:46px; font-size:16px; }
-            #digital-tools button,#status-tracker button { min-height:46px; font-size:14px; }
-            #books-public-grid article .text-xs,#govt-services-portals-grid .text-xs,#public-job-sources-grid .text-xs { font-size:14px; line-height:1.55; }
-            #books-public-grid a,#books-public-grid button,#public-job-sources-grid a,#govt-services-portals-grid a { min-height:44px; display:inline-flex; align-items:center; }
-        }
-        @media(max-width:380px) {
-            #quick-services .grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-            #mobile-update-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
-            #home input::placeholder { font-size:13px; }
-            #home .bg-white { gap:4px; }
-            #home input + button { margin-left:4px; }
-        }
-        @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto!important; } *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
-        /* 2.1.1 compact layout: original palette, four visible update columns, full-width details. */
-        [hidden] { display:none!important; }
-        header.sticky .py-2\.5{padding-block:6px}
-        #home { padding:16px 0; }
-        #home .hero-kicker { margin-bottom:5px;padding:3px 9px; }
-        #home h1 { font-size:clamp(23px,4vw,36px);margin-bottom:7px; }
-        #home p { margin-bottom:10px;font-size:13px; }
-        #home #search-status { margin:4px 0 0; }
-        #home .max-w-2xl { margin-bottom:0; }
-        #quick-services,#latest-jobs-section,#exam-categories,#digital-tools,#books-section,#official-portals,#govt-services-section,#assistance,#emitra-forms-section { padding-block:12px; }
-        .quick-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }
-        .quick-card { position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;min-height:64px;padding:6px 3px;text-align:center;color:#0f294a; }
-        .quick-card>div { width:27px;height:27px;margin:0;border-radius:7px; }
-        .quick-card .aem-icon{width:18px;height:18px}
-        .quick-label{font-size:12px;font-weight:700;line-height:1.25}
-        .quick-indicator{position:absolute;right:6px;top:4px;font-size:14px;color:#475569}
-        .quick-card[aria-expanded=true],.tools-switch button[aria-expanded=true]{border-color:#0d9488;background:#ecfdf5}
-        .compact-note{font-size:12px;line-height:1.4;color:#475569;margin:6px 0;text-align:center}
-        .compact-panel{background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:10px;margin-top:7px;overflow-wrap:anywhere}
-        .detail-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#0f294a;font-weight:700}
-        .detail-heading h3{font-size:15px;min-width:0}
-        .detail-heading button{min-width:44px;min-height:44px;border:1px solid #dce5ed;border-radius:7px;font-size:20px}
-        .quick-update-button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:44px;color:#075985;text-decoration:underline;gap:8px}.quick-list{list-style:disc;margin:4px 0 6px 18px;font-size:13px;line-height:1.45}
-        .quick-links{display:flex;flex-wrap:wrap;gap:6px}
-        .quick-links a{padding:8px;min-height:44px;display:inline-flex;align-items:center;color:#075985;text-decoration:underline;font-size:13px;font-weight:600}
-        .compact-section-head{margin-bottom:7px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px}
-        .compact-section-head h2{font-size:18px;margin:0}
-        #live-updates-wrapper{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start}
-        #live-updates-wrapper .update-column{display:block;min-width:0;border-radius:7px}
-        .update-column.search-highlight{outline:2px solid #0d9488;outline-offset:1px}
-        .update-column-header{flex-direction:column;justify-content:center;min-height:53px;padding:5px 2px;gap:2px;text-align:center}
-        .update-column-header h3{font-size:clamp(10px,2.7vw,15px);overflow-wrap:normal;line-height:1.15}
-        .update-count{font-size:10px;padding:1px 6px}
-        .update-list{padding:0}
-        .update-item{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:3px;padding:6px 3px;text-align:left;border-bottom:1px solid #e2e8f0;background:#fff;color:#174b9b}
-        .update-title{min-width:0;flex:1;font-size:clamp(11px,2.8vw,15px);line-height:1.35;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
-        .update-toggle{flex:none;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;border:1px solid #94a3b8;line-height:1;font-size:12px;color:#334155}
-        .update-item[aria-expanded=true]{background:#e0f2fe}
-        .update-empty{font-size:11px;padding:7px 2px;line-height:1.35}
-        .update-more{font-size:11px;min-height:44px;padding:4px 2px;overflow-wrap:anywhere}
-        #update-expanded .update-detail{font-size:14px;margin:2px 0 0}
-        .tools-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-        .tools-switch button{display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid #cbd5e1;background:white;color:#0f294a;border-radius:9px;padding:10px 8px;min-height:44px;font-size:13px;font-weight:700;text-align:left}
-        .tool-panels>div{margin-top:7px;padding:10px}
-        #exam-categories .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-        #exam-categories .grid>a{min-width:0;padding:8px;border-radius:9px}
-        #exam-categories .grid>a div.w-9{width:27px;height:27px;margin-bottom:4px}
-        #exam-categories h3{font-size:12px}
-        #exam-categories .grid>a p,#exam-categories .grid>a span{font-size:11px;line-height:1.3}
-        #digital-tools h2,#exam-categories h2,#books-section h2,#official-portals h2,#govt-services-section h2,#emitra-forms-section h2{font-size:18px;margin-top:3px;line-height:1.3}
-        #exam-categories .mb-6,#digital-tools .mb-6,#books-section .mb-6,#official-portals .mb-6,#govt-services-section .mb-6{margin-bottom:9px}
-        #study-filter-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible}
-        #study-filter-tabs button{white-space:normal;min-height:44px;padding:6px;font-size:12px}
-        #books-public-grid,#public-job-sources-grid,#govt-services-portals-grid,#emitra-forms-container{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-        #books-public-grid>article,#public-job-sources-grid>div,#govt-services-portals-grid>div,#emitra-forms-container>div{min-width:0;padding:8px;border-radius:9px}
-        #books-public-grid h3,#public-job-sources-grid h3,#govt-services-portals-grid h3{font-size:13px;margin-top:5px}
-        #books-public-grid article .text-xs,#govt-services-portals-grid .text-xs,#public-job-sources-grid .text-xs{font-size:12px;line-height:1.4}
-        #books-public-grid article>div:last-child,#govt-services-portals-grid>div>div:last-child,#public-job-sources-grid>div>div:last-child{margin-top:5px;padding-top:5px}
-        .resource-description summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;color:#075985}
-        .resource-description[open] summary span{display:none}
-        #assistance>div{padding:12px;border-radius:12px;gap:10px;align-items:stretch;box-shadow:none}
-        #assistance h2{font-size:18px;margin:5px 0}
-        #assistance .mb-5{margin-bottom:7px}
-        #assistance .p-4,#assistance .p-5{padding:10px}
-        #assistance .shadow-2xl{box-shadow:none}
-        #status-tracker{margin-top:9px;padding-top:9px}
-        #status-tracker input{min-height:44px}
-        footer{padding:14px 0}
-        footer .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:10px}
-        footer .grid>div{min-width:0}
-        footer .mb-3{margin-bottom:5px}
-        footer .mt-6,footer .mt-5{margin-top:8px}
-        footer a{overflow-wrap:anywhere;text-decoration:underline}
-        #mobile-bottom-nav a{margin-inline:0;min-height:44px;font-size:10px}
-        #mobile-bottom-nav .aem-icon{width:18px;height:18px;margin-bottom:2px}
-        @media(max-width:380px){#latest-jobs-section{padding-inline:7px}#live-updates-wrapper{gap:3px}.update-toggle{width:11px;height:11px;font-size:10px}.update-title{font-size:11px}.update-item{gap:2px;padding-inline:2px}.update-column-header h3{font-size:10px}}
-        @media(min-width:1024px){.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#exam-categories .grid{grid-template-columns:repeat(3,minmax(0,1fr))}#books-public-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#public-job-sources-grid,#govt-services-portals-grid{grid-template-columns:repeat(4,minmax(0,1fr))}footer .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.update-column-header{min-height:48px;flex-direction:row;justify-content:space-between;padding:7px 10px}.update-item{padding:8px}.update-toggle{width:18px;height:18px}}
+        #search-status { color: #dbeafe; font-size: 12px; margin-top: 6px; text-align: left; }
+        #search-status:empty { display: none; }
 
-        /* 2.3.1 — Purpose-first: single quiet surface, progressive disclosure. */
-        #home { background:#0f294a; padding:12px 0 14px; }
-        #home h1 { font-size:clamp(23px,3.5vw,32px); margin-bottom:4px; }
-        #home h1 span { display:inline; }
-        #home .hero-kicker { background:none; border:0; padding:0; font-size:12px; }
-        #home p { margin-bottom:8px; }
-        #home .bg-white { box-shadow:none; border-radius:12px; }
-        #quick-services { padding-block:8px; }
-        .quick-card { min-height:54px; flex-direction:row; gap:5px; padding:6px 13px 6px 4px; }
-        .quick-card>div { flex:none; width:24px; height:24px; }
-        .quick-indicator { font-size:12px; right:4px; top:3px; }
-        .quick-label { font-size:11px; min-width:0; overflow-wrap:normal; }
-        .purpose-sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
-        #latest-jobs-section,#digital-tools,#exam-categories,#assistance { padding-block:9px; }
-        #digital-tools .mb-6 > span,#exam-categories .mb-6 > div > span { display:none; }
-        .update-column { box-shadow:none; }
-        .purpose-directory { padding-block:9px; }
-        .purpose-directory-title { font-size:18px;font-weight:800;color:#0f294a;margin:0 0 7px; }
-        .purpose-panel { background:#fff;border:1px solid #dbe3ed;border-radius:9px;margin-bottom:6px;color:#0f294a;min-width:0; }
-        .purpose-panel > summary { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;min-height:48px;cursor:pointer;list-style:none; }
-        .purpose-panel > summary::-webkit-details-marker { display:none; }
-        .purpose-panel > summary strong { display:block;font-size:14px;line-height:1.4; }
-        .purpose-panel > summary small { display:block;font-size:12px;font-weight:400;color:#475569;line-height:1.4; }
-        .purpose-toggle { flex:none;border:1px solid #cbd5e1;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;color:#0f766e;font-weight:700; }
-        .purpose-toggle::before { content:"+"; }
-        .purpose-panel[open] > summary { background:#f0fdfa;border-bottom:1px solid #dbe3ed;border-radius:9px 9px 0 0; }
-        .purpose-panel[open] > summary .purpose-toggle::before { content:"−"; }
-        .purpose-panel > section { background:#fff;border:0;padding:10px 0!important; }
-        .purpose-panel > section > div.max-w-7xl { padding-inline:10px; }
-        .purpose-panel #emitra-forms-section { margin:0;padding:10px!important; }
-        #assistance>div { background:#0f294a; }
-        #assistance .max-w-xl { max-width:100%; min-width:0; }
-        #assistance .max-w-xl > span { display:none; }
-        #assistance .max-w-xl > a { min-height:44px; }
-        #status-tracker { padding:0;margin:8px 0 0; }
-        #status-tracker > .space-y-2,#track-status-result { margin:10px; }
-        #status-tracker > summary { padding:8px; }
-        .footer-links summary { color:white;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:5px; }
-        .footer-links summary::before { content:"+"; }
-        .footer-links[open] summary::before { content:"−"; }
-        .purpose-panel summary:focus-visible,.footer-links summary:focus-visible { outline:2px solid #0d9488;outline-offset:2px; }
-        .purpose-panel, #status-tracker { scroll-margin-top:90px; }
-        @media(max-width:380px){.quick-card{flex-direction:column;min-height:54px;padding:4px 3px;gap:2px}.quick-label{font-size:11px}}
-        @media(min-width:1024px){.quick-card{min-height:48px}.purpose-directory-title{font-size:19px}#assistance>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:16px}#assistance>div>div{width:100%;min-width:0}}
-        /* Compact resource directory; retain all real links and readable touch targets. */
-        #study-filter-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
-        #study-filter-tabs button{padding:4px 3px;font-size:11px;overflow-wrap:anywhere}
-        #books-public-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-        #books-public-grid>article{padding:6px;min-width:0;overflow-wrap:anywhere;box-shadow:none}
-        #books-public-grid article h3{font-size:12px;line-height:1.35;margin-top:4px}
-        #books-public-grid article>div>span{font-size:10px;line-height:1.3;padding:3px 5px;white-space:normal}
-        #books-public-grid article>div:last-child{padding-top:4px;margin-top:4px}
-        #books-public-grid article a{min-height:44px;font-size:11px;line-height:1.25;padding:4px 2px;text-align:center;overflow-wrap:anywhere}
-        #books-public-grid .resource-description summary{font-size:11px;gap:3px}
-        #public-job-sources-grid>div{padding:7px;box-shadow:none;overflow-wrap:anywhere}
-        #public-job-sources-grid h3{margin:0;font-size:14px;line-height:1.3}
-        #public-job-sources-grid .portal-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,60px),1fr));gap:4px;border:0;margin-top:5px;padding-top:0}
-        #public-job-sources-grid .portal-actions a{min-height:44px;min-width:0;justify-content:center;text-align:center;font-size:11px;line-height:1.25;padding:4px 3px;overflow-wrap:anywhere}
-        #official-portals .portal-toolbar{gap:4px;margin-bottom:6px}
-        #official-portals .portal-toolbar button,.study-all-btn{min-height:44px;min-width:44px}
-        #practice-quiz{margin-top:8px;scroll-margin-top:90px}
-        #practice-quiz form{padding:8px;display:grid;gap:6px}
-        #practice-quiz fieldset{border:1px solid #dbe3ed;border-radius:8px;padding:6px;min-width:0}
-        #practice-quiz legend{font-weight:700;font-size:13px;padding:0 4px}
-        #practice-quiz label{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;min-height:44px;font-size:13px}
-        #practice-quiz button{min-height:44px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700}
-        #practice-quiz output{font-size:13px;overflow-wrap:anywhere}
-        footer{padding:9px 0;font-size:12px}
-        footer .grid{gap:6px 10px;padding-bottom:7px;font-size:12px}
-        footer .grid p{line-height:1.45}
-        footer .grid ul>li+li,footer .space-y-2\.5>p+p{margin-top:4px}
-        footer .footer-links summary{min-height:44px;font-size:12px}
-        footer .footer-disclaimer{padding:7px;font-size:11px;line-height:1.45;margin-top:6px}
-        footer .footer-copyright{font-size:11px;margin-top:5px;line-height:1.35}
-        @media(max-width:767px){footer .grid>div:first-child,footer .grid>div:nth-child(2){grid-column:1/-1}footer .grid>div:first-child p{margin-top:3px}footer .grid>div:first-child>span{font-size:16px}}
-        @media(min-width:768px){#books-public-grid h3{font-size:14px}#books-public-grid>article{padding:10px}#study-filter-tabs{max-width:400px}}
-        /* Three fully visible update columns on mobile; native swipe to the fourth. */
-        #updates-slide-button{display:none}
-        @media(max-width:1023px){
-          #live-updates-wrapper{--updates-gap:5px;display:flex;flex-wrap:nowrap;gap:var(--updates-gap);width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin}
-          #live-updates-wrapper .update-column{flex:0 0 calc((100% - var(--updates-gap) - var(--updates-gap)) / 3);min-width:0;scroll-snap-align:start}
-          #live-updates-wrapper .update-column.search-highlight{outline-offset:-2px}
-          #updates-slide-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f294a;font-size:12px;font-weight:700;white-space:nowrap}
-          #updates-slide-button:focus-visible{outline:2px solid #0d9488;outline-offset:2px}
+        /* Quick Services */
+        .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+        .quick-card { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; min-height: 50px; padding: 6px 14px 6px 6px; text-align: center; color: #0f294a; transition: .15s; }
+        .quick-card:hover { border-color: #0d9488; }
+        .quick-card[aria-expanded="true"], .tools-switch button[aria-expanded="true"] { border-color: #0d9488; background: #ecfdf5; }
+        .quick-card > div { flex: none; width: 26px; height: 26px; border-radius: 7px; }
+        .quick-label { font-size: 12px; font-weight: 700; line-height: 1.2; }
+        .quick-indicator { position: absolute; right: 5px; top: 3px; font-size: 12px; color: #475569; }
+        .compact-panel { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-top: 8px; }
+        .detail-heading { display: flex; gap: 8px; align-items: center; justify-content: space-between; color: #0f294a; font-weight: 700; margin-bottom: 6px; }
+        .detail-heading h3 { font-size: 15px; min-width: 0; }
+        .detail-heading button { min-width: 38px; min-height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 18px; }
+        .quick-list { list-style: disc; margin: 4px 0 6px 18px; font-size: 13px; line-height: 1.45; }
+        .quick-update-button { display: flex; width: 100%; align-items: center; justify-content: space-between; text-align: left; min-height: 40px; color: #075985; text-decoration: underline; gap: 8px; }
+        .quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .quick-links a { padding: 6px 8px; color: #075985; text-decoration: underline; font-size: 13px; font-weight: 600; }
+
+        /* Live Updates Grid */
+        .compact-section-head { margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+        #live-updates-wrapper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+        .update-column { min-width: 0; background: #fff; border: 1px solid #dbe3ed; border-radius: 10px; overflow: hidden; }
+        .update-column.search-highlight { outline: 2px solid #0d9488; outline-offset: 1px; }
+        .update-column-header { color: #fff; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 48px; }
+        .update-column-header h3 { font-size: 14px; font-weight: 800; line-height: 1.2; margin: 0; }
+        .update-count { background: #ffffff28; padding: 2px 7px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .update-list { padding: 0; }
+        .update-item { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; text-align: left; border-bottom: 1px solid #e2e8f0; background: #fff; color: #174b9b; }
+        .update-item:last-child { border-bottom: 0; }
+        .update-item:hover { background: #eff6ff; }
+        .update-item[aria-expanded="true"] { background: #e0f2fe; }
+        .update-title { min-width: 0; flex: 1; font-size: 13px; font-weight: 600; line-height: 1.35; text-decoration: underline; text-underline-offset: 2px; }
+        .update-toggle { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #94a3b8; font-size: 12px; color: #334155; }
+        .update-detail { background: #f8fafc; border-radius: 8px; padding: 10px; font-size: 13px; line-height: 1.55; color: #334155; }
+        .update-detail p { margin: 0 0 6px; white-space: pre-line; }
+        .update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .update-actions a { background: #0f294a; color: #fff; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 700; }
+        .update-actions a.btn-pdf { background: #059669; }
+        .update-actions a.btn-seo { background: #e2e8f0; color: #0f294a; }
+        .update-empty { padding: 12px 6px; color: #64748b; font-size: 12px; text-align: center; }
+        .update-more { display: flex; align-items: center; justify-content: center; min-height: 40px; border-top: 1px solid #e2e8f0; color: #6b21a8; font-size: 12px; font-weight: 700; }
+        #updates-slide-button { display: none; }
+
+        /* Tools & Purpose Panels */
+        .tools-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .tools-switch button { display: flex; align-items: center; justify-content: space-between; border: 1px solid #cbd5e1; background: #fff; color: #0f294a; border-radius: 10px; padding: 10px 12px; min-height: 44px; font-size: 13px; font-weight: 700; }
+        .purpose-panel { background: #fff; border: 1px solid #dbe3ed; border-radius: 10px; margin-bottom: 8px; color: #0f294a; }
+        .purpose-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; min-height: 48px; cursor: pointer; list-style: none; }
+        .purpose-panel > summary::-webkit-details-marker { display: none; }
+        .purpose-panel > summary strong { display: block; font-size: 14px; }
+        .purpose-panel > summary small { display: block; font-size: 12px; color: #475569; }
+        .purpose-toggle { flex: none; border: 1px solid #cbd5e1; border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; color: #0f766e; font-weight: 700; }
+        .purpose-toggle::before { content: "+"; }
+        .purpose-panel[open] > summary { background: #f0fdfa; border-bottom: 1px solid #dbe3ed; border-radius: 10px 10px 0 0; }
+        .purpose-panel[open] > summary .purpose-toggle::before { content: "−"; }
+        .resource-description summary { min-height: 36px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 12px; color: #075985; }
+        .portal-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 5px; margin-top: 8px; }
+        .portal-actions a { min-height: 38px; justify-content: center; text-align: center; font-size: 11px; padding: 4px 6px; }
+
+        /* Mobile Bottom Nav */
+        #mobile-bottom-nav { box-shadow: 0 -4px 20px #0f294a14; background: #fffffff7; backdrop-filter: blur(10px); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+        #mobile-bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; font-size: 10px; }
+        #mobile-bottom-nav a[aria-current="location"] { color: #0f766e; background: #ecfdf5; border-radius: 8px; }
+
+        /* Mobile Responsive */
+        @media (max-width: 1023px) {
+            body { padding-bottom: calc(var(--aem-nav-height) + env(safe-area-inset-bottom)); }
+            #live-updates-wrapper { --gap: 6px; display: flex; flex-wrap: nowrap; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+            #live-updates-wrapper .update-column { flex: 0 0 calc((100% - var(--gap) * 2) / 3); scroll-snap-align: start; }
+            .update-column-header { flex-direction: column; padding: 6px 4px; text-align: center; }
+            .update-column-header h3 { font-size: 11px; }
+            .update-item { padding: 6px 4px; }
+            .update-title { font-size: 11px; }
+            .update-toggle { width: 14px; height: 14px; font-size: 10px; }
+            #updates-slide-button { display: inline-flex; align-items: center; min-height: 38px; padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f294a; font-size: 12px; font-weight: 700; }
         }
-        @media(max-width:380px){#live-updates-wrapper{--updates-gap:3px}}
+        @media (max-width: 420px) {
+            .quick-card { flex-direction: column; gap: 3px; padding: 6px 4px; }
+            .quick-label { font-size: 11px; }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
     </style>
 
     <script type="application/ld+json">
@@ -377,15 +155,12 @@
             "@type": "Organization",
             "name": "Apna eMitra",
             "url": "https://apnaemitra.in/",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://apnaemitra.in/apnaemitralogo.png"
-            }
+            "logo": { "@type": "ImageObject", "url": "https://apnaemitra.in/apnaemitralogo.png" }
         }
     }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white pb-16 lg:pb-0">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">
 
     <!-- Top Notification Bar -->
     <div class="bg-slate-950 text-white text-xs py-1.5 px-4 border-b border-slate-800">
@@ -401,1230 +176,645 @@
                 <a href="https://wa.me/918058331989?text=Namaste%2C%20mujhe%20Apna%20eMitra%20se%20sahayata%20chahiye." target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition flex items-center gap-1 font-semibold text-slate-100">
                     <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> <span data-translate="whatsapp_support">व्हाट्सएप सहायता</span>
                 </a>
-                <button id="pwa-install-btn" style="display:none;" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-2.5 py-0.5 rounded-full text-[11px] shadow transition flex items-center gap-1">
-                    <i class="fa-solid fa-download"></i> App
-                </button>
+                <button id="pwa-install-btn" style="display:none;" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-2.5 py-0.5 rounded-full text-[11px] shadow transition flex items-center gap-1">App</button>
                 <div class="border-l border-slate-700 pl-3 flex items-center gap-1">
-                    <button onclick="switchLanguage('hi')" id="btn-hi" class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold transition">हिंदी</button>
-                    <button onclick="switchLanguage('en')" id="btn-en" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">EN</button>
+                    <button onclick="switchLanguage('hi')" id="btn-hi" class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold">हिंदी</button>
+                    <button onclick="switchLanguage('en')" id="btn-en" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium">EN</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Main Navigation Header -->
+    <!-- Header -->
     <header class="sticky top-0 z-50 glass-card shadow-sm border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center py-2.5">
-                <a href="#home" class="flex items-center gap-2.5 group">
-                    <div class="relative">
-                        <img src="/apnaemitralogo.png" alt="Apna eMitra Logo" width="44" height="44" decoding="async" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-cover shadow-sm border border-slate-200 group-hover:scale-105 transition">
-                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
-                    </div>
+            <div class="flex justify-between items-center py-2">
+                <a href="#home" class="flex items-center gap-2.5">
+                    <img src="/apnaemitralogo.png" alt="Apna eMitra Logo" width="40" height="40" decoding="async" class="w-10 h-10 rounded-xl object-cover border border-slate-200">
                     <div>
-                        <span class="text-xl sm:text-2xl font-black tracking-tight text-primary-900">Apna <span class="text-emerald-600">eMitra</span></span>
+                        <span class="text-xl font-black tracking-tight text-primary-900">Apna <span class="text-emerald-600">eMitra</span></span>
                         <p class="text-[10px] text-slate-500 font-bold tracking-wider uppercase" data-translate="brand_subtitle">आवेदन से सफलता तक</p>
                     </div>
                 </a>
-
-                <nav class="hidden lg:flex items-center space-x-1 xl:space-x-2 text-sm font-semibold text-slate-700">
-                    <a href="#home" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-primary-900 transition" data-translate="nav_home">होम</a>
-                    <a href="#latest-jobs-section" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-primary-900 transition" data-translate="nav_jobs">ताज़ा अपडेट्स</a>
-                    <a href="#exam-categories" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-primary-900 transition" data-translate="nav_exams">परीक्षाएं</a>
-                    <a href="#digital-tools" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-primary-900 transition" data-translate="nav_tools">फ्री टूल्स</a>
-                    <a href="#official-portals" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-primary-900 transition" data-translate="nav_portals">भर्ती पोर्टल्स</a>
-                    <a href="#books-section" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-primary-900 transition" data-translate="nav_books">किताबें व PDF</a>
-                    <a href="#assistance" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition" data-translate="nav_assistance">सहायता केंद्र</a>
+                <nav class="hidden lg:flex items-center space-x-1 text-sm font-semibold text-slate-700">
+                    <a href="#home" class="px-3 py-2 rounded-xl hover:bg-slate-100" data-translate="nav_home">होम</a>
+                    <a href="#latest-jobs-section" class="px-3 py-2 rounded-xl hover:bg-slate-100" data-translate="nav_jobs">ताज़ा अपडेट्स</a>
+                    <a href="#exam-categories" class="px-3 py-2 rounded-xl hover:bg-slate-100" data-translate="nav_exams">परीक्षाएं</a>
+                    <a href="#digital-tools" class="px-3 py-2 rounded-xl hover:bg-slate-100" data-translate="nav_tools">फ्री टूल्स</a>
+                    <a href="#official-portals" class="px-3 py-2 rounded-xl hover:bg-slate-100" data-translate="nav_portals">भर्ती पोर्टल्स</a>
+                    <a href="#books-section" class="px-3 py-2 rounded-xl hover:bg-slate-100" data-translate="nav_books">किताबें व PDF</a>
+                    <a href="#assistance" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold" data-translate="nav_assistance">सहायता केंद्र</a>
                 </nav>
-
-                <div class="flex items-center lg:hidden">
-                    <button id="mobile-menu-btn" aria-label="मेनू खोलें" aria-controls="mobile-menu" aria-expanded="false" class="p-2 rounded-xl text-slate-700 hover:text-primary-900 hover:bg-slate-100">
-                        <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    </button>
-                </div>
+                <button id="mobile-menu-btn" aria-label="मेनू खोलें" aria-controls="mobile-menu" aria-expanded="false" class="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100">
+                    <svg class="aem-icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
             </div>
         </div>
-
-        <!-- Mobile Menu Drawer -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-5 space-y-1 shadow-xl">
-            <a href="#home" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">होम</a>
-            <a href="#latest-jobs-section" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">भर्तियां, एडमिट कार्ड व रिजल्ट</a>
-            <a href="#exam-categories" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">परीक्षा तैयारी (Exams)</a>
-            <a href="#digital-tools" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">फ्री टूल्स (Age & Photo Resize)</a>
-            <a href="#official-portals" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">आधिकारिक भर्ती पोर्टल्स</a>
-            <a href="#books-section" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">किताबें, PDF व करेंट अफेयर्स</a>
-            <a href="#assistance" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600">ई-मित्र सहायता व स्टेटस</a>
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-xl">
+            <a href="#home" class="mobile-link block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">होम</a>
+            <a href="#latest-jobs-section" class="mobile-link block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">भर्तियां, एडमिट कार्ड व रिजल्ट</a>
+            <a href="#exam-categories" class="mobile-link block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">परीक्षा तैयारी (Exams)</a>
+            <a href="#digital-tools" class="mobile-link block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">फ्री टूल्स (Age & Photo Resize)</a>
+            <a href="#official-portals" class="mobile-link block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">आधिकारिक भर्ती पोर्टल्स</a>
+            <a href="#books-section" class="mobile-link block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">किताबें, PDF व करेंट अफेयर्स</a>
+            <a href="#assistance" class="mobile-link block px-3 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600">ई-मित्र सहायता व स्टेटस</a>
         </div>
     </header>
 
-    <!-- COMPACT MOBILE-FIRST HERO SECTION -->
-    <section id="home" class="relative bg-gradient-to-b from-[#0f294a] via-[#153966] to-[#1b4980] text-white py-8 lg:py-12 overflow-hidden">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+    <!-- Hero & Global Search -->
+    <section id="home" class="text-white">
+        <div class="max-w-4xl mx-auto px-4 text-center">
             <span class="hero-kicker" data-translate="hero_kicker">आवेदन से सफलता तक</span>
-            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-2.5 leading-tight">
+            <h1 class="font-black leading-tight">
                 <span data-translate="hero_title_1">आपकी सफलता,</span>
-                <span class="text-emerald-400 block sm:inline" data-translate="hero_title_2">हमारा उद्देश्य।</span>
+                <span class="text-emerald-400" data-translate="hero_title_2">हमारा उद्देश्य।</span>
             </h1>
-            <p class="text-xs sm:text-sm text-blue-100 mb-5 leading-relaxed max-w-2xl mx-auto" data-translate="hero_desc">
-                आवेदन • मार्गदर्शन • अध्ययन • सफलता
-            </p>
+            <p class="text-xs sm:text-sm text-blue-100 mb-3" data-translate="hero_desc">आवेदन • मार्गदर्शन • अध्ययन • सफलता</p>
 
-            <!-- Global Search Bar -->
-            <div class="max-w-2xl mx-auto relative z-30 mb-5">
-                <div class="bg-white p-1.5 rounded-2xl shadow-xl flex items-center gap-2">
-                    <div class="flex-1 flex items-center px-3 py-2">
-                        <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-                        <input type="search" id="global-search-input" aria-label="भर्ती, रिजल्ट, किताब या सेवा खोजें" aria-controls="live-search-dropdown" aria-describedby="search-status" autocomplete="off" enterkeyhint="search" placeholder="भर्ती, किताब या सेवा खोजें…" class="w-full bg-transparent text-slate-900 focus:outline-none text-xs sm:text-sm font-medium placeholder:text-slate-400">
-                        <button type="button" id="clear-search-btn" onclick="clearGlobalSearch()" aria-label="Clear search" class="hidden text-slate-400 hover:text-slate-700 ml-2">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+            <div class="max-w-2xl mx-auto relative z-30">
+                <div class="bg-white p-1.5 rounded-xl flex items-center gap-2">
+                    <div class="flex-1 flex items-center px-2.5 py-1.5">
+                        <svg class="aem-icon text-slate-400 mr-2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+                        <input type="search" id="global-search-input" aria-label="भर्ती, रिजल्ट, किताब या सेवा खोजें" autocomplete="off" enterkeyhint="search" placeholder="भर्ती, किताब या सेवा खोजें…" class="w-full bg-transparent text-slate-900 focus:outline-none text-sm font-medium">
+                        <button type="button" id="clear-search-btn" onclick="clearGlobalSearch()" aria-label="Clear search" class="hidden text-slate-400 hover:text-slate-700 ml-2">✕</button>
                     </div>
-                    <button type="button" onclick="handleGlobalSearch(true)" class="bg-primary-900 hover:bg-primary-800 text-white font-bold px-5 py-2 rounded-xl text-xs sm:text-sm transition" data-translate="search_btn">
-                        खोजें
-                    </button>
+                    <button type="button" onclick="handleGlobalSearch(true)" class="bg-primary-900 hover:bg-primary-800 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm" data-translate="search_btn">खोजें</button>
                 </div>
-                <div id="live-search-dropdown" class="hidden left-0 right-0 mt-2 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 max-h-72 overflow-y-auto text-left p-3 space-y-1.5"></div>
+                <div id="live-search-dropdown" class="hidden mt-2 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 overflow-y-auto text-left p-2 space-y-1"></div>
                 <p id="search-status" role="status" aria-live="polite"></p>
             </div>
-
         </div>
     </section>
 
-    <!-- Compact category shortcuts: six, three per row. -->
-    <section id="quick-services" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="प्रमुख श्रेणियाँ">
-      <div class="quick-grid"><button class="quick-card" type="button" data-quick="jobs" aria-expanded="false" aria-controls="quick-panel">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto mb-1.5 sm:mb-2 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base sm:text-lg group-hover:scale-105 transition">
-                    <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5h8v2M3 13h18M10 13v2h4v-2"/></svg>
-                </div>
-                <span class="quick-label">Latest Jobs</span>
-            <span class="quick-indicator" aria-hidden="true">+</span></button><button class="quick-card" type="button" data-quick="admitCards" aria-expanded="false" aria-controls="quick-panel">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto mb-1.5 sm:mb-2 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base sm:text-lg group-hover:scale-105 transition">
-                    <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8 16c0-3 8-3 8 0"/></svg>
-                </div>
-                <span class="quick-label">Admit Card</span>
-            <span class="quick-indicator" aria-hidden="true">+</span></button><button class="quick-card" type="button" data-quick="results" aria-expanded="false" aria-controls="quick-panel">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto mb-1.5 sm:mb-2 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base sm:text-lg group-hover:scale-105 transition">
-                    <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m9 12-2 9 5-3 5 3-2-9"/></svg>
-                </div>
-                <span class="quick-label">Result</span>
-            <span class="quick-indicator" aria-hidden="true">+</span></button><button class="quick-card" type="button" data-quick="study" aria-expanded="false" aria-controls="quick-panel">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto mb-1.5 sm:mb-2 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base sm:text-lg group-hover:scale-105 transition">
-                    <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-                </div>
-                <span class="quick-label">Current Affairs</span>
-            <span class="quick-indicator" aria-hidden="true">+</span></button><button class="quick-card" type="button" data-quick="pdf" aria-expanded="false" aria-controls="quick-panel">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto mb-1.5 sm:mb-2 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-base sm:text-lg group-hover:scale-105 transition">
-                    <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M12 6C9 3 5 3 2 5v13c4-2 7-1 10 2 3-3 6-4 10-2V5c-3-2-7-2-10 1z"/></svg>
-                </div>
-                <span class="quick-label">Free PDF</span>
-            <span class="quick-indicator" aria-hidden="true">+</span></button><button class="quick-card" type="button" data-quick="services" aria-expanded="false" aria-controls="quick-panel">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto mb-1.5 sm:mb-2 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-base sm:text-lg group-hover:scale-105 transition">
-                    <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c0-3 6-3 6 0m3-6h4m-4 4h4"/></svg>
-                </div>
-                <span class="quick-label">Services</span>
-            <span class="quick-indicator" aria-hidden="true">+</span></button></div>
-      <p id="quick-note" class="compact-note purpose-sr-only">जानकारी के लिए ऊपर दिए गए विकल्प पर क्लिक करें।</p>
-      <div id="quick-panel" class="compact-panel" hidden></div>
+    <!-- Quick Shortcuts -->
+    <section id="quick-services" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3" aria-label="प्रमुख श्रेणियाँ">
+        <div class="quick-grid">
+            <button class="quick-card" type="button" data-quick="jobs" aria-expanded="false" aria-controls="quick-panel">
+                <div class="bg-blue-50 text-blue-600 flex items-center justify-center"><svg class="aem-icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5h8v2M3 13h18"/></svg></div>
+                <span class="quick-label">Latest Jobs</span><span class="quick-indicator">+</span>
+            </button>
+            <button class="quick-card" type="button" data-quick="admitCards" aria-expanded="false" aria-controls="quick-panel">
+                <div class="bg-teal-50 text-teal-600 flex items-center justify-center"><svg class="aem-icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8 16c0-3 8-3 8 0"/></svg></div>
+                <span class="quick-label">Admit Card</span><span class="quick-indicator">+</span>
+            </button>
+            <button class="quick-card" type="button" data-quick="results" aria-expanded="false" aria-controls="quick-panel">
+                <div class="bg-emerald-50 text-emerald-600 flex items-center justify-center"><svg class="aem-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="m9 12-2 9 5-3 5 3-2-9"/></svg></div>
+                <span class="quick-label">Result</span><span class="quick-indicator">+</span>
+            </button>
+            <button class="quick-card" type="button" data-quick="study" aria-expanded="false" aria-controls="quick-panel">
+                <div class="bg-purple-50 text-purple-600 flex items-center justify-center"><svg class="aem-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+                <span class="quick-label">Current Affairs</span><span class="quick-indicator">+</span>
+            </button>
+            <button class="quick-card" type="button" data-quick="pdf" aria-expanded="false" aria-controls="quick-panel">
+                <div class="bg-pink-50 text-pink-600 flex items-center justify-center"><svg class="aem-icon" viewBox="0 0 24 24"><path d="M12 5v15M12 6C9 3 5 3 2 5v13c4-2 7-1 10 2 3-3 6-4 10-2V5c-3-2-7-2-10 1z"/></svg></div>
+                <span class="quick-label">Free PDF</span><span class="quick-indicator">+</span>
+            </button>
+            <button class="quick-card" type="button" data-quick="services" aria-expanded="false" aria-controls="quick-panel">
+                <div class="bg-orange-50 text-orange-600 flex items-center justify-center"><svg class="aem-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M14 10h4m-4 4h4"/></svg></div>
+                <span class="quick-label">Services</span><span class="quick-indicator">+</span>
+            </button>
+        </div>
+        <div id="quick-panel" class="compact-panel" hidden></div>
     </section>
-<section id="latest-jobs-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Live Updates 4-Column Board -->
+    <section id="latest-jobs-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <div class="compact-section-head">
-            <div>
-                
-                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">नवीनतम सूचनाएं</h2>
-            </div>
-            <p class="text-xs text-slate-500">पूरी जानकारी के लिए शीर्षक या + दबाएँ।</p>
-            <button type="button" id="updates-slide-button" aria-controls="live-updates-wrapper" aria-label="अगली श्रेणी देखने के लिए स्वाइप करें या दबाएँ">और देखें →</button>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">नवीनतम सूचनाएं</h2>
+            <p class="text-xs text-slate-500">पूरी जानकारी के लिए शीर्षक पर क्लिक करें।</p>
+            <button type="button" id="updates-slide-button" aria-controls="live-updates-wrapper">और देखें →</button>
         </div>
 
-        <div id="live-updates-wrapper" class="live-updates-grid" role="region" aria-label="नवीनतम सूचनाओं की चार श्रेणियाँ" tabindex="0">
-            <section id="col-jobs" class="update-column mobile-active">
-                <header class="update-column-header" style="background:#0f294a">
-                    <div><h3>Latest Jobs</h3></div>
-                    <span id="count-jobs" class="update-count" aria-label="रिकॉर्ड संख्या">0</span>
-                </header>
-                <div id="jobs-container" class="update-list" aria-live="polite"><p class="update-empty">भर्तियां लोड हो रही हैं...</p></div>
+        <div id="live-updates-wrapper" role="region" aria-label="नवीनतम सूचनाएं">
+            <section id="col-jobs" class="update-column">
+                <header class="update-column-header" style="background:#0f294a"><h3>Latest Jobs</h3><span id="count-jobs" class="update-count">0</span></header>
+                <div id="jobs-container" class="update-list"><p class="update-empty">लोड हो रहा है...</p></div>
                 <a class="update-more" href="/latest-jobs/">View All</a>
             </section>
-
             <section id="col-admitCards" class="update-column">
-                <header class="update-column-header" style="background:#115e59">
-                    <div><h3>Admit Card</h3></div>
-                    <span id="count-admitCards" class="update-count" aria-label="रिकॉर्ड संख्या">0</span>
-                </header>
-                <div id="admit-container" class="update-list" aria-live="polite"><p class="update-empty">एडमिट कार्ड लोड हो रही हैं...</p></div>
+                <header class="update-column-header" style="background:#115e59"><h3>Admit Card</h3><span id="count-admitCards" class="update-count">0</span></header>
+                <div id="admit-container" class="update-list"><p class="update-empty">लोड हो रहा है...</p></div>
                 <a class="update-more" href="/admit-card/">View All</a>
             </section>
-
             <section id="col-results" class="update-column">
-                <header class="update-column-header" style="background:#166534">
-                    <div><h3>Result</h3></div>
-                    <span id="count-results" class="update-count" aria-label="रिकॉर्ड संख्या">0</span>
-                </header>
-                <div id="results-container" class="update-list" aria-live="polite"><p class="update-empty">रिजल्ट लोड हो रही हैं...</p></div>
+                <header class="update-column-header" style="background:#166534"><h3>Result</h3><span id="count-results" class="update-count">0</span></header>
+                <div id="results-container" class="update-list"><p class="update-empty">लोड हो रहा है...</p></div>
                 <a class="update-more" href="/results/">View All</a>
             </section>
-
             <section id="col-study" class="update-column">
-                <header class="update-column-header" style="background:#6b21a8">
-                    <div><h3>Current Affairs</h3></div>
-                    <span id="count-study" class="update-count" aria-label="रिकॉर्ड संख्या">0</span>
-                </header>
-                <div id="study-updates-container" class="update-list" aria-live="polite"><p class="update-empty">अध्ययन सामग्री लोड हो रही हैं...</p></div>
+                <header class="update-column-header" style="background:#6b21a8"><h3>Current Affairs</h3><span id="count-study" class="update-count">0</span></header>
+                <div id="study-updates-container" class="update-list"><p class="update-empty">लोड हो रहा है...</p></div>
                 <a class="update-more" href="/current-affairs/">View All</a>
             </section>
         </div>
-        <div id="update-expanded" class="compact-panel" tabindex="-1" hidden role="region" aria-label="सूचना का पूरा विवरण"></div>
+        <div id="update-expanded" class="compact-panel" tabindex="-1" hidden></div>
     </section>
 
-    <!-- SECTION 3: Free Student Digital Tools -->
-    <section id="digital-tools" class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-6">
-            <span class="text-xs font-bold text-primary-900 bg-blue-100 px-3 py-1 rounded-full">प्राइवेसी केंद्रित • ब्राउज़र आधारित टूल्स</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-primary-900 mt-2">छात्रों के लिए मुफ्त डिजिटल टूल्स</h2>
-            <p class="text-xs text-slate-600 mt-1">आवेदन फॉर्म भरने से पहले अपनी आयु जांचें या फोटो-हस्ताक्षर का आकार (Size) सही करें। आपकी फोटो सर्वर पर सेव नहीं होती।</p>
+    <!-- Free Student Digital Tools -->
+    <section id="digital-tools" class="py-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-lg sm:text-xl font-extrabold text-primary-900 mb-2">छात्रों के लिए मुफ्त डिजिटल टूल्स</h2>
+        <div class="tools-switch">
+            <button type="button" data-tool="age" aria-expanded="false" aria-controls="age-tool-panel">Age Calculator <span>+</span></button>
+            <button type="button" data-tool="photo" aria-expanded="false" aria-controls="photo-tool-panel">Photo Resize <span>+</span></button>
         </div>
-
-        <div class="tools-switch" role="group" aria-label="डिजिटल टूल्स">
-          <button type="button" data-tool="age" aria-expanded="false" aria-controls="age-tool-panel">Age Calculator <span aria-hidden="true">+</span></button>
-          <button type="button" data-tool="photo" aria-expanded="false" aria-controls="photo-tool-panel">Photo Resize <span aria-hidden="true">+</span></button>
-        </div>
-        <div class="tool-panels">
-            <!-- Tool 1: Age Calculator -->
-            <div id="age-tool-panel" hidden class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-calendar-days"></i></div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-base">Age Calculator (आयु गणना टूल)</h3>
-                        <p class="text-[11px] text-slate-500">सरकारी भर्ती के लिए सटीक आयु जांचें</p>
-                    </div>
+        <div class="mt-2">
+            <div id="age-tool-panel" hidden class="bg-white border border-slate-200 rounded-xl p-4">
+                <h3 class="font-bold text-slate-900 text-sm mb-3">Age Calculator (आयु गणना टूल)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <div><label for="tool-dob" class="block text-xs font-bold mb-1">जन्म तिथि</label><input type="date" id="tool-dob" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50"></div>
+                    <div><label for="tool-target-date" class="block text-xs font-bold mb-1">किस तिथि तक</label><input type="date" id="tool-target-date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50"></div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                    <div>
-                        <label for="tool-dob" class="block text-xs font-bold text-slate-700 mb-1">जन्म तिथि (Date of Birth)</label>
-                        <input type="date" id="tool-dob" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
-                    </div>
-                    <div>
-                        <label for="tool-target-date" class="block text-xs font-bold text-slate-700 mb-1">किस तिथि तक गणना करनी है</label>
-                        <input type="date" id="tool-target-date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
-                    </div>
-                </div>
-                <button type="button" onclick="calculateStudentAge()" class="w-full bg-primary-900 hover:bg-primary-800 text-white font-bold py-2.5 rounded-xl text-xs transition">आयु की गणना करें</button>
-                <p id="tool-age-output" class="mt-3 text-xs font-extrabold text-emerald-700 text-center hidden bg-emerald-50 p-2.5 rounded-xl border border-emerald-200"></p>
+                <button type="button" onclick="calculateStudentAge()" class="w-full bg-primary-900 text-white font-bold py-2.5 rounded-lg text-xs">आयु की गणना करें</button>
+                <p id="tool-age-output" class="mt-3 text-xs font-extrabold text-emerald-700 text-center hidden bg-emerald-50 p-2.5 rounded-lg border border-emerald-200"></p>
             </div>
-
-            <!-- Tool 2: Client-Side Photo & Signature Resizer -->
-            <div id="photo-tool-panel" hidden class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg"><i class="fa-solid fa-image"></i></div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-base">Photo & Signature Resize टूल</h3>
-                        <p class="text-[11px] text-emerald-700 font-semibold"><i class="fa-solid fa-lock mr-1"></i>प्राइवेट: आपके डिवाइस पर ही प्रोसेस होता है</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                    <div>
-                        <label for="tool-img-input" class="block text-xs font-bold text-slate-700 mb-1">फोटो या हस्ताक्षर चुनें</label>
-                        <input type="file" id="tool-img-input" accept="image/*" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs bg-slate-50">
-                    </div>
-                    <div>
-                        <label for="tool-img-size" class="block text-xs font-bold text-slate-700 mb-1">आकार (Size) चुनें</label>
-                        <select id="tool-img-size" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
+            <div id="photo-tool-panel" hidden class="bg-white border border-slate-200 rounded-xl p-4">
+                <h3 class="font-bold text-slate-900 text-sm mb-1">Photo & Signature Resize (100% प्राइवेट)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3">
+                    <div><label for="tool-img-input" class="block text-xs font-bold mb-1">फोटो या हस्ताक्षर चुनें</label><input type="file" id="tool-img-input" accept="image/*" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-slate-50"></div>
+                    <div><label for="tool-img-size" class="block text-xs font-bold mb-1">आकार चुनें</label>
+                        <select id="tool-img-size" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-slate-50">
                             <option value="200x230">पासपोर्ट फोटो (200 x 230 px)</option>
-                            <option value="140x60">हस्ताक्षर / Signature (140 x 60 px)</option>
-                            <option value="300x300">वर्गाकार / Square (300 x 300 px)</option>
+                            <option value="140x60">हस्ताक्षर (140 x 60 px)</option>
+                            <option value="300x300">वर्गाकार (300 x 300 px)</option>
                         </select>
                     </div>
                 </div>
-                <button type="button" onclick="resizeStudentPhoto()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">फोटो रीसाइज व डाउनलोड करें</button>
+                <button type="button" onclick="resizeStudentPhoto()" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-lg text-xs">फोटो रीसाइज व डाउनलोड करें</button>
                 <canvas id="tool-canvas" class="hidden"></canvas>
             </div>
         </div>
     </section>
 
-    <!-- SECTION 2: Exam Categories -->
-    <section id="exam-categories" class="py-10 bg-white border-y border-slate-200">
+    <!-- Exam Categories -->
+    <section id="exam-categories" class="py-4 bg-white border-y border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">लक्ष्य आधारित तैयारी</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-primary-900 mt-2">अपनी परीक्षा चुनें</h2>
-                </div>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg sm:text-xl font-extrabold text-primary-900">अपनी परीक्षा चुनें</h2>
                 <a href="#books-section" class="text-xs font-bold text-primary-900 hover:underline">सभी नोट्स देखें →</a>
             </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-                <a href="#official-portals" onclick="quickFilter('SSC')" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-building-columns"></i></div>
-                        <h3 class="font-extrabold text-slate-900 text-sm">SSC</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">CGL, CHSL, GD, MTS</p>
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">पोर्टल देखें →</span>
+            <div class="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <a href="#official-portals" onclick="quickFilter('SSC')" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">SSC</h3><p class="text-[11px] text-slate-500">CGL, CHSL, GD</p>
                 </a>
-
-                <a href="#official-portals" onclick="quickFilter('Railway')" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-train"></i></div>
-                        <h3 class="font-extrabold text-slate-900 text-sm">Railway</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">NTPC, Group D, ALP</p>
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">पोर्टल देखें →</span>
+                <a href="#official-portals" onclick="quickFilter('Railway')" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Railway</h3><p class="text-[11px] text-slate-500">NTPC, Group D</p>
                 </a>
-
-                <a href="#official-portals" onclick="quickFilter('Rajasthan')" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-landmark"></i></div>
-                        <h3 class="font-extrabold text-slate-900 text-sm">Rajasthan Exams</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">CET, REET, RPSC, RSSB</p>
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">पोर्टल देखें →</span>
+                <a href="#official-portals" onclick="quickFilter('Rajasthan')" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Rajasthan</h3><p class="text-[11px] text-slate-500">CET, REET, RSSB</p>
                 </a>
-
-                <a href="#official-portals" onclick="quickFilter('Bank')" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-piggy-bank"></i></div>
-                        <h3 class="font-extrabold text-slate-900 text-sm">Banking</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">IBPS, SBI, RRB Clerk</p>
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">पोर्टल देखें →</span>
+                <a href="#official-portals" onclick="quickFilter('Bank')" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Banking</h3><p class="text-[11px] text-slate-500">IBPS, SBI, RRB</p>
                 </a>
-
-                <a href="#official-portals" onclick="quickFilter('Police')" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-shield-halved"></i></div>
-                        <h3 class="font-extrabold text-slate-900 text-sm">Police & Defence</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Police, Army, Agniveer</p>
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">पोर्टल देखें →</span>
+                <a href="#official-portals" onclick="quickFilter('Police')" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Police</h3><p class="text-[11px] text-slate-500">Police, Agniveer</p>
                 </a>
-
-                <a href="#practice-quiz" class="bg-slate-50 hover:bg-blue-50/70 border border-slate-200 rounded-2xl p-4 transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-2.5"><i class="fa-solid fa-list-check"></i></div>
-                        <h3 class="font-extrabold text-slate-900 text-sm">Quiz Test</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">गणित अभ्यास • MCQ</p>
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-700 mt-2.5 block">टेस्ट दें →</span>
+                <a href="#practice-quiz" class="bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm">Quiz Test</h3><p class="text-[11px] text-slate-500">गणित अभ्यास</p>
                 </a>
             </div>
-            <details id="practice-quiz" class="purpose-panel">
-                <summary><span><strong>गणित अभ्यास क्विज़</strong><small>3 मूल अभ्यास प्रश्न, कोई लॉगिन नहीं</small></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
-                <form id="practice-quiz-form">
-                    <fieldset><legend>1. 200 का 15% कितना है?</legend>
-                        <label><input type="radio" name="quiz1" value="20" required>20</label><label><input type="radio" name="quiz1" value="30">30</label><label><input type="radio" name="quiz1" value="40">40</label>
+            <details id="practice-quiz" class="purpose-panel mt-3">
+                <summary><span><strong>गणित अभ्यास क्विज़</strong><small>3 मूल अभ्यास प्रश्न, कोई लॉगिन नहीं</small></span><span class="purpose-toggle"></span></summary>
+                <form id="practice-quiz-form" class="p-3 space-y-2 text-xs">
+                    <fieldset class="border border-slate-200 rounded-lg p-2"><legend class="font-bold px-1">1. 200 का 15% कितना है?</legend>
+                        <label class="mr-3"><input type="radio" name="quiz1" value="20" required> 20</label>
+                        <label class="mr-3"><input type="radio" name="quiz1" value="30"> 30</label>
+                        <label><input type="radio" name="quiz1" value="40"> 40</label>
                     </fieldset>
-                    <fieldset><legend>2. 12 × 8 कितना है?</legend>
-                        <label><input type="radio" name="quiz2" value="84" required>84</label><label><input type="radio" name="quiz2" value="96">96</label><label><input type="radio" name="quiz2" value="108">108</label>
+                    <fieldset class="border border-slate-200 rounded-lg p-2"><legend class="font-bold px-1">2. 12 × 8 कितना है?</legend>
+                        <label class="mr-3"><input type="radio" name="quiz2" value="84" required> 84</label>
+                        <label class="mr-3"><input type="radio" name="quiz2" value="96"> 96</label>
+                        <label><input type="radio" name="quiz2" value="108"> 108</label>
                     </fieldset>
-                    <fieldset><legend>3. 150 का 1/3 कितना है?</legend>
-                        <label><input type="radio" name="quiz3" value="25" required>25</label><label><input type="radio" name="quiz3" value="50">50</label><label><input type="radio" name="quiz3" value="75">75</label>
+                    <fieldset class="border border-slate-200 rounded-lg p-2"><legend class="font-bold px-1">3. 150 का 1/3 कितना है?</legend>
+                        <label class="mr-3"><input type="radio" name="quiz3" value="25" required> 25</label>
+                        <label class="mr-3"><input type="radio" name="quiz3" value="50"> 50</label>
+                        <label><input type="radio" name="quiz3" value="75"> 75</label>
                     </fieldset>
-                    <div class="flex flex-wrap gap-2"><button type="submit" class="bg-primary-900 text-white">स्कोर देखें</button><button type="reset" class="bg-slate-100 text-primary-900">फिर से अभ्यास</button></div>
-                    <output id="practice-quiz-result" aria-live="polite"></output>
+                    <div class="flex gap-2">
+                        <button type="submit" class="bg-primary-900 text-white px-4 py-2 rounded-lg font-bold">स्कोर देखें</button>
+                        <button type="reset" class="bg-slate-100 text-primary-900 px-4 py-2 rounded-lg font-bold">रीसेट</button>
+                    </div>
+                    <output id="practice-quiz-result" class="block font-bold text-emerald-700" aria-live="polite"></output>
                 </form>
             </details>
         </div>
     </section>
 
-    <!-- SECTION 4: Books, Study Material & Monthly Current Affairs -->
-    <div class="purpose-directory max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="तैयारी और जरूरी स्रोत">
-      <h2 class="purpose-directory-title">तैयारी और जरूरी स्रोत</h2>
-<details class="purpose-panel" data-purpose="study">
-<summary><span><strong>किताबें, नोट्स व PDF</strong><small>परीक्षा की तैयारी और करेंट अफेयर्स</small></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
-    <section id="books-section" class="py-12 bg-gradient-to-b from-emerald-50/50 to-white border-t border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-                <div>
-                    <span class="text-emerald-700 font-bold uppercase tracking-wider text-xs bg-emerald-100 px-3 py-1 rounded-full">आज की पढ़ाई और नोट्स</span>
-                    <div class="flex items-center justify-between gap-2"><h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">प्रतियोगी किताबें, नोट्स एवं करेंट अफेयर्स</h2>
-                    <button type="button" onclick="filterStudyMaterials('all', this)" class="study-tab-btn study-all-btn bg-primary-900 text-white text-xs font-bold px-2 py-2 rounded-xl" aria-pressed="true">सभी</button></div>
+    <!-- Collapsible Directories -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <h2 class="text-lg font-extrabold text-primary-900 mb-2">तैयारी और जरूरी स्रोत</h2>
+
+        <details class="purpose-panel">
+            <summary><span><strong>किताबें, नोट्स व PDF</strong><small>परीक्षा की तैयारी और करेंट अफेयर्स</small></span><span class="purpose-toggle"></span></summary>
+            <section id="books-section" class="p-3">
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <button type="button" onclick="filterStudyMaterials('all', this)" class="study-tab-btn bg-primary-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">सभी</button>
+                    <button type="button" onclick="filterStudyMaterials('currentAffairs', this)" class="study-tab-btn bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Current Affairs</button>
+                    <button type="button" onclick="filterStudyMaterials('books', this)" class="study-tab-btn bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Books & PDF</button>
+                    <button type="button" onclick="filterStudyMaterials('study_portal', this)" class="study-tab-btn bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Govt Portals</button>
                 </div>
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="study-filter-tabs">
-                    <button type="button" onclick="filterStudyMaterials('currentAffairs', this)" aria-pressed="false" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">Current Affairs</button>
-                    <button type="button" onclick="filterStudyMaterials('books', this)" aria-pressed="false" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">Books & PDF</button>
-                    <button type="button" onclick="filterStudyMaterials('study_portal', this)" aria-pressed="false" class="study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap transition">Govt Study Portals</button>
+                <div id="books-public-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <p class="text-xs text-slate-500 col-span-full text-center py-4">लोड हो रहा है...</p>
                 </div>
-            </div>
+            </section>
+        </details>
 
-            <div id="books-public-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
-                <p class="text-sm text-slate-500 col-span-full text-center py-6">अध्ययन सामग्री लोड हो रही है...</p>
-            </div>
-        </div>
-    </section>
-</details>
+        <details class="purpose-panel">
+            <summary><span><strong>आधिकारिक भर्ती बोर्ड एवं जॉब पोर्टल्स</strong></span><span class="purpose-toggle"></span></summary>
+            <section id="official-portals" class="p-3">
+                <div class="flex justify-end mb-2">
+                    <button type="button" onclick="quickFilter('')" class="text-xs font-bold text-primary-900 bg-slate-100 px-3 py-1 rounded-lg">सभी पोर्टल्स</button>
+                </div>
+                <div id="public-job-sources-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <p class="text-xs text-slate-500 col-span-full text-center py-4">लोड हो रहा है...</p>
+                </div>
+            </section>
+        </details>
 
-    <!-- SECTION 5: Official Recruitment Portals -->
-<details class="purpose-panel" data-purpose="official">
-<summary><span><strong>आधिकारिक भर्ती बोर्ड एवं जॉब पोर्टल्स</strong></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
-    <section id="official-portals" aria-label="आधिकारिक भर्ती बोर्ड एवं जॉब पोर्टल्स" class="py-12 bg-white border-t border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="portal-toolbar flex items-center justify-end">
-                <button type="button" onclick="quickFilter('')" class="text-xs font-bold text-primary-900 bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg">सभी पोर्टल्स</button>
-            </div>
-
-            <div id="public-job-sources-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <p class="text-sm text-slate-500 col-span-full text-center py-6">आधिकारिक पोर्टल्स लोड हो रहे हैं...</p>
-            </div>
-        </div>
-    </section>
-</details>
-
-    <!-- SECTION 6: Government Services & Document Portals -->
-<details class="purpose-panel" data-purpose="services">
-<summary><span><strong>सरकारी सेवाएँ व आवेदन फॉर्म</strong><small>जरूरी दस्तावेज़ों के आधिकारिक पोर्टल और PDF</small></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
-    <section id="govt-services-section" class="py-12 bg-slate-50 border-t border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-6">
-                <span class="text-primary-900 font-bold uppercase tracking-wider text-xs bg-primary-50 border border-primary-100 px-3 py-1 rounded-full">डिजिटल e-Mitra सेवाएं</span>
-                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2">सरकारी सेवाएं एवं दस्तावेज पोर्टल्स</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1">आधार, जन आधार, राजस्थान SSO, DigiLocker, वोटर कार्ड, पैन कार्ड और प्रमाण पत्र बनवाने के आधिकारिक पोर्टल।</p>
-            </div>
-            <div id="govt-services-portals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-        </div>
-    </section>
-
-    <!-- e-Mitra Offline Forms PDF Section (Auto-Hidden if Empty) -->
-    <section id="emitra-forms-section" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 bg-white border border-slate-200 rounded-3xl my-6">
-        <div class="mb-6">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">PDF Downloads</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">ई-मित्र व दस्तावेज़ आवेदन फॉर्म (PDF डाउनलोड)</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1">जाति, मूल निवास, आय प्रमाण पत्र, जन आधार और शपथ पत्र के सीधे प्रिंट करने योग्य फॉर्मेट</p>
-        </div>
-        <div id="emitra-forms-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-</details>
-
+        <details class="purpose-panel">
+            <summary><span><strong>सरकारी सेवाएँ व आवेदन फॉर्म (PDF)</strong><small>आधिकारिक पोर्टल और प्रिंट करने योग्य फॉर्म</small></span><span class="purpose-toggle"></span></summary>
+            <section id="govt-services-section" class="p-3">
+                <div id="govt-services-portals-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </section>
+            <section id="emitra-forms-section" class="hidden p-3 border-t border-slate-200">
+                <h3 class="text-base font-extrabold text-slate-900 mb-2">ई-मित्र व दस्तावेज़ आवेदन फॉर्म (PDF डाउनलोड)</h3>
+                <div id="emitra-forms-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </section>
+        </details>
     </div>
-    <!-- SECTION 7: Online e-Mitra Assistance & Status Tracker -->
-    <section id="assistance" class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-gradient-to-br from-slate-950 via-primary-900 to-emerald-900 rounded-3xl text-white p-6 sm:p-10 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div class="max-w-xl">
-                <span class="bg-white/15 text-emerald-300 border border-white/20 text-xs font-bold px-3.5 py-1 rounded-full uppercase">ऑनलाइन ई-मित्र सहायता केंद्र</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 mb-3 leading-tight">किसी भी कदम पर मदद चाहिए?</h2>
-                <p class="text-slate-200 text-xs sm:text-sm leading-relaxed mb-5">
-                    आवेदन, परीक्षा की तैयारी और सरकारी सेवाओं के मार्गदर्शन के लिए हमसे जुड़ें। इस वेबसाइट पर फिलहाल निजी दस्तावेज़ या भुगतान स्वीकार नहीं किए जाते।
-                </p>
-                <div class="bg-white/10 border border-white/15 rounded-2xl p-4 mb-5 text-xs space-y-2 text-slate-100">
-                    <p><i class="fa-solid fa-clock text-emerald-400 mr-2"></i><strong>सहायता समय:</strong> सुबह 9:00 से रात 8:00 बजे तक</p>
-                    <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-2"></i><strong>सुरक्षा सलाह:</strong> आधार, निजी दस्तावेज़, OTP या भुगतान विवरण साझा न करें।</p>
-                    <p><i class="fa-solid fa-rotate-left text-emerald-400 mr-2"></i><strong>नीतियां:</strong> <a href="/privacy.html#refund" class="underline text-emerald-300">Privacy &amp; Refund नियम देखें</a></p>
+
+    <!-- Assistance & Status Tracker -->
+    <section id="assistance" class="py-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-[#0f294a] rounded-2xl text-white p-5 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold mb-2">किसी भी कदम पर मदद चाहिए?</h2>
+                <p class="text-slate-200 text-xs sm:text-sm mb-3">आवेदन, परीक्षा की तैयारी और सरकारी सेवाओं के मार्गदर्शन के लिए हमसे जुड़ें।</p>
+                <div class="bg-white/10 border border-white/15 rounded-xl p-3 mb-4 text-xs space-y-1.5">
+                    <p><strong>सहायता समय:</strong> सुबह 9:00 से रात 8:00 बजे तक</p>
+                    <p><strong>सुरक्षा सलाह:</strong> निजी दस्तावेज़, OTP या भुगतान विवरण साझा न करें।</p>
+                    <p><strong>नीतियां:</strong> <a href="/privacy.html#refund" class="underline text-emerald-300">Privacy & Refund नियम देखें</a></p>
                 </div>
-                <a href="https://wa.me/918058331989?text=Namaste%2C%20mujhe%20form%20bharne%20ya%20document%20ke%20liye%20sahayata%20chahiye." target="_blank" rel="noopener noreferrer" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold px-6 py-3 rounded-xl transition inline-flex items-center gap-2 text-sm">
-                    <i class="fa-brands fa-whatsapp text-lg"></i> <span>व्हाट्सएप पर सीधा संपर्क करें</span>
+                <a href="https://wa.me/918058331989?text=Namaste%2C%20mujhe%20form%20bharne%20ya%20document%20ke%20liye%20sahayata%20chahiye." target="_blank" rel="noopener noreferrer" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl inline-flex items-center gap-2 text-sm">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> व्हाट्सएप पर सीधा संपर्क करें
                 </a>
             </div>
-
-            <!-- Status Tracker Box -->
-            <div class="w-full lg:w-[400px] bg-white text-slate-900 rounded-2xl p-5 sm:p-6 shadow-2xl">
-                <h3 class="text-base font-extrabold text-slate-900 mb-3">ऑनलाइन फॉर्म सहायता</h3>
-                <div id="assistance-form" role="status" class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed">
-                    नए आवेदन, दस्तावेज़ अपलोड और भुगतान अभी बंद हैं। सामान्य मार्गदर्शन उपलब्ध है; पुराने आवेदन की स्थिति नीचे देखें।
+            <div class="bg-white text-slate-900 rounded-xl p-4">
+                <h3 class="text-base font-extrabold mb-2">ऑनलाइन फॉर्म सहायता व स्टेटस</h3>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs text-amber-900 mb-3">
+                    नए आवेदन, दस्तावेज़ अपलोड और भुगतान अभी बंद हैं। पुराने आवेदन की स्थिति नीचे देखें।
                 </div>
-
-                <details class="purpose-panel tracker-panel" id="status-tracker" data-purpose="tracker">
-                    <summary><span><strong>आवेदन की स्थिति देखें</strong><small>पुराने आवेदन का स्टेटस</small></span><span class="purpose-toggle" aria-hidden="true"></span></summary>
-                    <h4 class="purpose-sr-only">अपने आवेदन का स्टेटस जांचें (Track Status)</h4>
-                    <div class="space-y-2">
+                <details class="purpose-panel" id="status-tracker">
+                    <summary><span><strong>आवेदन की स्थिति देखें</strong><small>पुराने आवेदन का स्टेटस</small></span><span class="purpose-toggle"></span></summary>
+                    <div class="p-3 space-y-2">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <input type="tel" id="track-phone-input" aria-label="मोबाइल नंबर" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs">
-                            <input type="text" id="track-token-input" aria-label="Tracking Token" placeholder="Tracking Token (UUID)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono">
+                            <input type="tel" id="track-phone-input" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="text" id="track-token-input" placeholder="Tracking Token (UUID)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono">
                         </div>
-                        <button type="button" id="track-status-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition">स्टेटस जांचें</button>
+                        <button type="button" id="track-status-btn" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">स्टेटस जांचें</button>
+                        <div id="track-status-result" class="hidden space-y-2"></div>
                     </div>
-                    <div id="track-status-result" class="mt-3 space-y-2 hidden"></div>
                 </details>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-slate-950 text-slate-300 pt-10 pb-8 border-t-4 border-emerald-600">
+    <footer class="bg-slate-950 text-slate-300 py-6 border-t-4 border-emerald-600 text-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800 text-xs">
-                <div>
-                    <span class="text-xl font-black text-white">Apna <span class="text-emerald-400">eMitra</span></span>
-                    <p class="text-slate-400 mt-2 leading-relaxed">जयपुर (राजस्थान) से संचालित ग्रामीण एवं शहरी युवाओं का भरोसेमंद डिजिटल ई-मित्र और परीक्षा तैयारी मंच।</p>
-                    <p class="text-emerald-400 font-semibold mt-2.5"><i class="fa-regular fa-clock mr-1.5"></i>सहायता समय: सुबह 9:00 – रात 8:00 बजे</p>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 pb-5 border-b border-slate-800">
+                <div class="col-span-2 lg:col-span-1">
+                    <span class="text-lg font-black text-white">Apna <span class="text-emerald-400">eMitra</span></span>
+                    <p class="text-slate-400 mt-1">राजस्थान से संचालित ग्रामीण एवं शहरी युवाओं का भरोसेमंद डिजिटल ई-मित्र और परीक्षा तैयारी मंच।</p>
                 </div>
                 <div>
-                    <details class="footer-links"><summary>सभी जरूरी लिंक्स</summary>
-                    <ul class="space-y-2">
-                        <li><a href="#latest-jobs-section" class="hover:text-emerald-400">भर्तियां, एडमिट कार्ड व रिजल्ट</a></li>
-                        <li><a href="#official-portals" class="hover:text-emerald-400">आधिकारिक भर्ती पोर्टल्स</a></li>
-                        <li><a href="#books-section" class="hover:text-emerald-400">किताबें व करेंट अफेयर्स</a></li>
-                        <li><a href="#assistance" class="hover:text-emerald-400">ऑनलाइन फॉर्म सहायता</a></li>
-                        <li><a href="#status-tracker" class="hover:text-emerald-400">आवेदन स्टेटस जांचें</a></li>
-                        <li><a href="#digital-tools" class="hover:text-emerald-400">मुफ्त डिजिटल टूल्स</a></li>
-                        <li class="footer-category-links"><a href="/latest-jobs/">सभी नौकरियाँ</a> · <a href="/rajasthan-jobs/">राजस्थान भर्ती</a> · <a href="/admit-card/">एडमिट कार्ड</a> · <a href="/results/">रिजल्ट</a> · <a href="/current-affairs/">करेंट अफेयर्स</a> · <a href="/study-material/">नोट्स/PDF</a> · <a href="/exam-preparation/">परीक्षा तैयारी</a> · <a href="/services/">ई-मित्र सेवाएँ</a></li>
+                    <h4 class="text-white font-bold uppercase mb-2">त्वरित लिंक</h4>
+                    <ul class="space-y-1">
+                        <li><a href="/latest-jobs/" class="hover:text-emerald-400">सभी नौकरियाँ</a></li>
+                        <li><a href="/rajasthan-jobs/" class="hover:text-emerald-400">राजस्थान भर्ती</a></li>
+                        <li><a href="/admit-card/" class="hover:text-emerald-400">एडमिट कार्ड</a></li>
+                        <li><a href="/results/" class="hover:text-emerald-400">रिजल्ट</a></li>
+                        <li><a href="/current-affairs/" class="hover:text-emerald-400">करेंट अफेयर्स</a></li>
                     </ul>
-                    </details>
                 </div>
                 <div>
-                    <h4 class="text-white font-bold uppercase mb-3">कानूनी व नीतियां</h4>
-                    <ul class="space-y-2">
-                        <li><a href="/privacy.html" class="hover:text-emerald-400">Privacy & Data Deletion Policy</a></li>
-                        <li><a href="/privacy.html#refund" class="hover:text-emerald-400">Refund & Cancellation Policy</a></li>
+                    <h4 class="text-white font-bold uppercase mb-2">नीतियां</h4>
+                    <ul class="space-y-1">
+                        <li><a href="/privacy.html" class="hover:text-emerald-400">Privacy Policy</a></li>
+                        <li><a href="/privacy.html#refund" class="hover:text-emerald-400">Refund Policy</a></li>
                         <li><a href="/sitemap.xml" class="hover:text-emerald-400">Sitemap</a></li>
                     </ul>
                 </div>
                 <div>
-                    <h4 class="text-white font-bold uppercase mb-3">संपर्क करें</h4>
-                    <div class="space-y-2.5">
-                        <p class="flex items-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
-                            <a href="mailto:apnaemitra.official@gmail.com" class="hover:text-emerald-400">apnaemitra.official@gmail.com</a>
-                        </p>
-                        <p class="flex items-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#25D366"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg>
-                            <a href="https://whatsapp.com/channel/0029VbE1dcBJpe8bPO9ObN3C" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400">व्हाट्सएप चैनल से जुड़ें</a>
-                        </p>
-                        <p class="flex items-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#24A1DE"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                            <a href="https://t.me/apnaemitra_in" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400">टेलीग्राम चैनल से जुड़ें</a>
-                        </p>
-                    </div>
+                    <h4 class="text-white font-bold uppercase mb-2">संपर्क करें</h4>
+                    <ul class="space-y-1.5">
+                        <li><a href="mailto:apnaemitra.official@gmail.com" class="hover:text-emerald-400">apnaemitra.official@gmail.com</a></li>
+                        <li><a href="https://whatsapp.com/channel/0029VbE1dcBJpe8bPO9ObN3C" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400">व्हाट्सएप चैनल से जुड़ें</a></li>
+                        <li><a href="https://t.me/apnaemitra_in" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400">टेलीग्राम चैनल से जुड़ें</a></li>
+                    </ul>
                 </div>
             </div>
-
-            <div class="footer-disclaimer mt-6 bg-slate-900/90 border border-slate-800 rounded-xl text-slate-400 text-center">
-                <strong class="text-slate-200">अस्वीकरण (Disclaimer):</strong> Apna eMitra (apnaemitra.in) एक निजी शैक्षणिक एवं डिजिटल फॉर्म सहायता पोर्टल है। यह किसी भी सरकारी विभाग या भर्ती बोर्ड से संबद्ध नहीं है। किसी भी आवेदन से पूर्व संबंधित विभाग की आधिकारिक वेबसाइट पर जारी नोटिफिकेशन अवश्य जांचें।
-            </div>
-
-            <div class="footer-copyright mt-5 flex items-center justify-center gap-2 text-slate-400">
+            <p class="mt-4 bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-400 text-center">
+                <strong class="text-slate-200">अस्वीकरण:</strong> Apna eMitra एक निजी शैक्षणिक एवं डिजिटल सहायता पोर्टल है। किसी भी आवेदन से पूर्व संबंधित विभाग की आधिकारिक वेबसाइट अवश्य जांचें।
+            </p>
+            <div class="mt-3 flex items-center justify-center gap-2 text-[11px] text-slate-400">
                 <p>&copy; 2026 Apna eMitra (apnaemitra.in). All Rights Reserved.</p>
-                <a href="/admin.html" aria-label="Admin Login" class="text-slate-800 hover:text-slate-400"><i class="fa-solid fa-lock text-[10px]"></i></a>
+                <a href="/admin.html" aria-label="Admin Login" class="text-slate-700 hover:text-slate-300"><i class="fa-solid fa-lock"></i></a>
             </div>
         </div>
     </footer>
 
-    <!-- Mobile Bottom Navigation Bar -->
-    <nav id="mobile-bottom-nav" aria-label="मोबाइल नेविगेशन" class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-50 shadow-lg">
-        <a href="#home" class="flex flex-col items-center text-[11px] font-bold text-primary-900">
-            <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/></svg><span>होम</span>
-        </a>
-        <a href="#latest-jobs-section" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 hover:text-primary-900">
-            <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5h8v2M3 13h18M10 13v2h4v-2"/></svg><span>नौकरियाँ</span>
-        </a>
-        <a href="#books-section" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 hover:text-primary-900">
-            <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M12 6C9 3 5 3 2 5v13c4-2 7-1 10 2 3-3 6-4 10-2V5c-3-2-7-2-10 1z"/></svg><span>पढ़ाई</span>
-        </a>
-        <a href="#govt-services-section" class="flex flex-col items-center text-[11px] font-semibold text-slate-600"><svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h10"/></svg><span>सेवाएँ</span></a>
-        <a href="#assistance" class="flex flex-col items-center text-[11px] font-semibold text-emerald-700">
-            <svg class="aem-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v5H5a2 2 0 0 1-2-2v-1a2 2 0 0 1 1-2Zm16 0h-3v5h2a2 2 0 0 0 2-2v-1a2 2 0 0 0-1-2Zm-1 5c0 2-2 2-6 2"/></svg><span>सहायता</span>
-        </a>
+    <!-- Mobile Bottom Nav -->
+    <nav id="mobile-bottom-nav" aria-label="मोबाइल नेविगेशन" class="lg:hidden fixed bottom-0 left-0 right-0 border-t border-slate-200 flex justify-around py-1.5 z-50">
+        <a href="#home" class="font-bold text-primary-900"><svg class="aem-icon" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/></svg><span>होम</span></a>
+        <a href="#latest-jobs-section" class="text-slate-600"><svg class="aem-icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5h8v2M3 13h18"/></svg><span>नौकरियाँ</span></a>
+        <a href="#books-section" class="text-slate-600"><svg class="aem-icon" viewBox="0 0 24 24"><path d="M12 5v15M12 6C9 3 5 3 2 5v13c4-2 7-1 10 2 3-3 6-4 10-2V5c-3-2-7-2-10 1z"/></svg><span>पढ़ाई</span></a>
+        <a href="#govt-services-section" class="text-slate-600"><svg class="aem-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h10"/></svg><span>सेवाएँ</span></a>
+        <a href="#assistance" class="text-emerald-700 font-semibold"><svg class="aem-icon" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v5H5a2 2 0 0 1-2-2v-1a2 2 0 0 1 1-2Zm16 0h-3v5h2a2 2 0 0 0 2-2v-1a2 2 0 0 0-1-2Z"/></svg><span>सहायता</span></a>
     </nav>
 
-    <!-- Single Unified Supabase Script -->
+    <!-- Supabase & Dynamic Rendering -->
     <script type="module">
       import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-      const SUPABASE_URL = 'https://nldekfmoswqecdvydoee.supabase.co';
-      const SUPABASE_ANON_KEY = 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY';
-      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+      const supabase = createClient('https://nldekfmoswqecdvydoee.supabase.co', 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY');
       const $ = id => document.getElementById(id);
+
       window.allJobSources = [];
       window.allGovtServices = [];
       window.govtStudyPortals = [];
       window.adminStudyItems = [];
 
-      function clean(v) { return String(v || "").trim(); }
-      window.escapeHtml = function(v) {
-        return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      };
-      window.httpsUrl = function(v) {
-        try { const u = new URL(v); return u.protocol === "https:" ? u.href : ""; }
-        catch { return ""; }
-      };
+      const clean = v => String(v || "").trim();
+      window.escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      window.httpsUrl = v => { try { const u = new URL(v); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } };
+      const escape = window.escapeHtml, httpsUrl = window.httpsUrl;
 
-      const escape = window.escapeHtml;
-      const httpsUrl = window.httpsUrl;
-
-      // 1. Application Status Tracker (Secure Token + Mobile)
-      $("track-status-btn").addEventListener("click", async () => {
-        const phone = clean($("track-phone-input").value);
-        const token = clean($("track-token-input").value);
-        const resultBox = $("track-status-result");
-        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-        if (!/^[0-9]{10}$/.test(phone) || !uuidRegex.test(token)) {
-          resultBox.classList.remove("hidden");
-          resultBox.innerHTML = `<p class="text-xs text-red-600 font-semibold">कृपया 10 अंकों का मोबाइल नंबर और सही Tracking Token दर्ज करें। (टोकन के लिए WhatsApp पर संपर्क करें)</p>`;
-          return;
-        }
-
-        resultBox.classList.remove("hidden");
-        resultBox.innerHTML = `<p class="text-xs text-slate-500">विवरण सत्यापित किया जा रहा है...</p>`;
-
-        const { data, error } = await supabase.rpc('track_application_secure', {
-          p_token: token,
-          p_mobile: phone
-        });
-
-        if (error || !data || data.length === 0) {
-          resultBox.innerHTML = `<p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">इस मोबाइल नंबर और टोकन से कोई आवेदन नहीं मिला।</p>`;
-          return;
-        }
-
-        resultBox.innerHTML = data.map(item => `
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-            <div class="flex justify-between items-center gap-2">
-              <strong class="text-slate-900">आवेदन स्थिति (Status)</strong>
-              <span class="px-2 py-0.5 rounded-full font-bold text-[10px] bg-emerald-100 text-emerald-800">${escape(item.status || 'Pending')}</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1">आवेदन तिथि: ${new Date(item.created_at).toLocaleDateString('hi-IN')}</p>
-          </div>
-        `).join("");
-      });
-
-      // 2. Render Official Recruitment Portals
       function officialUrl(value) {
         try {
-          const u = new URL(value);
-          const h = u.hostname.toLowerCase();
+          const u = new URL(value), h = u.hostname.toLowerCase();
           const exact = ['ibps.in','www.ibps.in','ibpsreg.ibps.in','sbi.co.in','www.sbi.co.in','sbi.bank.in','www.sbi.bank.in','rbi.org.in','www.rbi.org.in','nta.ac.in','www.nta.ac.in','rrcnr.org','www.rrcnr.org','app.rrcnr.org','ndl.iitkgp.ac.in'];
-          return u.protocol === 'https:' && !u.username && !u.password && (!u.port || u.port === '443') && (h.endsWith('.gov.in') || h.endsWith('.nic.in') || exact.includes(h)) ? u.href : '';
+          return u.protocol === 'https:' && !u.username && !u.password && (h.endsWith('.gov.in') || h.endsWith('.nic.in') || exact.includes(h)) ? u.href : '';
         } catch { return ''; }
       }
       function publicPdf(value) {
         try {
           const u = new URL(value);
-          if (u.hostname === 'nldekfmoswqecdvydoee.supabase.co') return u.protocol === 'https:' && !u.username && !u.password && !u.port && !u.search && u.pathname.startsWith('/storage/v1/object/public/portal-pdfs/') ? u.href : '';
+          if (u.hostname === 'nldekfmoswqecdvydoee.supabase.co') return u.protocol === 'https:' && u.pathname.startsWith('/storage/v1/object/public/portal-pdfs/') ? u.href : '';
           return officialUrl(value);
         } catch { return ''; }
       }
       function detailSlug(item) {
-        const clean=String(item.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'update';
-        const id=String(item.id||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,8);
-        return clean.slice(0,60)+'-'+id;
+        const c = String(item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'update';
+        const id = String(item.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
+        return `/updates/${c.slice(0, 60)}-${id}.html`;
       }
-      function isOfficialOnly(src) { return !!officialUrl(src.official_url); }
 
-      function shortPortalName(name) {
-        const full = String(name || '').trim();
-        if (/state bank of india|sbi careers/i.test(full)) return 'SBI Careers';
-        if (/institute of banking personnel selection|\bibps\b/i.test(full)) return 'IBPS';
-        if (/railway recruitment board/i.test(full)) return 'RRB';
-        if (/rajasthan staff selection board|rajasthan subordinate.*ministerial/i.test(full)) return 'RSSB';
-        if (/rajasthan public service commission/i.test(full)) return 'RPSC';
-        if (/staff selection commission/i.test(full)) return 'SSC';
-        if (/union public service commission/i.test(full)) return 'UPSC';
-        if (/reserve bank of india/i.test(full)) return 'RBI';
-        if (/national testing agency/i.test(full)) return 'NTA';
-        if (/delhi subordinate services selection board/i.test(full)) return 'DSSSB';
-        if (/india post/i.test(full)) return 'India Post';
-        if (/railway recruitment cell/i.test(full)) return 'RRC' + (/(?:northern railway|\bNR\b)/i.test(full) ? ' NR' : '');
-        if (/indian army/i.test(full)) return 'Indian Army';
-        if (/indian navy/i.test(full)) return 'Indian Navy';
-        if (/indian air force/i.test(full)) return 'Indian Air Force';
-        const acronym = full.match(/\(([A-Z][A-Z0-9 .-]{1,15})\)\s*$/);
-        return acronym ? acronym[1] : full;
-      }
-      window.shortPortalName = shortPortalName;
-      window.renderJobSourcesGrid = function(list) {
-        const publicGrid = $("public-job-sources-grid");
-        if (!publicGrid) return;
-        const items = (list || window.allJobSources || []).filter(isOfficialOnly);
-
-        publicGrid.innerHTML = items.map(src => {
-          const official = officialUrl(src.official_url) || "#";
-          const boards = Array.isArray(src.notice_board_urls) ? src.notice_board_urls : [];
-          const boardLinks = boards.map((bUrl, i) => {
-            const safeBoard = officialUrl(bUrl);
-            if (!safeBoard) return "";
-            const label = boards.length > 1 ? `Notice ${i + 1}` : "Notice";
-            return `<a href="${escape(safeBoard)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(src.organization)} — ${label} Board" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-lg transition inline-flex items-center">${label}</a>`;
-          }).join(" ");
-
-          return `
-            <div class="bg-slate-50/70 hover:bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-              <div>
-                <h3 class="font-bold text-slate-900" title="${escape(src.organization)}">${escape(shortPortalName(src.organization))}</h3>
-              </div>
-              <div class="portal-actions">
-                <a href="${escape(official)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(src.organization)} — Official Site" class="bg-primary-900 hover:bg-primary-800 text-white font-bold rounded-lg transition inline-flex items-center">Official Site</a>
-                ${boardLinks}
-              </div>
-            </div>
-          `;
-        }).join("") || '<p class="text-sm text-slate-500 col-span-full text-center py-6">कोई आधिकारिक पोर्टल नहीं मिला।</p>';
-      };
-
-      // 3. Render Books & Current Affairs
-      window.renderCombinedStudyGrid = function(filterType = 'all', searchQuery = '') {
-        const host = $("books-public-grid");
-        if (!host) return;
-        const q = searchQuery.trim().toLowerCase();
-        let combined = [];
-
-        (window.adminStudyItems || []).forEach((x, idx) => {
-          const matchesTab = filterType === 'all' || filterType === x.category;
-          const matchesSearch = !q || (x.title || '').toLowerCase().includes(q) || (x.description || '').toLowerCase().includes(q);
-          if (matchesTab && matchesSearch) {
-            const isCA = x.category === 'currentAffairs';
-            const link = publicPdf(x.file_url) || officialUrl(x.official_url);
-            const rawDesc = String(x.description || '').trim();
-            const descId = `study-desc-${idx}`;
-
-            combined.push(`
-              <article class="${isCA ? 'bg-gradient-to-br from-amber-50/80 via-white to-emerald-50/70 border border-amber-300' : 'bg-white border border-slate-200'} rounded-2xl p-5 flex flex-col justify-between shadow-sm h-full">
-                <div>
-                  <span class="inline-block text-[10px] font-bold uppercase px-3 py-1 rounded-full ${isCA ? 'bg-amber-500 text-white' : 'bg-primary-100 text-primary-900'}">
-                    ${isCA ? 'Current Affairs' : 'Books / PDF'}
-                  </span>
-                  <h3 class="font-extrabold text-slate-900 text-base mt-3 leading-snug">${escape(x.title)}</h3>
-                  ${rawDesc ? `<details class="resource-description"><summary>विवरण <span aria-hidden="true">+</span></summary><div id="${descId}" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${escape(rawDesc)}</div></details>` : ''}
-                </div>
-                <div class="mt-4 pt-3.5 border-t border-slate-100">
-                  ${link ? `<a class="w-full justify-center inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition" href="${escape(link)}" target="_blank" rel="noopener noreferrer">${publicPdf(x.file_url) ? "PDF देखें" : "स्रोत देखें"}</a>` : '<span class="text-xs text-amber-800 font-semibold block text-center">PDF जल्द उपलब्ध होगी</span>'}
-                </div>
-              </article>
-            `);
-          }
-        });
-
-        (window.govtStudyPortals || []).forEach(p => {
-          const matchesTab = filterType === 'all' || filterType === 'study_portal';
-          const matchesSearch = !q || (p.title || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
-          if (matchesTab && matchesSearch) {
-            const link = httpsUrl(p.official_url) || '#';
-            combined.push(`
-              <article class="bg-white border border-blue-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm h-full">
-                <div>
-                  <span class="inline-block text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-blue-50 text-primary-900">${escape(p.category)}</span>
-                  <h3 class="font-bold text-slate-900 text-base mt-3 leading-snug">${escape(p.title)}</h3>
-                  <details class="resource-description"><summary>विवरण <span aria-hidden="true">+</span></summary><p class="text-xs text-slate-600 mt-2 leading-relaxed">${escape(p.description)}</p></details>
-                </div>
-                <div class="mt-4 pt-3.5 border-t border-slate-100">
-                  <a class="w-full justify-center inline-flex items-center gap-1.5 bg-primary-900 hover:bg-primary-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition" href="${escape(link)}" target="_blank" rel="noopener noreferrer">पोर्टल खोलें →</a>
-                </div>
-              </article>
-            `);
-          }
-        });
-
-        host.innerHTML = combined.join("") || '<p class="text-sm text-slate-500 col-span-full text-center py-6">इस श्रेणी में अभी कोई सामग्री उपलब्ध नहीं है।</p>';
-      };
-
-      window.filterStudyMaterials = function(type, btnEl) {
-        document.querySelectorAll('.study-tab-btn').forEach(b => {
-          b.className = (b.getAttribute("onclick")?.includes("\x27all\x27") ? "study-all-btn " : "") + "study-tab-btn bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold px-2 py-2 rounded-xl transition";
-          b.setAttribute('aria-pressed','false');
-        });
-        if (!btnEl) btnEl = [...document.querySelectorAll(".study-tab-btn")].find(b => b.getAttribute("onclick")?.includes("\x27" + type + "\x27"));
-        if (btnEl) {
-          btnEl.className = (type === "all" ? "study-all-btn " : "") + "study-tab-btn bg-primary-900 text-white text-xs font-bold px-2 py-2 rounded-xl transition";
-          btnEl.setAttribute('aria-pressed','true');
+      // 1. Status Tracker
+      $("track-status-btn").addEventListener("click", async () => {
+        const phone = clean($("track-phone-input").value), token = clean($("track-token-input").value), box = $("track-status-result");
+        if (!/^[0-9]{10}$/.test(phone) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {
+          box.classList.remove("hidden");
+          box.innerHTML = `<p class="text-xs text-red-600 font-semibold">कृपया 10 अंकों का मोबाइल नंबर और सही Tracking Token दर्ज करें।</p>`;
+          return;
         }
+        box.classList.remove("hidden");
+        box.innerHTML = `<p class="text-xs text-slate-500">सत्यापित किया जा रहा है...</p>`;
+        const { data, error } = await supabase.rpc('track_application_secure', { p_token: token, p_mobile: phone });
+        if (error || !data?.length) {
+          box.innerHTML = `<p class="text-xs text-amber-800 bg-amber-50 p-2 rounded-lg">कोई आवेदन नहीं मिला।</p>`;
+          return;
+        }
+        box.innerHTML = data.map(i => `<div class="bg-slate-50 border rounded-lg p-2.5 text-xs"><div class="flex justify-between"><strong>स्टेटस</strong><span class="px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">${escape(i.status || 'Pending')}</span></div><p class="text-[11px] text-slate-500 mt-1">तिथि: ${new Date(i.created_at).toLocaleDateString('hi-IN')}</p></div>`).join("");
+      });
+
+      // 2. Job Sources
+      window.shortPortalName = name => {
+        const f = String(name || '').trim();
+        const map = [[/sbi/i,'SBI Careers'],[/\bibps\b/i,'IBPS'],[/railway recruitment board/i,'RRB'],[/rajasthan staff selection/i,'RSSB'],[/rajasthan public service/i,'RPSC'],[/staff selection commission/i,'SSC'],[/union public service/i,'UPSC'],[/reserve bank/i,'RBI'],[/national testing/i,'NTA'],[/dsssb/i,'DSSSB'],[/india post/i,'India Post']];
+        for (const [rx, lbl] of map) if (rx.test(f)) return lbl;
+        return f;
+      };
+      window.renderJobSourcesGrid = list => {
+        const items = (list || window.allJobSources).filter(s => !!officialUrl(s.official_url));
+        $("public-job-sources-grid").innerHTML = items.map(s => {
+          const boards = (Array.isArray(s.notice_board_urls) ? s.notice_board_urls : []).map((u, i) => officialUrl(u) ? `<a href="${escape(officialUrl(u))}" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold rounded-lg inline-flex items-center">Notice ${i+1}</a>` : '').join('');
+          return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><h3 class="font-bold text-slate-900 text-sm">${escape(window.shortPortalName(s.organization))}</h3><div class="portal-actions"><a href="${escape(officialUrl(s.official_url))}" target="_blank" rel="noopener noreferrer" class="bg-primary-900 text-white font-bold rounded-lg inline-flex items-center">Official</a>${boards}</div></div>`;
+        }).join("") || '<p class="text-xs text-slate-500 col-span-full text-center py-4">कोई पोर्टल नहीं मिला।</p>';
+      };
+
+      // 3. Books & Study
+      window.renderCombinedStudyGrid = (filterType = 'all', q = '') => {
+        const ql = q.trim().toLowerCase(), combined = [];
+        window.adminStudyItems.forEach(x => {
+          if ((filterType === 'all' || filterType === x.category) && (!ql || (x.title + x.description).toLowerCase().includes(ql))) {
+            const isCA = x.category === 'currentAffairs', pdf = publicPdf(x.file_url), link = pdf || officialUrl(x.official_url);
+            combined.push(`<article class="bg-white border ${isCA ? 'border-amber-300' : 'border-slate-200'} rounded-xl p-3 flex flex-col justify-between"><div><span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${isCA ? 'bg-amber-500 text-white' : 'bg-blue-100 text-primary-900'}">${isCA ? 'Current Affairs' : 'Books / PDF'}</span><h3 class="font-bold text-slate-900 text-sm mt-2">${escape(x.title)}</h3>${x.description ? `<details class="resource-description"><summary>विवरण +</summary><p class="text-xs text-slate-600 whitespace-pre-line">${escape(x.description)}</p></details>` : ''}</div><div class="mt-3 pt-2 border-t">${link ? `<a href="${escape(link)}" target="_blank" rel="noopener noreferrer" class="w-full block text-center bg-emerald-600 text-white text-xs font-bold py-2 rounded-lg">${pdf ? 'PDF देखें' : 'स्रोत देखें'}</a>` : '<span class="text-xs text-amber-700 block text-center">जल्द उपलब्ध</span>'}</div></article>`);
+          }
+        });
+        window.govtStudyPortals.forEach(p => {
+          if ((filterType === 'all' || filterType === 'study_portal') && (!ql || (p.title + p.description).toLowerCase().includes(ql))) {
+            combined.push(`<article class="bg-white border border-blue-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-50 text-primary-900">${escape(p.category)}</span><h3 class="font-bold text-slate-900 text-sm mt-2">${escape(p.title)}</h3></div><div class="mt-3 pt-2 border-t"><a href="${escape(httpsUrl(p.official_url) || '#')}" target="_blank" rel="noopener noreferrer" class="w-full block text-center bg-primary-900 text-white text-xs font-bold py-2 rounded-lg">पोर्टल खोलें →</a></div></article>`);
+          }
+        });
+        $("books-public-grid").innerHTML = combined.join("") || '<p class="text-xs text-slate-500 col-span-full text-center py-4">कोई सामग्री उपलब्ध नहीं है।</p>';
+      };
+      window.filterStudyMaterials = (type, btn) => {
+        document.querySelectorAll('.study-tab-btn').forEach(b => b.className = "study-tab-btn bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg");
+        if (btn) btn.className = "study-tab-btn bg-primary-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg";
         window.renderCombinedStudyGrid(type);
       };
 
-      // 4. Render Govt Services Portals
-      window.renderGovtServicesPortals = function(list) {
-        const servicesGrid = $("govt-services-portals-grid");
-        if (!servicesGrid) return;
-        const items = list || window.allGovtServices || [];
-        servicesGrid.innerHTML = items.map(srv => {
-          const link = httpsUrl(srv.official_url) || '#';
-          return `
-            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-              <div>
-                <span class="text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${escape(srv.category)}</span>
-                <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-2.5">${escape(srv.title)}</h3>
-                <details class="resource-description"><summary>विवरण <span aria-hidden="true">+</span></summary><p class="text-xs text-slate-600 mt-1">${escape(srv.description)}</p></details>
-              </div>
-              <div class="mt-3.5 pt-3 border-t border-slate-100">
-                <a href="${escape(link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-primary-900 hover:text-emerald-700">आधिकारिक पोर्टल खोलें →</a>
-              </div>
-            </div>
-          `;
-        }).join("") || '<p class="text-sm text-slate-500 col-span-full text-center py-6">कोई सेवा पोर्टल नहीं मिला।</p>';
+      // 4. Govt Services
+      window.renderGovtServicesPortals = list => {
+        $("govt-services-portals-grid").innerHTML = (list || window.allGovtServices).map(s => `<div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${escape(s.category)}</span><h3 class="font-bold text-slate-900 text-sm mt-1.5">${escape(s.title)}</h3></div><a href="${escape(httpsUrl(s.official_url) || '#')}" target="_blank" rel="noopener noreferrer" class="mt-2 pt-2 border-t text-xs font-bold text-primary-900">पोर्टल खोलें →</a></div>`).join("") || '<p class="text-xs text-slate-500 col-span-full text-center py-4">कोई सेवा नहीं मिली।</p>';
       };
 
-      // 5. Render Live Updates
+      // 5. Live Updates (With Direct PDF Priority & SEO Detail Page Link)
       const updateDetails = new Map();
       let activeDetail = null;
-      function renderUpdateCards(items, emptyText, primaryBtnLabel, group) {
-        if (!items.length) return '<p class="update-empty">'+escape(emptyText)+'</p>';
-        return items.map((item,index) => {
-          const key = group+'-'+index;
-          updateDetails.set(key,{item,primaryBtnLabel});
-          return `<button type="button" class="update-item" data-update-key="${key}" aria-expanded="false" aria-controls="update-expanded"><span class="update-title">${escape(item.title || 'सूचना')}</span><span class="update-toggle" aria-hidden="true">+</span></button>`;
-        }).join('');
-      }
-      function closeUpdateDetail(restoreFocus=false) {
-        const panel = $('update-expanded');
-        const previous = activeDetail;
+      function closeUpdateDetail(restore = false) {
+        const panel = $('update-expanded'), prev = activeDetail;
         activeDetail = null;
-        document.querySelectorAll('[data-update-key]').forEach(b => {
-          b.setAttribute('aria-expanded','false'); b.querySelector('.update-toggle').textContent='+';
-        });
-        panel.hidden=true; panel.innerHTML='';
-        if (restoreFocus && previous) previous.focus();
+        document.querySelectorAll('[data-update-key]').forEach(b => { b.setAttribute('aria-expanded', 'false'); b.querySelector('.update-toggle').textContent = '+'; });
+        panel.hidden = true; panel.innerHTML = '';
+        if (restore && prev) prev.focus();
       }
-      function openUpdateDetail(button) {
-        const entry = updateDetails.get(button.dataset.updateKey);
+      function openUpdateDetail(btn) {
+        const entry = updateDetails.get(btn.dataset.updateKey);
         if (!entry) return;
-        if (activeDetail === button) { closeUpdateDetail(); return; }
+        if (activeDetail === btn) { closeUpdateDetail(); return; }
         closeUpdateDetail();
-        activeDetail=button;
-        button.setAttribute('aria-expanded','true'); button.querySelector('.update-toggle').textContent='−';
-        const {item,primaryBtnLabel}=entry;
-        const official=officialUrl(item.official_url), file=publicPdf(item.file_url);
-        const fields=[['विभाग',item.organization],['महत्वपूर्ण तिथि',item.last_date],['योग्यता / विवरण',item.qualification],['शुल्क / स्थिति',item.fee],['विवरण',item.description]].filter(([,v])=>v!=null&&String(v).trim());
-        const panel=$('update-expanded');
-        panel.innerHTML=`<div class="detail-heading"><h3>${escape(item.title||'सूचना')}</h3><button type="button" data-close-update aria-label="विवरण बंद करें">×</button></div><div class="update-detail">${fields.map(([label,value])=>`<p><strong>${escape(label)}:</strong> ${escape(value)}</p>`).join('')}${!fields.length?'<p>अधिक जानकारी स्रोत से जांचें।</p>':''}<div class="update-actions">${official?`<a href="${escape(official)}" target="_blank" rel="noopener noreferrer">${escape(primaryBtnLabel)}</a>`:''}${file?`<a href="${escape(file)}" target="_blank" rel="noopener noreferrer">PDF देखें</a>`:''}</div>${!official&&!file?'<p>आधिकारिक स्रोत की पुष्टि बाकी है। आवेदन करने से पहले भर्ती बोर्ड पर जांचें।</p>':''}</div>`;
-        panel.hidden=false; panel.focus({preventScroll:true}); panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+        activeDetail = btn;
+        btn.setAttribute('aria-expanded', 'true'); btn.querySelector('.update-toggle').textContent = '−';
+        const { item, label } = entry;
+        const official = officialUrl(item.official_url), file = publicPdf(item.file_url), seoUrl = detailSlug(item);
+        const fields = [['विभाग', item.organization], ['अंतिम तिथि', item.last_date], ['योग्यता', item.qualification], ['शुल्क', item.fee], ['विवरण', item.description]].filter(([, v]) => v && String(v).trim());
+        const panel = $('update-expanded');
+        panel.innerHTML = `<div class="detail-heading"><h3>${escape(item.title)}</h3><button type="button" data-close-update aria-label="बंद करें">×</button></div><div class="update-detail">${fields.map(([k, v]) => `<p><strong>${k}:</strong> ${escape(v)}</p>`).join('')}<div class="update-actions">${file ? `<a class="btn-pdf" href="${escape(file)}" target="_blank" rel="noopener noreferrer">PDF देखें</a>` : ''}${official ? `<a href="${escape(official)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>` : ''}<a class="btn-seo" href="${escape(seoUrl)}">पूरा विवरण पेज →</a></div></div>`;
+        panel.hidden = false; panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
-      $('live-updates-wrapper').addEventListener('click',e=>{const b=e.target.closest('[data-update-key]');if(b)openUpdateDetail(b);});
-      $('update-expanded').addEventListener('click',e=>{if(e.target.closest('[data-close-update]'))closeUpdateDetail(true);});
-      $('update-expanded').addEventListener('keydown',e=>{if(e.key==='Escape')closeUpdateDetail(true);});
+      $('live-updates-wrapper').addEventListener('click', e => { const b = e.target.closest('[data-update-key]'); if (b) openUpdateDetail(b); });
+      $('update-expanded').addEventListener('click', e => { if (e.target.closest('[data-close-update]')) closeUpdateDetail(true); });
 
-      function renderQuickPanel() {
-        const btn = document.querySelector('[data-quick][aria-expanded="true"]');
-        if(!btn)return;
-        const key=btn.dataset.quick, panel=$('quick-panel');
-        const config={jobs:['jobs','/latest-jobs/'],admitCards:['admitCards','/admit-card/'],results:['results','/results/'],study:['currentAffairs','/current-affairs/'],pdf:['books','/study-material/'],services:['services','/services/']};
-        const [category,url]=config[key];
-        let list;
-        if(key==='services')list=(window.allGovtServices||[]).map(item=>({title:item.title,link:httpsUrl(item.official_url)}));
-        else if(key==='pdf')list=(window.adminStudyItems||[]).map(item=>({title:item.title,link:publicPdf(item.file_url)||officialUrl(item.official_url)}));
-        else list=(window.publishedUpdates||[]).filter(item=>item.category===category).map(item=>({title:item.title,updateId:String(item.id||'')}));
-        panel.innerHTML=`<div class="detail-heading"><h3>${escape(btn.querySelector('.quick-label').textContent)}</h3><button type="button" data-close-quick aria-label="श्रेणी बंद करें">×</button></div>${list.length?`<ul class="quick-list">${list.slice(0,5).map(item=>`<li>${item.link?`<a href="${escape(item.link)}" target="_blank" rel="noopener noreferrer">${escape(item.title)}</a>`:item.updateId?`<button type="button" class="quick-update-button" data-quick-update="${escape(item.updateId)}">${escape(item.title)} <span aria-hidden="true">+</span></button>`:escape(item.title)}</li>`).join('')}</ul>`:'<p class="compact-note">प्रकाशित सामग्री अभी उपलब्ध नहीं है या लोड हो रही है।</p>'}<div class="quick-links"><a href="${url}">सभी देखें →</a>${key==='services'?'<a href="#govt-services-section">सेवा सूची</a><a href="#status-tracker">स्टेटस जांचें</a>':key==='pdf'?'<a href="#books-section">अध्ययन सामग्री</a>':'<a href="#latest-jobs-section">नवीनतम विवरण</a>'}</div>`;
-      }
-      window.renderQuickPanel=renderQuickPanel;
-      $('quick-services').addEventListener('click',e=>{
-        const itemButton=e.target.closest('[data-quick-update]');
-        if(itemButton){
-          const itemId=itemButton.dataset.quickUpdate;
-          const search=$('global-search-input');
-          if(search.value){search.value='';handleGlobalSearch(false);}
-          const match=[...updateDetails].find(([,v])=>String(v.item.id||'')===itemId);
-          if(match){const button=[...document.querySelectorAll('[data-update-key]')].find(x=>x.dataset.updateKey===match[0]);if(button)openUpdateDetail(button);}
-          return;
-        }
-        const b=e.target.closest('[data-quick]'),close=e.target.closest('[data-close-quick]');
-        if(!b&&!close)return;
-        const was=b?.getAttribute('aria-expanded')==='true';
-        document.querySelectorAll('[data-quick]').forEach(x=>{x.setAttribute('aria-expanded','false');x.querySelector('.quick-indicator').textContent='+';});
-        const panel=$('quick-panel');panel.hidden=!b||was;
-        $('quick-note').hidden=!panel.hidden;
-        if(!panel.hidden){b.setAttribute('aria-expanded','true');b.querySelector('.quick-indicator').textContent='−';renderQuickPanel();}
-        else if(close)document.querySelector('[data-quick]')?.focus();
-      });
-
-      const updateGroups = [
-        ['jobs','jobs-container',['jobs'],'नई भर्तियां जल्द अपडेट होंगी।','स्रोत / आवेदन देखें'],
-        ['admitCards','admit-container',['admitCards'],'नए एडमिट कार्ड जल्द अपडेट होंगे।','एडमिट कार्ड देखें'],
-        ['results','results-container',['results'],'नए परिणाम जल्द अपडेट होंगे।','रिजल्ट देखें'],
-        ['study','study-updates-container',['currentAffairs'],'नई अध्ययन सामग्री जल्द उपलब्ध होगी।','संसाधन देखें']
+      const groups = [
+        ['jobs', 'jobs-container', ['jobs'], 'नई भर्तियां जल्द अपडेट होंगी।', 'आधिकारिक लिंक'],
+        ['admitCards', 'admit-container', ['admitCards'], 'एडमिट कार्ड जल्द अपडेट होंगे।', 'एडमिट कार्ड देखें'],
+        ['results', 'results-container', ['results'], 'परिणाम जल्द अपडेट होंगे।', 'रिजल्ट देखें'],
+        ['study', 'study-updates-container', ['currentAffairs'], 'करेंट अफेयर्स जल्द अपडेट होंगे।', 'संसाधन देखें']
       ];
-
-      window.renderLiveUpdates = function(query = '') {
-        const q = String(query).trim().toLowerCase();
+      window.renderLiveUpdates = (q = '') => {
+        const ql = q.trim().toLowerCase();
         closeUpdateDetail(); updateDetails.clear();
-        for (const [key,host,categories,empty,label] of updateGroups) {
-          const rows = (window.publishedUpdates || []).filter(item=>categories.includes(item.category))
-            .filter(item=>!q || [item.title,item.organization,item.description,item.qualification].some(v=>String(v||'').toLowerCase().includes(q)));
-          $(host).innerHTML = renderUpdateCards(rows, q ? 'कोई मिलती-जुलती सूचना नहीं मिली।' : empty, label,key);
-          $('count-'+key).textContent = rows.length;
+        for (const [key, host, cats, empty, label] of groups) {
+          const rows = (window.publishedUpdates || []).filter(i => cats.includes(i.category) && (!ql || [i.title, i.organization, i.description].some(v => String(v || '').toLowerCase().includes(ql))));
+          $(host).innerHTML = rows.length ? rows.map((item, idx) => { const k = `${key}-${idx}`; updateDetails.set(k, { item, label }); return `<button type="button" class="update-item" data-update-key="${k}" aria-expanded="false"><span class="update-title">${escape(item.title)}</span><span class="update-toggle">+</span></button>`; }).join('') : `<p class="update-empty">${empty}</p>`;
+          $('count-' + key).textContent = rows.length;
         }
-        renderQuickPanel();
       };
 
-      // Load All Data
-      async function loadJobSources() {
-        const { data } = await supabase.from('job_sources').select('category,organization,official_url,notice_board_urls,source_type').eq('is_active', true).order('category', { ascending: true });
-        window.allJobSources = (data || []).filter(isOfficialOnly);
+      // Quick Panel
+      $('quick-services').addEventListener('click', e => {
+        const b = e.target.closest('[data-quick]'), close = e.target.closest('[data-close-quick]');
+        if (!b && !close) return;
+        const was = b?.getAttribute('aria-expanded') === 'true', panel = $('quick-panel');
+        document.querySelectorAll('[data-quick]').forEach(x => { x.setAttribute('aria-expanded', 'false'); x.querySelector('.quick-indicator').textContent = '+'; });
+        if (!b || was) { panel.hidden = true; return; }
+        b.setAttribute('aria-expanded', 'true'); b.querySelector('.quick-indicator').textContent = '−';
+        const key = b.dataset.quick;
+        const cfg = { jobs: ['jobs', '/latest-jobs/'], admitCards: ['admitCards', '/admit-card/'], results: ['results', '/results/'], study: ['currentAffairs', '/current-affairs/'], pdf: ['books', '/study-material/'], services: ['services', '/services/'] };
+        const [cat, url] = cfg[key];
+        const list = key === 'services' ? window.allGovtServices : key === 'pdf' ? window.adminStudyItems : (window.publishedUpdates || []).filter(i => i.category === cat);
+        panel.innerHTML = `<div class="detail-heading"><h3>${escape(b.querySelector('.quick-label').textContent)}</h3><button type="button" data-close-quick>×</button></div>${list.length ? `<ul class="quick-list">${list.slice(0, 5).map(i => `<li><a href="${escape(publicPdf(i.file_url) || officialUrl(i.official_url) || detailSlug(i))}" target="_blank" rel="noopener noreferrer" class="text-sky-800 underline">${escape(i.title)}</a></li>`).join('')}</ul>` : '<p class="text-xs text-slate-500">सामग्री लोड हो रही है...</p>'}<div class="quick-links"><a href="${url}">सभी देखें →</a></div>`;
+        panel.hidden = false;
+      });
+
+      // Load Data
+      async function init() {
+        const [srcRes, pubRes, contRes] = await Promise.all([
+          supabase.from('job_sources').select('category,organization,official_url,notice_board_urls').eq('is_active', true).order('category'),
+          supabase.from('public_resources').select('resource_type,category,title,description,official_url').eq('is_active', true),
+          supabase.from('portal_content').select('id,title,category,organization,qualification,last_date,fee,description,official_url,file_url,created_at').eq('status', 'published').limit(200).order('created_at', { ascending: false })
+        ]);
+        window.allJobSources = srcRes.data || [];
         window.renderJobSourcesGrid(window.allJobSources);
-        if ($("global-search-input").value.trim()) handleGlobalSearch(false);
-      }
 
-      async function loadPublicResources() {
-        const { data } = await supabase.from('public_resources').select('resource_type,category,title,description,official_url').eq('is_active', true).order('created_at', { ascending: true });
-        const items = data || [];
-        window.allGovtServices = items.filter(x => x.resource_type === 'govt_service');
-        window.govtStudyPortals = items.filter(x => x.resource_type === 'study_portal');
+        const pub = pubRes.data || [];
+        window.allGovtServices = pub.filter(x => x.resource_type === 'govt_service');
+        window.govtStudyPortals = pub.filter(x => x.resource_type === 'study_portal');
         window.renderGovtServicesPortals(window.allGovtServices);
-        renderQuickPanel();
+
+        const data = contRes.data || [];
+        window.adminStudyItems = data.filter(x => x.category === 'books' || x.category === 'currentAffairs');
         window.renderCombinedStudyGrid('all');
-        if ($('global-search-input').value.trim()) handleGlobalSearch(false);
-      }
-
-      async function loadPortalContent() {
-        const { data, error } = await supabase
-          .from('portal_content')
-          .select('id,title,category,organization,qualification,last_date,fee,description,official_url,file_url,created_at,updated_at')
-          .eq('status', 'published')
-          .limit(200)
-          .order('created_at', { ascending: false });
-
-        if (error || !data) {
-          console.error("Portal content loading failed:", error);
-          ["jobs-container","admit-container","results-container","study-updates-container"].forEach(id => {
-            const box = document.getElementById(id);
-            if (box) {
-              box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-xl p-4 text-center"><p class="text-xs text-red-700">जानकारी अभी लोड नहीं हो सकी।</p><button type="button" onclick="location.reload()" class="mt-2 bg-blue-900 text-white px-3 py-1.5 rounded-lg text-xs">पुनः प्रयास करें</button></div>`;
-            }
-          });
-          return;
-        }
-
-        window.adminStudyItems = data.filter(x => x.category === "books" || x.category === "currentAffairs");
-        window.renderCombinedStudyGrid('all');
-
         window.publishedUpdates = data;
-        window.renderLiveUpdates(document.getElementById('global-search-input').value);
-        if ($('global-search-input').value.trim()) handleGlobalSearch(false);
+        window.renderLiveUpdates();
 
-        // e-Mitra Offline Forms: Show section ONLY when forms exist
-        const forms = data.filter(item => item.category === 'emitraForms');
-        const formsSection = $('emitra-forms-section');
-        const formsBox = $('emitra-forms-container');
-        if (formsSection && formsBox && forms.length > 0) {
-          formsSection.classList.remove('hidden');
-          formsBox.innerHTML = forms.map(form => {
-            const file = publicPdf(form.file_url);
-            return `
-              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-                <div>
-                  <span class="text-[11px] font-bold uppercase text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">e-Mitra Form PDF</span>
-                  <h3 class="font-bold text-base text-slate-900 mt-2">${escape(form.title)}</h3>
-                  <p class="text-xs text-slate-600 mt-1.5">${escape(form.description)}</p>
-                </div>
-                <div class="mt-4 pt-3 border-t border-slate-200 flex gap-2">
-                  ${file ? `<a href="${escape(file)}" target="_blank" rel="noopener noreferrer" class="w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition"><i class="fa-solid fa-file-pdf mr-1"></i> फॉर्म PDF डाउनलोड करें</a>` : ''}
-                </div>
-              </div>
-            `;
-          }).join('');
+        const forms = data.filter(i => i.category === 'emitraForms');
+        if (forms.length) {
+          $('emitra-forms-section').classList.remove('hidden');
+          $('emitra-forms-container').innerHTML = forms.map(f => `<div class="bg-slate-50 border rounded-xl p-3 flex flex-col justify-between"><h4 class="font-bold text-sm">${escape(f.title)}</h4><p class="text-xs text-slate-600 my-1">${escape(f.description)}</p>${publicPdf(f.file_url) ? `<a href="${escape(publicPdf(f.file_url))}" target="_blank" rel="noopener noreferrer" class="mt-2 block text-center bg-emerald-600 text-white text-xs font-bold py-2 rounded-lg">PDF डाउनलोड करें</a>` : ''}</div>`).join('');
         }
       }
-
-      loadPublicResources();
-      loadJobSources();
-      loadPortalContent();
+      init();
     </script>
 
-    <!-- Tools, Mobile Tabs, Search, Language Switcher, Mobile Menu & PWA JS -->
+    <!-- UI Utilities -->
     <script>
-        // 0A. Native horizontal swipe and accessible next/previous control.
-        const updatesSlider = document.getElementById('live-updates-wrapper');
-        const updatesSlideButton = document.getElementById('updates-slide-button');
-        const updatesMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-        function updateSlideButton() {
-            const atEnd = updatesSlider.scrollWidth > updatesSlider.clientWidth + 2 && updatesSlider.scrollLeft >= updatesSlider.scrollWidth - updatesSlider.clientWidth - 2;
-            updatesSlideButton.textContent = atEnd ? '← पहले देखें' : 'और देखें →';
-            updatesSlideButton.setAttribute('aria-label',atEnd ? 'पहली श्रेणी फिर देखें' : 'अगली श्रेणी देखने के लिए स्वाइप करें या दबाएँ');
-        }
-        updatesSlideButton.addEventListener('click',()=>{
-            const atEnd = updatesSlider.scrollWidth > updatesSlider.clientWidth + 2 && updatesSlider.scrollLeft >= updatesSlider.scrollWidth - updatesSlider.clientWidth - 2;
-            updatesSlider.scrollTo({left:atEnd ? 0 : updatesSlider.scrollWidth - updatesSlider.clientWidth,behavior:updatesMotion()});
+        // Mobile Slider Button
+        const slider = document.getElementById('live-updates-wrapper'), slideBtn = document.getElementById('updates-slide-button');
+        slideBtn?.addEventListener('click', () => {
+            const atEnd = slider.scrollLeft >= slider.scrollWidth - slider.clientWidth - 2;
+            slider.scrollTo({ left: atEnd ? 0 : slider.scrollWidth, behavior: 'smooth' });
         });
-        updatesSlider.addEventListener('scroll', updateSlideButton, {passive:true});
-        window.addEventListener('resize', updateSlideButton);
-        updateSlideButton();
-        function setLiveUpdateFilter(category) {
-            const target=document.getElementById('col-'+category);
-            document.querySelectorAll('.update-column').forEach(col=>col.classList.toggle('search-highlight',col===target));
-            if (target && matchMedia('(max-width:1023px)').matches) {
-                const box = updatesSlider.getBoundingClientRect(), card = target.getBoundingClientRect();
-                if (card.right > box.right + 1 || card.left < box.left - 1) {
-                    updatesSlider.scrollTo({left:updatesSlider.scrollLeft + card.left - box.left,behavior:updatesMotion()});
-                }
-            }
-        }
-        document.querySelector('.tools-switch').addEventListener('click',e=>{
-            const b=e.target.closest('[data-tool]');if(!b)return;
-            const open=b.getAttribute('aria-expanded')!=='true';
-            document.querySelectorAll('[data-tool]').forEach(x=>{
-              const on=x===b&&open;x.setAttribute('aria-expanded',String(on));x.querySelector('span').textContent=on?'−':'+';
-              document.getElementById(x.getAttribute('aria-controls')).hidden=!on;
+
+        // Tools Switch
+        document.querySelector('.tools-switch').addEventListener('click', e => {
+            const b = e.target.closest('[data-tool]'); if (!b) return;
+            const open = b.getAttribute('aria-expanded') !== 'true';
+            document.querySelectorAll('[data-tool]').forEach(x => {
+                const on = x === b && open;
+                x.setAttribute('aria-expanded', String(on));
+                x.querySelector('span').textContent = on ? '−' : '+';
+                document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
             });
         });
 
-        // 0B. Mobile-Friendly Read More Toggle
-        function toggleStudyDesc(descId, btn) {
-            const el = document.getElementById(descId);
-            if (!el) return;
-            if (el.classList.contains('line-clamp-4')) {
-                el.classList.remove('line-clamp-4');
-                btn.textContent = 'कम करें ▴';
-            } else {
-                el.classList.add('line-clamp-4');
-                btn.textContent = 'पूरा पढ़ें ▾';
-            }
-        }
-
-        // 1. Language Switcher
-        const translations = {
-            hi: {
-                hero_kicker: "आवेदन से सफलता तक",
-                update_badge: "डिजिटल सेवा",
-                top_ticker: "सरकारी नौकरी से ई-मित्र तक — आपका डिजिटल साथी",
-                whatsapp_support: "व्हाट्सएप सहायता",
-                brand_subtitle: "आवेदन से सफलता तक",
-                nav_home: "होम",
-                nav_jobs: "ताज़ा अपडेट्स",
-                nav_exams: "परीक्षाएं",
-                nav_tools: "फ्री टूल्स",
-                nav_portals: "भर्ती पोर्टल्स",
-                nav_books: "किताबें व PDF",
-                nav_assistance: "सहायता केंद्र",
-                hero_title_1: "आपकी सफलता,",
-                hero_title_2: "हमारा उद्देश्य।",
-                hero_desc: "आवेदन • मार्गदर्शन • अध्ययन • सफलता",
-                search_btn: "खोजें",
-                cta_updates: "ताज़ा अपडेट्स देखें",
-                cta_prepare: "फ्री नोट्स व PDF"
-            },
-            en: {
-                hero_kicker: "From Application to Success",
-                update_badge: "Digital Service",
-                top_ticker: "From Govt Jobs to e-Mitra — Your Digital Partner",
-                whatsapp_support: "WhatsApp Support",
-                brand_subtitle: "Application to Success",
-                nav_home: "Home",
-                nav_jobs: "Live Updates",
-                nav_exams: "Exams",
-                nav_tools: "Free Tools",
-                nav_portals: "Job Portals",
-                nav_books: "Books & PDF",
-                nav_assistance: "Help Center",
-                hero_title_1: "Your success,",
-                hero_title_2: "our purpose.",
-                hero_desc: "Apply • Get guidance • Study • Succeed",
-                search_btn: "Search",
-                cta_updates: "View Live Updates",
-                cta_prepare: "Free Notes & PDF"
-            }
-        };
-
-        function switchLanguage(lang) {
-            const dict = translations[lang] || translations.hi;
-            document.documentElement.lang = lang;
-            document.querySelectorAll('[data-translate]').forEach(el => {
-                const key = el.getAttribute('data-translate');
-                if (dict[key]) el.textContent = dict[key];
-            });
-            const btnHi = document.getElementById('btn-hi');
-            const btnEn = document.getElementById('btn-en');
-            if (lang === 'en') {
-                btnEn.className = "px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold transition";
-                btnHi.className = "px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition";
-            } else {
-                btnHi.className = "px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold transition";
-                btnEn.className = "px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition";
-            }
-        }
-
-        // 2. PWA Install Button
-        let deferredPrompt;
-        const pwaBtn = document.getElementById('pwa-install-btn');
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            if (pwaBtn) pwaBtn.style.display = 'flex';
-        });
-        pwaBtn?.addEventListener('click', async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            pwaBtn.style.display = 'none';
-        });
-
-        // 3. Age Calculator
+        // Age Calculator
         document.getElementById('tool-target-date').valueAsDate = new Date();
         function calculateStudentAge() {
-            const dobVal = document.getElementById('tool-dob').value;
-            const targetVal = document.getElementById('tool-target-date').value;
+            const dob = new Date(document.getElementById('tool-dob').value), target = new Date(document.getElementById('tool-target-date').value);
             const out = document.getElementById('tool-age-output');
-            if (!dobVal || !targetVal) return alert("कृपया जन्म तिथि और गणना तिथि चुनें।");
-            const dob = new Date(dobVal);
-            const target = new Date(targetVal);
-            if (dob > target) return alert("जन्म तिथि गणना तिथि से पहले की होनी चाहिए।");
-            let y = target.getFullYear() - dob.getFullYear();
-            let m = target.getMonth() - dob.getMonth();
-            let d = target.getDate() - dob.getDate();
+            if (isNaN(dob) || isNaN(target) || dob > target) return alert("कृपया सही तिथियां चुनें।");
+            let y = target.getFullYear() - dob.getFullYear(), m = target.getMonth() - dob.getMonth(), d = target.getDate() - dob.getDate();
             if (d < 0) { m--; d += new Date(target.getFullYear(), target.getMonth(), 0).getDate(); }
             if (m < 0) { y--; m += 12; }
             out.textContent = `आपकी सटीक आयु: ${y} वर्ष, ${m} माह, ${d} दिन`;
             out.classList.remove('hidden');
         }
 
-        // 4. Photo & Signature Resize
+        // Photo Resizer
         function resizeStudentPhoto() {
-            const fileInput = document.getElementById('tool-img-input');
-            if (!fileInput.files || !fileInput.files[0]) return alert("कृपया पहले फोटो या हस्ताक्षर चुनें।");
+            const f = document.getElementById('tool-img-input').files?.[0];
+            if (!f) return alert("कृपया पहले फोटो चुनें।");
             const [w, h] = document.getElementById('tool-img-size').value.split('x').map(Number);
-            const reader = new FileReader();
-            reader.onload = function(e) {
+            const r = new FileReader();
+            r.onload = e => {
                 const img = new Image();
-                img.onload = function() {
-                    const canvas = document.getElementById('tool-canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const a = document.createElement('a');
-                    a.download = `apnaemitra_${w}x${h}.jpg`;
-                    a.href = canvas.toDataURL('image/jpeg', 0.85);
-                    a.click();
+                img.onload = () => {
+                    const c = document.getElementById('tool-canvas'); c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const a = document.createElement('a'); a.download = `apnaemitra_${w}x${h}.jpg`; a.href = c.toDataURL('image/jpeg', 0.85); a.click();
                 };
                 img.src = e.target.result;
             };
-            reader.readAsDataURL(fileInput.files[0]);
+            r.readAsDataURL(f);
         }
 
-        // Purpose-first: keep fragment links and search working inside closed details.
-        function revealPurposeTarget(target) {
-            if (!target) return null;
-            for (let node = target; node; node = node.parentElement) {
-                if (node instanceof HTMLDetailsElement) node.open = true;
-            }
-            return target;
-        }
-        function purposeHashTarget(hash) {
-            if (!hash || hash === '#') return null;
-            try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
-            catch { return null; }
-        }
-        document.addEventListener('click', event => {
-            const link = event.target.closest('a[href^="#"]');
-            if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            revealPurposeTarget(purposeHashTarget(link.getAttribute('href')));
-        });
-        function revealPurposeHash() {
-            const target = purposeHashTarget(location.hash);
-            if (target && target.closest('details')) {
-                revealPurposeTarget(target);
-                requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
-            }
-        }
-        window.addEventListener('hashchange', revealPurposeHash);
-        revealPurposeHash();
-        function scrollPurposeTarget(id) {
-            revealPurposeTarget(document.getElementById(id))?.scrollIntoView({behavior:'smooth'});
-        }
-
-        // Original arithmetic practice; entirely in-browser, no submissions or storage.
-        const quizForm = document.getElementById('practice-quiz-form');
-        const quizResult = document.getElementById('practice-quiz-result');
-        quizForm.addEventListener('submit', event => {
-            event.preventDefault();
-            const answers = new FormData(quizForm);
-            const expected = {quiz1:'30',quiz2:'96',quiz3:'50'};
-            const score = Object.entries(expected).filter(([key,value])=>answers.get(key)===value).length;
-            quizResult.textContent = 'आपका स्कोर: '+score+' / 3 | सही उत्तर: 30, 96, 50';
-        });
-        quizForm.addEventListener('reset', ()=>{quizResult.textContent='';});
-
-        // 5. Global Search
-        function quickFilter(keyword) {
-            const input = document.getElementById('global-search-input');
-            input.value = keyword;
-            handleGlobalSearch(false);
-        }
-
-        function clearGlobalSearch() {
-            document.getElementById('global-search-input').value = '';
-            document.getElementById('clear-search-btn').classList.add('hidden');
-            document.getElementById('live-search-dropdown').classList.add('hidden');
-            handleGlobalSearch(false);
-        }
-
-        function handleGlobalSearch(shouldScroll = false) {
-            const query = document.getElementById('global-search-input').value.trim().toLowerCase();
-            const status = document.getElementById('search-status');
-            const match = item => [item.title,item.organization,item.description,item.qualification].some(v=>String(v||'').toLowerCase().includes(query));
-            const matchedUpdates = (window.publishedUpdates || []).filter(r => ['jobs','admitCards','results','books','currentAffairs'].includes(r.category) && match(r));
-            const matchedStudy = [...(window.adminStudyItems || []), ...(window.govtStudyPortals || [])].filter(match);
-            document.getElementById('clear-search-btn').classList.toggle('hidden', query === '');
-            const dropdown = document.getElementById('live-search-dropdown');
-
-            const filteredSources = (window.allJobSources || []).filter(s =>
-                (s.category || '').toLowerCase().includes(query) || (s.organization || '').toLowerCase().includes(query) || (window.shortPortalName?.(s.organization) || '').toLowerCase().includes(query)
-            );
-            if (window.renderJobSourcesGrid) window.renderJobSourcesGrid(filteredSources);
-            if (window.renderCombinedStudyGrid) window.renderCombinedStudyGrid('all', query);
-            if (window.renderLiveUpdates && window.publishedUpdates) window.renderLiveUpdates(query);
-
-            const filteredServices = (window.allGovtServices || []).filter(srv =>
-                (srv.title || '').toLowerCase().includes(query) || (srv.description || '').toLowerCase().includes(query)
-            );
-            if (window.renderGovtServicesPortals) window.renderGovtServicesPortals(filteredServices);
-
-            if (!query) {
-                status.textContent = '';
-                dropdown.classList.add('hidden');
-                return;
-            }
-
-            const esc = window.escapeHtml || (v => String(v || ''));
-            const safeUrl = window.httpsUrl || (v => v);
-
-            let html = filteredSources.slice(0, 4).map(s => {
-                const url = safeUrl(s.official_url) || '#';
-                return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="block p-2 hover:bg-blue-50 rounded-xl text-xs font-bold text-primary-900">🏛️ ${esc(s.organization)}</a>`;
-            }).join('');
-
-            status.textContent = `${matchedUpdates.length} अपडेट · ${filteredSources.length} पोर्टल · ${matchedStudy.length} अध्ययन सामग्री · ${filteredServices.length} सेवाएँ`;
-            dropdown.innerHTML = html || `<p class="text-xs text-slate-500 text-center py-2">खोजें दबाकर मिलते-जुलते परिणाम देखें।</p>`;
-            dropdown.classList.remove('hidden');
-
-            if (shouldScroll) {
-                dropdown.classList.add('hidden');
-                if (matchedUpdates.length) {
-                    const category = matchedUpdates[0].category;
-                    if(category==='books'){filterStudyMaterials('books'); renderCombinedStudyGrid('books',query); scrollPurposeTarget('books-section');}
-                    else {setLiveUpdateFilter(category==='currentAffairs'?'study':category); scrollPurposeTarget('latest-jobs-section');}
-                } else if (matchedStudy.length) {
-                    scrollPurposeTarget('books-section');
-                } else if (filteredServices.length) {
-                    scrollPurposeTarget('govt-services-section');
-                } else if (filteredSources.length) {
-                    scrollPurposeTarget('official-portals');
-                } else {
-                    status.textContent = 'कोई परिणाम नहीं मिला। कृपया दूसरा शब्द लिखें।';
-                }
-            }
-        }
-
-        document.getElementById('global-search-input')?.addEventListener('input', () => handleGlobalSearch(false));
-        document.getElementById('global-search-input')?.addEventListener('keydown', e => {
-            if (e.key === 'Enter') { e.preventDefault(); handleGlobalSearch(true); }
-            if (e.key === 'Escape') document.getElementById('live-search-dropdown').classList.add('hidden');
+        // Quiz
+        document.getElementById('practice-quiz-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const fd = new FormData(e.target), ans = { quiz1: '30', quiz2: '96', quiz3: '50' };
+            const s = Object.entries(ans).filter(([k, v]) => fd.get(k) === v).length;
+            document.getElementById('practice-quiz-result').textContent = `आपका स्कोर: ${s} / 3 | सही उत्तर: 30, 96, 50`;
         });
 
-        // 6. Mobile Menu Toggle
-        const mobileMenu = document.getElementById('mobile-menu');
-        const menuButton = document.getElementById('mobile-menu-btn');
-        function setMenu(open) {
-            mobileMenu.classList.toggle('hidden', !open);
-            menuButton.setAttribute('aria-expanded', String(open));
-            menuButton.setAttribute('aria-label', open ? 'मेनू बंद करें' : 'मेनू खोलें');
+        // Search
+        function quickFilter(kw) { document.getElementById('global-search-input').value = kw; handleGlobalSearch(false); }
+        function clearGlobalSearch() { document.getElementById('global-search-input').value = ''; handleGlobalSearch(false); }
+        function handleGlobalSearch(scroll = false) {
+            const q = document.getElementById('global-search-input').value.trim().toLowerCase();
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !q);
+            window.renderLiveUpdates?.(q);
+            window.renderCombinedStudyGrid?.('all', q);
+            const filteredSrc = (window.allJobSources || []).filter(s => (s.category + s.organization).toLowerCase().includes(q));
+            window.renderJobSourcesGrid?.(filteredSrc);
+            const filteredSrv = (window.allGovtServices || []).filter(s => (s.title + s.description).toLowerCase().includes(q));
+            window.renderGovtServicesPortals?.(filteredSrv);
+            if (scroll && q) document.getElementById('latest-jobs-section').scrollIntoView({ behavior: 'smooth' });
         }
-        menuButton?.addEventListener('click', () => setMenu(mobileMenu.classList.contains('hidden')));
-        document.querySelectorAll('.mobile-link').forEach(link => link.addEventListener('click', () => setMenu(false)));
-        document.addEventListener('keydown', e => { if(e.key === 'Escape') setMenu(false); });
-        const bottomLinks = [...document.querySelectorAll('#mobile-bottom-nav a')];
-        function markNav() {
-            const hash = location.hash || '#home';
-            bottomLinks.forEach(a => {
-                if (a.getAttribute('href') === hash) a.setAttribute('aria-current','location');
-                else a.removeAttribute('aria-current');
-            });
+        document.getElementById('global-search-input').addEventListener('input', () => handleGlobalSearch(false));
+
+        // Language Switcher
+        const dict = {
+            hi: { hero_kicker: "आवेदन से सफलता तक", update_badge: "डिजिटल सेवा", top_ticker: "सरकारी नौकरी से ई-मित्र तक — आपका डिजिटल साथी", whatsapp_support: "व्हाट्सएप सहायता", brand_subtitle: "आवेदन से सफलता तक", nav_home: "होम", nav_jobs: "ताज़ा अपडेट्स", nav_exams: "परीक्षाएं", nav_tools: "फ्री टूल्स", nav_portals: "भर्ती पोर्टल्स", nav_books: "किताबें व PDF", nav_assistance: "सहायता केंद्र", hero_title_1: "आपकी सफलता,", hero_title_2: "हमारा उद्देश्य।", hero_desc: "आवेदन • मार्गदर्शन • अध्ययन • सफलता", search_btn: "खोजें" },
+            en: { hero_kicker: "From Application to Success", update_badge: "Digital Service", top_ticker: "From Govt Jobs to e-Mitra — Your Digital Partner", whatsapp_support: "WhatsApp Support", brand_subtitle: "Application to Success", nav_home: "Home", nav_jobs: "Live Updates", nav_exams: "Exams", nav_tools: "Free Tools", nav_portals: "Job Portals", nav_books: "Books & PDF", nav_assistance: "Help Center", hero_title_1: "Your success,", hero_title_2: "our purpose.", hero_desc: "Apply • Guidance • Study • Succeed", search_btn: "Search" }
+        };
+        function switchLanguage(l) {
+            document.documentElement.lang = l;
+            document.querySelectorAll('[data-translate]').forEach(el => { if (dict[l][el.dataset.translate]) el.textContent = dict[l][el.dataset.translate]; });
+            document.getElementById('btn-hi').className = l === 'hi' ? "px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold" : "px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[11px]";
+            document.getElementById('btn-en').className = l === 'en' ? "px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold" : "px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[11px]";
         }
-        markNav();
-        window.addEventListener('hashchange', markNav);
-    </script>
-    <script>
-      if ('serviceWorker' in navigator && window.isSecureContext) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')
-          .catch(err => console.warn('PWA registration unavailable', err)));
-      }
+
+        // Mobile Menu & PWA
+        const mMenu = document.getElementById('mobile-menu'), mBtn = document.getElementById('mobile-menu-btn');
+        mBtn?.addEventListener('click', () => { const open = mMenu.classList.toggle('hidden'); mBtn.setAttribute('aria-expanded', String(!open)); });
+        document.querySelectorAll('.mobile-link').forEach(a => a.addEventListener('click', () => mMenu.classList.add('hidden')));
+
+        let deferredPrompt;
+        const pwaBtn = document.getElementById('pwa-install-btn');
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; pwaBtn.style.display = 'flex'; });
+        pwaBtn?.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; pwaBtn.style.display = 'none'; });
+        if ('serviceWorker' in navigator && window.isSecureContext) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     </script>
 </body>
 </html>
-
