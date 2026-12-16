@@ -40,3 +40,17 @@ export function reviewCounts(rows) {
   for (const r of rows) { const k=r.status || 'draft'; out[Object.hasOwn(out,k)?k:'other']++; }
   return out;
 }
+
+// The same explicit review gate must apply to the regular save/publish path.
+export function publicationIssues(row, upload = false, confirmed = false) {
+  if (row.status !== 'published') return [];
+  return [...reviewIssues(row, upload), ...(!confirmed ? ['संपादकीय समीक्षा की पुष्टि आवश्यक'] : [])];
+}
+export function publicUploadIssues(file) {
+  if (!file) return [];
+  const types = {'application/pdf': /\.pdf$/i, 'image/jpeg': /\.jpe?g$/i, 'image/png': /\.png$/i, 'image/webp': /\.webp$/i};
+  const issues = [];
+  if (!Object.hasOwn(types, file.type) || !types[file.type].test(file.name || '')) issues.push('केवल PDF, JPG, PNG या WebP सार्वजनिक फाइल स्वीकार है');
+  if (!Number.isFinite(file.size) || file.size <= 0 || file.size > 10 * 1024 * 1024) issues.push('फाइल 0 से अधिक और अधिकतम 10 MB होनी चाहिए');
+  return issues;
+}

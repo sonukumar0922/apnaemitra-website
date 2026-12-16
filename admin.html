@@ -114,7 +114,8 @@
                         <input id="content-url" type="url" placeholder="https://..." class="mt-1 w-full border rounded-xl px-3 py-2 text-sm">
                     </label>
                     <label class="text-xs font-bold">सार्वजनिक PDF/Image (Max 10MB)
-                        <input id="content-file" type="file" accept="application/pdf,image/*" class="mt-1 w-full border rounded-xl px-3 py-1.5 text-xs bg-slate-50">
+                        <p class="text-xs text-amber-700 mt-1">केवल सार्वजनिक सूचना का PDF या JPG/PNG/WebP (10 MB तक)। Draft में भी फाइल सार्वजनिक हो सकती है; निजी दस्तावेज़ कभी अपलोड न करें।</p>
+                        <input id="content-file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" class="mt-1 w-full border rounded-xl px-3 py-1.5 text-xs bg-slate-50">
                     </label>
                     <div id="editor-review" class="md:col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-3 hidden">
                         <p id="editor-issues" class="text-xs font-bold"></p>
@@ -157,7 +158,7 @@
 
     <script type="module">
         import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-        import { safeHttps, officialLink, publicFile, reviewIssues, reviewRows, reviewCounts } from './assets/admin-review.mjs';
+        import { safeHttps, officialLink, publicFile, reviewIssues, publicationIssues, publicUploadIssues, reviewRows, reviewCounts } from './assets/admin-review.mjs';
 
         const supabase = createClient('https://nldekfmoswqecdvydoee.supabase.co', 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY');
         const ADMIN_UID = '2f557264-45f3-40e3-a9ac-8d41ea08ad87';
@@ -203,13 +204,16 @@
             $("admin-login-box").classList.toggle("hidden", !!currentAdmin);
             $("admin-workspace").classList.toggle("hidden", !currentAdmin);
             $("admin-welcome").textContent = currentAdmin ? "Verified Admin: " + currentAdmin.email : "";
-            if (currentAdmin) loadAdminRows();
+            if (currentAdmin) { loadAdminRows(); loadAssistanceRequests(); }
+            else { cachedRows = []; cachedRequests = []; $("admin-content-list").textContent = ""; $("admin-requests-list").textContent = ""; $("content-form").reset(); $("content-id").value = ""; toggleJobFields(); editorState(); }
         });
 
         // Assistance Requests
         async function loadAssistanceRequests() {
-            const { data, error } = await supabase.from('form_submissions').select('*').order('created_at', { ascending: false }).limit(50);
+            if (!currentAdmin) return;
+            const { data, error } = await supabase.from('form_submissions').select('student_name,mobile_number,form_name,status').order('created_at', { ascending: false }).limit(50);
             if (error) return ($("admin-requests-list").innerHTML = `<p class="text-xs text-red-600">${escape(error.message)}</p>`);
+            if (!currentAdmin) return;
             cachedRequests = data || [];
             $("admin-requests-list").innerHTML = cachedRequests.map(req => `
                 <div class="bg-white border rounded-xl p-3 text-xs flex flex-wrap justify-between items-center gap-2">
@@ -235,6 +239,7 @@
         async function loadAdminRows() {
             const { data, error } = await supabase.from('portal_content').select('*').order('created_at', { ascending: false }).limit(500);
             if (error) return notice("Load error: " + error.message, true);
+            if (!currentAdmin) return;
             cachedRows = data || [];
             renderAdminRows();
         }
@@ -309,16 +314,21 @@
         // Save Content
         $("content-form").addEventListener("submit", async e => {
             e.preventDefault();
+            if (!currentAdmin) return notice("Admin login आवश्यक है।", true);
             const title = clean($("content-title").value), url = clean($("content-url").value), status = $("content-status").value;
             if (!title) return notice("Title आवश्यक है।", true);
             if (url && !safeHttps(url)) return notice("केवल HTTPS URL स्वीकार है।", true);
-            if (status === 'published' && !$("review-confirm").checked) return notice("पहले समीक्षा चेकबॉक्स टिक करें।", true);
-
             const id = $("content-id").value, old = cachedRows.find(x => String(x.id) === id);
+            if (id && !old) return notice("रिकॉर्ड फिर से लोड करें।", true);
             let file_path = old?.file_path || "", file_url = old?.file_url || "";
             const file = $("content-file").files[0];
             if (file) {
-                if (file.size > 10 * 1024 * 1024) return notice("File 10MB से छोटी होनी चाहिए।", true);
+                const uploadIssues = publicUploadIssues(file);
+                if (uploadIssues.length) return notice(uploadIssues.join(" · "), true);
+            }
+            const issues = publicationIssues({ title, category: $("content-category").value, status, official_url: url, file_url }, !!file, $("review-confirm").checked);
+            if (issues.length) return notice("Publish से पहले सुधारें: " + issues.join(" · "), true);
+            if (file) {
                 file_path = `${$("content-category").value}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
                 const { error: upErr } = await supabase.storage.from(PUBLIC_BUCKET).upload(file_path, file);
                 if (upErr) return notice("Upload error: " + upErr.message, true);
@@ -335,7 +345,10 @@
                 official_url: url, file_path, file_url, updated_at: new Date().toISOString()
             };
             const { error } = id && old ? await supabase.from('portal_content').update(payload).eq('id', id) : await supabase.from('portal_content').insert([payload]);
-            if (error) return notice("Save error: " + error.message, true);
+            if (error) {
+                if (file) await supabase.storage.from(PUBLIC_BUCKET).remove([file_path]);
+                return notice("Save error: " + error.message, true);
+            }
             $("content-form").reset(); $("content-id").value = ""; toggleJobFields(); editorState();
             notice("✅ सुरक्षित रूप से सेव हो गया!");
             loadAdminRows();
