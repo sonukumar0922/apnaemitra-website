@@ -37,3 +37,18 @@ test('duplicate submission while a valid PDF is uploading creates a single row',
  const first=f.save(),second=f.save();f.upload.resolve({error:null});await Promise.all([first,second]);
  assert.equal(f.uploads.length,1);assert.equal(f.writes.length,1);
 });
+
+test('custom SEO metadata saves and validates without affecting public PDF checks',async()=>{
+ const f=fixture(); await new Promise(resolve=>setImmediate(resolve));
+ f.fill('books','draft');
+ f.get('seo-title').value='राजस्थान इतिहास PDF';
+ f.get('seo-description').value='परीक्षा के लिए इतिहास';
+ f.get('seo-slug').value='rajasthan-history';
+ f.get('seo-tags').value='CET, REET';
+ await f.save();
+ assert.equal(f.writes[0].seo_title,'राजस्थान इतिहास PDF');
+ assert.equal(f.writes[0].meta_description,'परीक्षा के लिए इतिहास');
+ assert.equal(f.writes[0].seo_slug,'rajasthan-history');
+ assert.equal(f.writes[0].seo_tags,'CET, REET');
+ f.get('seo-slug').value='../private';await f.save();assert.equal(f.writes.length,1);
+});
