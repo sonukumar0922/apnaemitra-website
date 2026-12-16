@@ -164,7 +164,7 @@
         const ADMIN_UID = '2f557264-45f3-40e3-a9ac-8d41ea08ad87';
         const PRIVATE_BUCKET = 'portal-files', PUBLIC_BUCKET = 'portal-pdfs';
         const $ = id => document.getElementById(id);
-        let currentAdmin = null, cachedRows = [], cachedRequests = [], reviewPage = 0;
+        let currentAdmin = null, cachedRows = [], cachedRequests = [], reviewPage = 0, savingContent = false;
         const PAGE_SIZE = 20;
 
         const clean = v => String(v || "").trim();
@@ -273,6 +273,7 @@
         }
 
         $("admin-content-list").addEventListener("click", async e => {
+            if (savingContent) return notice("पहले चल रहा Save पूरा होने दें।", true);
             const qPub = e.target.dataset.quickPub, editId = e.target.dataset.edit, delId = e.target.dataset.delete;
             if (qPub) {
                 const row = cachedRows.find(x => String(x.id) === qPub);
@@ -315,6 +316,7 @@
         $("content-form").addEventListener("submit", async e => {
             e.preventDefault();
             if (!currentAdmin) return notice("Admin login आवश्यक है।", true);
+            if (savingContent) return;
             const title = clean($("content-title").value), url = clean($("content-url").value), status = $("content-status").value;
             if (!title) return notice("Title आवश्यक है।", true);
             if (url && !safeHttps(url)) return notice("केवल HTTPS URL स्वीकार है।", true);
@@ -328,15 +330,11 @@
             }
             const issues = publicationIssues({ title, category: $("content-category").value, status, official_url: url, file_url }, !!file, $("review-confirm").checked);
             if (issues.length) return notice("Publish से पहले सुधारें: " + issues.join(" · "), true);
-            if (file) {
-                file_path = `${$("content-category").value}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-                const { error: upErr } = await supabase.storage.from(PUBLIC_BUCKET).upload(file_path, file);
-                if (upErr) return notice("Upload error: " + upErr.message, true);
-                file_url = supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(file_path).data.publicUrl;
-            }
-            const showExtra = ["jobs", "admitCards", "results"].includes($("content-category").value);
+            // Snapshot every reviewed field before asynchronous storage calls.
+            const category = $("content-category").value;
+            const showExtra = ["jobs", "admitCards", "results"].includes(category);
             const payload = {
-                category: $("content-category").value, status, title,
+                category, status, title,
                 description: clean($("content-description").value),
                 organization: showExtra ? clean($("content-organization").value) : "",
                 qualification: showExtra ? clean($("content-qualification").value) : "",
@@ -344,14 +342,33 @@
                 fee: showExtra ? clean($("content-fee").value) : "",
                 official_url: url, file_path, file_url, updated_at: new Date().toISOString()
             };
-            const { error } = id && old ? await supabase.from('portal_content').update(payload).eq('id', id) : await supabase.from('portal_content').insert([payload]);
-            if (error) {
-                if (file) await supabase.storage.from(PUBLIC_BUCKET).remove([file_path]);
-                return notice("Save error: " + error.message, true);
+            savingContent = true;
+            const controls = [...$("content-form").querySelectorAll("input,select,textarea,button")];
+            const previouslyDisabled = controls.map(el => el.disabled);
+            controls.forEach(el => { el.disabled = true; });
+            notice("सेव हो रहा है… कृपया प्रतीक्षा करें।");
+            try {
+                if (file) {
+                    file_path = `${category}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+                    const { error: upErr } = await supabase.storage.from(PUBLIC_BUCKET).upload(file_path, file);
+                    if (upErr) return notice("Upload error: " + upErr.message, true);
+                    file_url = supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(file_path).data.publicUrl;
+                    payload.file_path = file_path; payload.file_url = file_url;
+                }
+                const { error } = id && old ? await supabase.from('portal_content').update(payload).eq('id', id) : await supabase.from('portal_content').insert([payload]);
+                if (error) {
+                    if (file) await supabase.storage.from(PUBLIC_BUCKET).remove([file_path]);
+                    return notice("Save error: " + error.message, true);
+                }
+                $("content-form").reset(); $("content-id").value = ""; toggleJobFields(); editorState();
+                notice("✅ सुरक्षित रूप से सेव हो गया!");
+                loadAdminRows();
+            } catch (error) {
+                notice("Save पूरा नहीं हो सका। दोबारा प्रयास से पहले सूची में रिकॉर्ड जाँचें।", true);
+            } finally {
+                controls.forEach((el, i) => { el.disabled = previouslyDisabled[i]; });
+                savingContent = false;
             }
-            $("content-form").reset(); $("content-id").value = ""; toggleJobFields(); editorState();
-            notice("✅ सुरक्षित रूप से सेव हो गया!");
-            loadAdminRows();
         });
     </script>
 </body>
