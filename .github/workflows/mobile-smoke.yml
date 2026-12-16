@@ -11,6 +11,7 @@ on:
       - 'tests/*.test.*'
       - 'scripts/**'
       - 'tests/editor-desk-browser.cjs'
+      - 'tests/admin-seo-browser.cjs'
       - 'assets/**'
       - 'tests/mobile-smoke.cjs'
       - '.github/workflows/mobile-smoke.yml'
@@ -39,6 +40,7 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
           node tests/mobile-smoke.cjs
           node tests/editor-desk-browser.cjs
+          node tests/admin-seo-browser.cjs
       - name: Save screenshots for review
         if: always()
         uses: actions/upload-artifact@v4

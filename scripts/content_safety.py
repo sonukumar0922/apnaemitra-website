@@ -29,12 +29,18 @@ def public_pdf(value):
     return official_url(v)
 def expired(date):
     return bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(date or '')) and str(date) < datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat())
-def fetch_published(requests, base, key):
+def fetch_published(requests, base, key, include_seo=False):
     if not re.fullmatch(r'https://[a-z0-9]+\.supabase\.co',base):
         raise ValueError('Invalid Supabase URL')
     items=[]; offset=0
+    fields=PUBLIC_FIELDS + (',seo_title,meta_description,seo_slug,seo_tags' if include_seo else '')
     while True:
-        res=requests.get(base+'/rest/v1/portal_content',params={'select':PUBLIC_FIELDS,'status':'eq.published','order':'created_at.desc,id.asc','limit':'200','offset':str(offset)},headers={'apikey':key},timeout=25,allow_redirects=False)
+        res=requests.get(base+'/rest/v1/portal_content',params={'select':fields,'status':'eq.published','order':'created_at.desc,id.asc','limit':'200','offset':str(offset)},headers={'apikey':key},timeout=25,allow_redirects=False)
+        if include_seo and offset==0 and getattr(res,'status_code',None)==400:
+            try: err=res.json()
+            except ValueError: err={}
+            if isinstance(err,dict) and err.get('code') in ('42703','PGRST204') and any(col in str(err.get('message','')) for col in ('seo_title','meta_description','seo_slug','seo_tags')):
+                return fetch_published(requests,base,key)
         res.raise_for_status()
         rows=res.json()
         if not isinstance(rows,list): raise ValueError('Invalid public response')
