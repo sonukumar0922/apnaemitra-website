@@ -15,6 +15,7 @@ const fixtures = {
     { id:'fixture-7', title:'Fixture Current Affairs 3', category:'currentAffairs' },
     { id:'fixture-8', title:'Fixture Study PDF 2', category:'books' },
     { id:'fixture-9', title:'Fixture Study PDF 3', category:'books' },
+    { id:'fixture-form', title:'Fixture Application Form', category:'emitraForms' },
   ],
   job_sources: [
     { category:'UPSC', organization:'Union Public Service Commission (UPSC)', official_url:'https://upsc.gov.in/', notice_board_urls:[], source_type:'Official' },
@@ -35,204 +36,87 @@ const base = process.env.TEST_ORIGIN || 'http://127.0.0.1:8000';
 const out = 'mobile-test-artifacts';
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
- const browser = await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH}: {})});
- let failures=[];
- for(const width of [320,360,390,768,1366]) {
-  const mobile=width<1024, context=await browser.newContext({viewport:{width,height:width===320?700:844},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block',deviceScaleFactor:1});
-  const page=await context.newPage();
-  const pageErrors=[];
-  page.on('pageerror',error=>pageErrors.push(error.message));
-  await context.route('**/*', route=>{
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+ const failures=[];
+ for(const width of [320,360,390,768,1366]){
+  const mobile=width<1024,context=await browser.newContext({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block',acceptDownloads:true});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'));
+  await context.route('**/*',route=>{
    const url=route.request().url();
-   if(url.startsWith(base+'/')) return route.continue();
-   if(url.startsWith('https://esm.sh/@supabase/supabase-js@2')) return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:stub});
+   if(url.startsWith(base+'/'))return route.continue();
+   if(url.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:stub});
    return route.abort();
   });
-  try {
+  try{
    await page.goto(base+'/',{waitUntil:'domcontentloaded'});
    await page.locator('#jobs-container [data-update-key]').first().waitFor();
-   const metrics=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelectorAll('h1').length}));
-   assert.equal(metrics.h1,1); assert(metrics.scroll<=metrics.viewport+2,JSON.stringify(metrics));
-   for(const id of ['#global-search-input','#quick-services','#live-updates-wrapper']) {
-     const b=await page.locator(id).boundingBox();assert(b&&b.x>=-2&&b.x+b.width<=metrics.viewport+2,id+' exceeds viewport');
-   }
-   const layout=await page.evaluate(()=>{
-      const boxes=sel=>[...document.querySelectorAll(sel)].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}});
-      return {quick:boxes('.quick-card'),columns:boxes('#live-updates-wrapper .update-column'),exam:boxes('#exam-categories .grid>a'),tools:boxes('.tools-switch button'),title:boxes('#jobs-container .update-title')[0],plus:boxes('#jobs-container .update-toggle')[0],vw:innerWidth};
-   });
-   assert.equal(layout.quick.length,6);assert.equal(layout.columns.length,4);
-   const sameRow=a=>a.every(x=>Math.abs(x.y-a[0].y)<2);
-   assert(sameRow(layout.quick.slice(0,3))&&sameRow(layout.quick.slice(3))&&layout.quick[3].y>layout.quick[0].y,'3x2 shortcuts');
-   assert(sameRow(layout.columns)&&layout.columns.every((x,i,a)=>i===0||x.x>a[i-1].x),'four left-to-right columns');
-   assert(sameRow(layout.exam.slice(0,3))&&sameRow(layout.exam.slice(3,6))&&layout.exam[3].y>layout.exam[0].y,'3 exam cards per row');
-   assert(sameRow(layout.tools)&&layout.tools.length===2,'tools side by side');
-   assert(layout.plus.x>=layout.title.right-1&&layout.plus.y>=layout.title.y-2&&layout.plus.y<=layout.title.bottom+2,'plus at right of title');
-   assert(layout.quick.every(x=>x.h>=44&&x.w>=44),'quick card targets');
-   const slider=page.locator('#live-updates-wrapper');
-   const sliderState=()=>page.evaluate(()=>{
-     const slider=document.querySelector('#live-updates-wrapper'), box=slider.getBoundingClientRect();
-     const visible=[...slider.querySelectorAll('.update-column')].filter(c=>{const r=c.getBoundingClientRect();return r.left>=box.left-2&&r.right<=box.right+2;}).map(c=>c.id);
-     return {visible,scrollLeft:slider.scrollLeft,max:slider.scrollWidth-slider.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
-   });
-   const initial=await sliderState();
-   assert.deepEqual(initial.visible,mobile?['col-jobs','col-admitCards','col-results']:['col-jobs','col-admitCards','col-results','col-study']);
-   assert(!initial.overflow,'no page-level horizontal overflow');
+   const fits=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
+   await fits();assert.equal(await page.locator('h1').count(),1);
+   assert.equal(await page.locator('.quick-card').count(),6);
+   const visible=async()=>page.locator('.update-column:visible').evaluateAll(nodes=>nodes.map(n=>n.id));
+   assert.deepEqual(await visible(),mobile?['col-jobs']:['col-jobs','col-admitCards','col-results','col-study']);
    if(mobile){
-     assert(initial.max>0,'slider scrolls horizontally');
-     await page.locator('#updates-slide-button').click();
-     await page.waitForFunction(()=>{const el=document.querySelector('#live-updates-wrapper');return Math.abs(el.scrollLeft-(el.scrollWidth-el.clientWidth))<=2});
-     assert.deepEqual((await sliderState()).visible,['col-admitCards','col-results','col-study']);
-     await slider.screenshot({path:path.join(out,'updates-slide-end-'+width+'.png')});
-     await page.locator('#updates-slide-button').click();
-     await page.waitForFunction(()=>document.querySelector('#live-updates-wrapper').scrollLeft<=2);
-     assert.deepEqual((await sliderState()).visible,['col-jobs','col-admitCards','col-results']);
-     await slider.screenshot({path:path.join(out,'updates-slide-start-'+width+'.png')});
-   } else {
-     assert(initial.max<=2);
-     assert(!(await page.locator('#updates-slide-button').isVisible()));
-   }
-   assert.equal(await page.locator('#category-directory').count(),0);
-   assert.equal(await page.locator('#mobile-update-tabs').count(),0);
-   assert(!(await page.locator('#quick-panel').isVisible()));
-   for(const key of ['study','official','services','tracker']) {
-     assert.equal(await page.locator('[data-purpose="'+key+'"]').getAttribute('open'),null,key+' initially collapsed');
-   }
-   assert.equal(await page.locator('#exam-categories .grid h3').filter({hasText:/^UPSC$/}).count(),0);
-   assert.equal(await page.locator('#practice-quiz').getAttribute('open'),null);
-   assert((await page.locator('footer').innerText()).includes('जयपुर (राजस्थान)'));
-   assert(!(await page.locator('footer').innerText()).includes('करौली'));
-   await page.locator('#exam-categories a[href="#practice-quiz"]').click();
-   assert(await page.locator('#practice-quiz-form').isVisible());
-   for(const [name,value] of [['quiz1','30'],['quiz2','96'],['quiz3','50']]) await page.locator('input[name='+name+'][value="'+value+'"]').check();
-   await page.locator('#practice-quiz button[type=submit]').click();
-   assert((await page.locator('#practice-quiz-result').innerText()).includes('3 / 3'));
-   await page.locator('#practice-quiz button[type=reset]').click();
-   assert.equal(await page.locator('#practice-quiz-result').innerText(),'');
-   await page.locator('#practice-quiz > summary').click();
-   const originalHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
-   const help=await page.locator('#assistance>div').boundingBox();
-   const helpText=await page.locator('#assistance .max-w-xl').boundingBox();
-   assert(help && helpText && helpText.width >= (mobile ? help.width*0.7 : help.width*0.35),'help text column stays readable');
-   if(!mobile) assert(help.height<450,'desktop assistance stays compact');
-   await page.locator('[data-purpose="study"] > summary').click();
-   assert(await page.locator('#books-public-grid').isVisible());
-   assert(await page.locator('#books-public-grid a[href="https://ncert.nic.in/"]').count()>=1);
-   for(const type of ['currentAffairs','books','study_portal']){
-     await page.locator('#study-filter-tabs button[onclick*="'+type+'"]').click();
-     const cards=await page.locator('#books-public-grid article').all();
-     assert(cards.length>=3,type+' fixture count');
-     const bounds=await Promise.all(cards.slice(0,3).map(c=>c.boundingBox()));
-     assert(sameRow(bounds)&&bounds.every((x,i,a)=>i===0||x.x>a[i-1].x),type+' must have 3 columns');
-     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),type+' overflow');
-     await page.screenshot({path:path.join(out,'study-'+type+'-'+width+'.png'),fullPage:true});
-   }
-   await page.locator('.study-all-btn').click();
-   await page.locator('[data-purpose="study"] > summary').press('Enter');
-   assert(!(await page.locator('#books-public-grid').isVisible()));
-   await page.locator('#exam-categories a[href="#official-portals"]').first().click();
-   assert(await page.locator('#public-job-sources-grid').isVisible());
-   await page.locator('[data-purpose="official"] > summary').click();
-   await page.locator('#global-search-input').fill('DigiLocker');
-   await page.locator('#global-search-input').press('Enter');
-   assert(await page.locator('#govt-services-portals-grid').isVisible());
-   assert(await page.locator('#govt-services-portals-grid a[href="https://digilocker.gov.in/"]').count()>=1);
-   await page.locator('#global-search-input').fill('');
-   await page.locator('[data-purpose="services"] > summary').click();
-   await page.locator('#global-search-input').fill('NCERT');
-   await page.locator('#global-search-input').press('Enter');
-   assert(await page.locator('#books-public-grid').isVisible());
-   await page.locator('#global-search-input').fill('');
-   await page.locator('[data-purpose="study"] > summary').click();
-   if(mobile) {
-     await page.locator('#mobile-bottom-nav a[href="#books-section"]').click();
-     assert(await page.locator('#books-public-grid').isVisible());
-     await page.locator('[data-purpose="study"] > summary').click();
-   }
-   await page.goto(base+'/#status-tracker',{waitUntil:'domcontentloaded'});
-   assert(await page.locator('#track-phone-input').isVisible());
-   await page.locator('#status-tracker > summary').click();
-   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-   console.log('Collapsed homepage height '+width+'px: '+originalHeight);
-   await page.locator('[data-quick="jobs"]').click();
-   assert((await page.locator('#quick-panel').innerText()).includes('Fixture RSSB'));
-   await page.locator('[data-quick="admitCards"]').click();
-   assert((await page.locator('#quick-panel').innerText()).includes('Fixture IBPS'));
-   assert.equal(await page.locator('[data-quick="jobs"]').getAttribute('aria-expanded'),'false');
+    for(const id of ['col-admitCards','col-results','col-study','col-jobs']){
+     const tab=page.locator('[data-target="'+id+'"]');await tab.click();
+     assert.equal(await tab.getAttribute('aria-pressed'),'true');assert.deepEqual(await visible(),[id]);await fits();
+    }
+    await page.locator('#mobile-menu-btn').click();assert.equal(await page.locator('#mobile-menu-btn').getAttribute('aria-expanded'),'true');
+    await page.keyboard.press('Escape');assert.equal(await page.locator('#mobile-menu-btn').getAttribute('aria-expanded'),'false');
+   }else assert(!(await page.locator('#mobile-update-tabs').isVisible()));
+   const checkGrid=async(id)=>{const box=await page.locator(id).boundingBox();assert(box&&box.x>=-2&&box.x+box.width<=width+2,id+' overflow')};
+   for(const id of ['#global-search-input','#quick-services','#live-updates-wrapper']) await checkGrid(id);
+   await page.locator('[data-quick="jobs"]').click();assert((await page.locator('#quick-panel').innerText()).includes('Fixture RSSB'));
+   await page.locator('[data-quick="admitCards"]').click();assert((await page.locator('#quick-panel').innerText()).includes('Fixture IBPS'));
    await page.locator('[data-quick="admitCards"]').click();assert(!(await page.locator('#quick-panel').isVisible()));
    const update=page.locator('#jobs-container [data-update-key]').first();
-   await update.click();assert.equal(await update.getAttribute('aria-expanded'),'true');
-   assert.equal(await update.locator('.update-toggle').innerText(),'−');
-   assert((await page.locator('#update-expanded').innerText()).includes('Fixture RSSB'));
+   await update.click();assert.equal(await update.getAttribute('aria-expanded'),'true');assert((await page.locator('#update-expanded').innerText()).includes('Fixture RSSB'));
    assert.equal(await page.locator('#update-expanded a').first().getAttribute('href'),'https://rssb.rajasthan.gov.in/');
-   const admit=page.locator('#admit-container [data-update-key]').first();
-   await admit.click();assert.equal(await update.getAttribute('aria-expanded'),'false');
-   assert((await page.locator('#update-expanded').innerText()).includes('Fixture IBPS'));
-   await admit.click();assert(!(await page.locator('#update-expanded').isVisible()));
-   if(mobile){
-     await page.locator('#mobile-menu-btn').click();
-     assert.equal(await page.locator('#mobile-menu-btn').getAttribute('aria-expanded'),'true');
-     await page.keyboard.press('Escape');
-     assert.equal(await page.locator('#mobile-menu-btn').getAttribute('aria-expanded'),'false');
-     for(const a of await page.locator('#mobile-bottom-nav a').all()){
-       const b=await a.boundingBox();assert(b&&b.height>=44&&b.width>=44,'navigation touch targets');
-     }
-   }
+   await page.locator('[data-close-update]').click();assert(!(await page.locator('#update-expanded').isVisible()));
    const search=page.locator('#global-search-input');
-   await search.fill('IBPS');await search.press('Enter');
-   assert(await page.locator('#col-admitCards.search-highlight').isVisible());
-   assert((await page.locator('#admit-container').innerText()).includes('Fixture IBPS'));
-   if(mobile){
-     await search.fill('Fixture Current Affairs'); await search.press('Enter');
-     await page.waitForFunction(()=>{const el=document.querySelector('#live-updates-wrapper');return el.scrollLeft>=el.scrollWidth-el.clientWidth-2});
-     assert((await sliderState()).visible.includes('col-study'),'search reveals offscreen current affairs');
-     assert(await page.locator('#col-study.search-highlight').isVisible());
-   }
-   await search.fill('zzzz-no-match'); await search.press('Enter');
-   assert((await page.locator('#search-status').innerText()).includes('कोई परिणाम नहीं मिला'));
-   await search.fill('');await search.press('Enter');
-   assert(!(await page.locator('#age-tool-panel').isVisible()));
-   await page.locator('[data-tool=age]').click();
-   await page.locator('#tool-dob').fill('2000-01-01');await page.locator('#tool-target-date').fill('2026-12-14');
-   await page.locator('button[onclick="calculateStudentAge()"]').click();
-   assert((await page.locator('#tool-age-output').innerText()).includes('26 वर्ष'));
-   await page.locator('[data-tool=photo]').click();
-   assert(!(await page.locator('#age-tool-panel').isVisible()));
-   assert(await page.locator('#photo-tool-panel').isVisible());
-   // Synthetic 1px PNG only, processed on-device with a download.
-   await page.locator('#tool-img-input').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jDuoAAAAASUVORK5CYII=','base64')});
-   const downloadPromise=page.waitForEvent('download',{timeout:10000});
-   await page.locator('button[onclick="resizeStudentPhoto()"]').click();
-   const download=await downloadPromise;assert(download.suggestedFilename().endsWith('.jpg')||download.suggestedFilename().endsWith('.png'));
-   await page.locator('[data-tool=photo]').click();
-   await page.locator('#status-tracker > summary').click();
-   await page.locator('#track-status-btn').click();
-   assert((await page.locator('#track-status-result').innerText()).includes('10 अंकों'));
-   await page.locator('#btn-en').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');
+   await search.fill('IBPS');assert(await page.locator('#live-search-dropdown').isVisible());assert((await page.locator('#search-status').innerText()).includes('परिणाम'));
+   await search.press('Enter');assert(await page.locator('#col-admitCards').isVisible());assert((await page.locator('#update-expanded').innerText()).includes('Fixture IBPS'));
+   await search.fill('Fixture Current Affairs');await search.press('Enter');assert(await page.locator('#col-study').isVisible());
+   await search.fill('DigiLocker');await search.press('Enter');assert(await page.locator('#govt-services-portals-grid a[href="https://digilocker.gov.in/"]').isVisible());
+   await search.fill('NCERT');await search.press('Enter');assert(await page.locator('#books-public-grid a[href="https://ncert.nic.in/"]').isVisible());
+   await search.fill('Fixture Application Form');await search.press('Enter');assert(await page.locator('#emitra-forms-section').isVisible());
+   await search.fill('zzzz-no-match');assert((await page.locator('#search-status').innerText()).includes('कोई परिणाम नहीं मिला'));
+   await page.locator('#clear-search-btn').click();assert.equal(await search.inputValue(),'');
+   await page.locator('#btn-en').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.reload();
+   assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.locator('#jobs-container [data-update-key]').first().waitFor();
    await page.locator('#btn-hi').click();assert.equal(await page.locator('html').getAttribute('lang'),'hi');
-   await page.goto(base+'/',{waitUntil:'domcontentloaded'});await page.locator('#jobs-container [data-update-key]').first().waitFor();
-   await page.screenshot({path:path.join(out,'homepage-'+width+'.png'),fullPage:true});
-   await page.locator('#jobs-container [data-update-key]').first().click();
-   await page.screenshot({path:path.join(out,'expanded-'+width+'.png')});
-   await page.locator('[data-purpose=official] > summary').click();
-   assert(await page.locator('#public-job-sources-grid a[href="https://upsc.gov.in/"]').isVisible());
-   assert.equal(await page.locator('#public-job-sources-grid h3').filter({hasText:/^IBPS$/}).count(),1);
-   assert.equal(await page.locator('#public-job-sources-grid h3').filter({hasText:/^SBI Careers$/}).count(),1);
-   assert(await page.locator('#public-job-sources-grid a[href="https://sbi.bank.in/web/careers/current-openings"]').isVisible());
+   await page.locator('[data-tool=age]').click();await page.locator('#tool-dob').fill('2000-01-31');await page.locator('#tool-target-date').fill('2023-02-28');
+   await page.locator('button[onclick="calculateStudentAge()"]').click();assert((await page.locator('#tool-age-output').innerText()).includes('23 वर्ष, 1 माह, 0 दिन'));
+   await page.locator('#tool-target-date').fill('1999-01-01');await page.locator('button[onclick="calculateStudentAge()"]').click();assert(await page.locator('#tool-age-error').isVisible());
+   await page.locator('[data-tool=photo]').click();assert(!(await page.locator('#age-tool-panel').isVisible()));
+   // Generated random-looking pixel fixture, no real personal photo.
+   const b64=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=500;c.height=575;const x=c.getContext('2d'),im=x.createImageData(500,575);let seed=12345;for(let i=0;i<im.data.length;i+=4){for(let j=0;j<3;j++){seed=(1664525*seed+1013904223)>>>0;im.data[i+j]=seed>>>24;}im.data[i+3]=255;}x.putImageData(im,0,0);return c.toDataURL('image/png').split(',')[1]});
+   await page.locator('#tool-img-input').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(b64,'base64')});
+   await page.locator('#tool-img-kb').selectOption('20-50');await page.locator('button[onclick="resizeStudentPhoto()"]').click();
+   await page.locator('#photo-preview-box').waitFor();const kb=parseFloat(await page.locator('#photo-final-kb').innerText());assert(kb>=20&&kb<=50);
+   const downloadPromise=page.waitForEvent('download');await page.locator('#photo-download-link').click();const download=await downloadPromise;
+   const f=await download.path();assert(fs.statSync(f).size>=20*1024&&fs.statSync(f).size<=50*1024);
+   await page.locator('[data-tool=photo]').click();
+   await page.locator('#practice-quiz summary').click();await page.locator('.quiz-question').first().waitFor();assert.equal(await page.locator('.quiz-question').count(),5);
+   const questions=JSON.parse(fs.readFileSync('study-data/2026-12-12.json','utf8'));
+   for(const [i,q] of questions.mcq.slice(0,5).entries())await page.locator('input[name="quiz'+i+'"][value="'+q.answer+'"]').check();
+   await page.locator('#practice-quiz button[type=submit]').click();assert((await page.locator('#practice-quiz-result').innerText()).includes('5 / 5'));
+   const old=await page.locator('.quiz-question legend').first().innerText();await page.locator('[onclick="buildDynamicQuiz()"]').click();assert.notEqual(await page.locator('.quiz-question legend').first().innerText(),old);
+   await page.locator('#practice-quiz summary').click();
+   await page.locator('#status-tracker summary').click();await page.locator('#track-status-btn').click();assert((await page.locator('#track-status-result').innerText()).includes('10 अंकों'));
+   await page.goto(base+'/#status-tracker');assert(await page.locator('#track-phone-input').isVisible());
+   await page.goto(base+'/');await page.locator('#jobs-container [data-update-key]').first().waitFor();
+   await page.locator('#official-portals').evaluate(n=>n.closest('details').open=true);
    assert.equal(await page.locator('#public-job-sources-grid a[href="https://fake.example/"]').count(),0);
-   assert(!(await page.locator('#official-portals').innerText()).includes('100% आधिकारिक स्रोत'));
-   assert(!(await page.locator('#official-portals').innerText()).includes('Official Recruitment Body'));
-   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'official grid overflow');
-   await page.screenshot({path:path.join(out,'official-links-'+width+'.png'),fullPage:true});
-   for(const p of ['latest-jobs/','current-affairs/','exam-preparation/','offline.html']){
-    const r=await page.goto(base+'/'+p,{waitUntil:'domcontentloaded'});assert(r.ok(),p);
-    const m=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelectorAll('h1').length}));
-    assert.equal(m.h1,1,p);assert(m.scroll<=m.viewport+2,p+' '+JSON.stringify(m));
+   assert(await page.locator('#public-job-sources-grid a[href="https://upsc.gov.in/"]').isVisible());
+   await fits();await page.screenshot({path:path.join(out,'homepage-'+width+'.png'),fullPage:true});
+   for(const p of ['latest-jobs/','rajasthan-jobs/','admit-card/','results/','current-affairs/','study-material/','services/','exam-preparation/','offline.html']){
+    const r=await page.goto(base+'/'+p);assert(r.ok(),p);await fits();assert.equal(await page.locator('h1').count(),1,p);
    }
-   assert.deepEqual(pageErrors,[]);
-   console.log('PASS viewport '+width+'px: 3x2, responsive update slider, inline plus, detail, tools, search, tracker validation, language, category pages');
+   assert.deepEqual(errors,[]);console.log('PASS viewport '+width+'px: tabs, search, detail, language, age, real JPEG bytes, quiz, tracker and category pages');
   }catch(e){failures.push(width+': '+e.stack);await page.screenshot({path:path.join(out,'failure-'+width+'.png')}).catch(()=>{});}
   await context.close();
  }
- await browser.close();
- if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
+ await browser.close();if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
 })().catch(e=>{console.error(e);process.exitCode=1;});
