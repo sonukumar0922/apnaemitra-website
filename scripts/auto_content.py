@@ -364,6 +364,24 @@ def insert(rows, do_archive=False):
             print('Draft candidate submitted:',row['title'])
         print(f'Total draft insert attempts accepted: {inserted_count}')
 
+def report_source_coverage(candidate_count, ok, fail):
+    """Surface partial coverage without relaxing verification or publishing anything."""
+    heading = 'Partial coverage' if fail else 'Source coverage'
+    if fail:
+        print(f'::warning::{fail} official sources skipped; inspect source-report.json before editorial review.')
+    summary_path = os.getenv('GITHUB_STEP_SUMMARY')
+    if summary_path:
+        try:
+            with open(summary_path, 'a', encoding='utf-8') as summary:
+                summary.write(f'## {heading} — official-source draft fetch\n\n'
+                              f'- Candidates: {candidate_count}\n'
+                              f'- Sources with candidates: {ok}\n'
+                              f'- Sources skipped: {fail}\n\n'
+                              'See source-report.json in auto-fetch-report for details. '
+                              'Candidates require editorial review; no automatic publication.\n')
+        except OSError:
+            print('Source coverage summary unavailable; see source-report.json.', file=sys.stderr)
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--write',action='store_true')
@@ -374,6 +392,7 @@ def main():
     rows,ok,fail=collect(source_name=args.source) if args.source else collect()
     Path('preview.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'{len(rows)} candidates; {ok} sources successful; {fail} skipped')
+    report_source_coverage(len(rows), ok, fail)
     write_review_report(rows, ok, fail, Path('source-report.json'), ROOT/'sources.json')
     if ok == 0:
         print('No source yielded candidates; inspect source-report.json.', file=sys.stderr)
