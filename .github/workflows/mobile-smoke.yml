@@ -7,6 +7,9 @@ on:
     paths:
       - 'index.html'
       - 'editor.html'
+      - 'admin.html'
+      - 'tests/*.test.*'
+      - 'scripts/**'
       - 'tests/editor-desk-browser.cjs'
       - 'assets/**'
       - 'tests/mobile-smoke.cjs'
@@ -24,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test JavaScript validation and admin saves (synthetic only)
+        run: node --test tests/*.test.*
       - name: Install Chromium for mobile viewport tests
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
@@ -42,3 +47,20 @@ jobs:
           path: mobile-test-artifacts/
           if-no-files-found: ignore
           retention-days: 7
+
+  python-unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
+      - name: Install test dependencies
+        run: pip install -r scripts/requirements.txt
+      - name: Run Python unit tests (no production credentials)
+        run: python -m unittest discover -s scripts -p 'test_*.py'
