@@ -75,16 +75,23 @@ def make_slug(title,item_id):
     uid=re.sub(r'[^a-zA-Z0-9]','',str(item_id or ''))[:8]
     return f'{clean[:60]}-{uid}' if uid else clean[:60]
 
+def preferred_slug(item, uid):
+    custom=str(item.get('seo_slug') or '')
+    if re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',custom) and len(custom)<=60:
+        return make_slug(custom,uid)
+    return make_slug(item.get('title'),uid)
+
 def nav():
     return '<nav aria-label="मुख्य नेविगेशन"><a href="/">होम</a> '+''.join(f'<a href="/{p}/">{e(t)}</a> ' for p,(t,_) in PAGES.items())+'</nav>'
-def layout(title,description,path,body,schema=None,robots='index, follow',category=None):
+def layout(title,description,path,body,schema=None,robots='index, follow',category=None,seo_title=None):
     crumb,crumb_schema=breadcrumb(title,path,category)
+    meta_title=excerpt(seo_title,70) or title
     schemas=[crumb_schema]+([schema] if schema else [])
     data=json.dumps(schemas,ensure_ascii=False).replace('</','<\\/')
     schema_tag=f'<script type="application/ld+json">{data}</script>'
     description=excerpt(description)
     og_type='article' if path.startswith('/updates/') and schema else 'website'
-    return f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | Apna eMitra</title><meta name="description" content="{e(description[:155])}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE_URL}{e(path)}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Apna eMitra"><meta property="og:locale" content="hi_IN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{e(title)} | Apna eMitra"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{BASE_URL}/apnaemitralogo.png"><meta property="og:title" content="{e(title)} | Apna eMitra"><meta property="og:description" content="{e(description[:155])}"><meta property="og:url" content="{BASE_URL}{e(path)}"><meta property="og:image" content="{BASE_URL}/apnaemitralogo.png"><link rel="icon" href="/apnaemitralogo.png"><link rel="stylesheet" href="/assets/content-pages.css">{schema_tag}</head><body><header><a href="/" class="brand"><img width="40" height="40" src="/apnaemitralogo.png" alt="">Apna <span>eMitra</span></a><p>आवेदन से सफलता तक</p></header>{nav()}<main id="main-content">{crumb}{body}</main><footer>Apna eMitra स्वतंत्र शैक्षणिक मंच है, सरकारी वेबसाइट नहीं। आवेदन से पहले विभाग की मूल सूचना पढ़ें। <a href="/privacy.html">गोपनीयता नीति</a></footer></body></html>'''
+    return f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(meta_title)} | Apna eMitra</title><meta name="description" content="{e(description[:155])}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE_URL}{e(path)}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Apna eMitra"><meta property="og:locale" content="hi_IN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{e(meta_title)} | Apna eMitra"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{BASE_URL}/apnaemitralogo.png"><meta property="og:title" content="{e(meta_title)} | Apna eMitra"><meta property="og:description" content="{e(description[:155])}"><meta property="og:url" content="{BASE_URL}{e(path)}"><meta property="og:image" content="{BASE_URL}/apnaemitralogo.png"><link rel="icon" href="/apnaemitralogo.png"><link rel="stylesheet" href="/assets/content-pages.css">{schema_tag}</head><body><header><a href="/" class="brand"><img width="40" height="40" src="/apnaemitralogo.png" alt="">Apna <span>eMitra</span></a><p>आवेदन से सफलता तक</p></header>{nav()}<main id="main-content">{crumb}{body}</main><footer>Apna eMitra स्वतंत्र शैक्षणिक मंच है, सरकारी वेबसाइट नहीं। आवेदन से पहले विभाग की मूल सूचना पढ़ें। <a href="/privacy.html">गोपनीयता नीति</a></footer></body></html>'''
 
 def render_individual_page(item,slug):
     title=str(item.get('title') or 'अपडेट')
@@ -107,7 +114,10 @@ def render_individual_page(item,slug):
     links=(f'<a class="button" href="{e(source)}" target="_blank" rel="noopener noreferrer">आधिकारिक स्रोत देखें</a>' if source else '')+(f'<a class="button green" href="{e(pdf)}" target="_blank" rel="noopener noreferrer">सार्वजनिक PDF / संसाधन</a>' if pdf else '')
     if item.get('file_url') and not pdf: links+='<p>इस PDF का सार्वजनिक लिंक अभी उपलब्ध नहीं है।</p>'
     body=f'<article><p class="eyebrow">Apna eMitra • {e(date)}</p><h1>{e(title)}</h1><p class="notice">{e(msg)}</p><dl>{fields}</dl><p class="description">{e(desc)}</p><div class="actions">{links}<a class="button secondary" href="/#official-portals">भर्ती बोर्ड और सरकारी पोर्टल</a><a class="button secondary" href="/exam-preparation/">परीक्षा की तैयारी</a></div><p>नई आवेदन, दस्तावेज़ अपलोड और भुगतान सेवाएँ बंद हैं।</p></article>'
-    return layout(title, title+' — '+desc, path,body,schema if detail_indexable(item) else None,robots='index, follow' if detail_indexable(item) else 'noindex, follow',category=CATEGORY_PATH.get(cat))
+    tags=[tag.strip() for tag in str(item.get('seo_tags') or '')[:250].split(',') if tag.strip()][:15]
+    if tags:
+        body += '<p class="description"><strong>विषय:</strong> '+e(' · '.join(tags))+'</p>'
+    return layout(title, excerpt(item.get('meta_description'),155) or title+' — '+desc, path,body,schema if detail_indexable(item) else None,robots='index, follow' if detail_indexable(item) else 'noindex, follow',category=CATEGORY_PATH.get(cat),seo_title=item.get('seo_title'))
 def match(item,group):
     c=item.get('category')
     if group=='rajasthan': return c=='jobs' and bool(re.search(r'rajasthan|rssb|rpsc|rsmssb|राजस्थान',str(item.get('title',''))+' '+str(item.get('organization','')),re.I))
@@ -126,7 +136,7 @@ def build(items, authoritative=False):
     for item in items:
         uid=str(item.get('id') or '')
         if not re.fullmatch(r'[0-9a-fA-F-]{36}',uid): raise ValueError('Invalid record ID')
-        slug=existing.get(uid[:8],make_slug(item.get('title'),uid))
+        slug=existing.get(uid[:8],preferred_slug(item,uid))
         if not re.fullmatch(r'[a-zA-Z0-9-]+',slug): raise ValueError('Unsafe slug')
         if slug in used: raise ValueError('Duplicate detail slug')
         used.add(slug)
@@ -160,7 +170,7 @@ def main():
     if args.input: items=json.loads(Path(args.input).read_text())
     else:
         import requests
-        items=fetch_published(requests,os.environ.get('SUPABASE_URL','https://nldekfmoswqecdvydoee.supabase.co').strip().rstrip('/'),PUBLIC_KEY)
+        items=fetch_published(requests,os.environ.get('SUPABASE_URL','https://nldekfmoswqecdvydoee.supabase.co').strip().rstrip('/'),PUBLIC_KEY,include_seo=True)
     if not isinstance(items,list) or not items: raise ValueError('Empty response: refuse to replace website output')
     if args.input and any(item.get("status")!="published" for item in items): raise ValueError("Offline snapshot requires explicit published status")
     build(items,authoritative=not bool(args.input))
