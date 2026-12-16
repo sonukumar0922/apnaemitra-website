@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base=process.env.TEST_ORIGIN||'http://127.0.0.1:8000';
+const stub=`export function createClient(){return{auth:{onAuthStateChange(fn){queueMicrotask(()=>fn('SIGNED_IN',{user:{id:'2f557264-45f3-40e3-a9ac-8d41ea08ad87',email:'fixture@example.invalid'}}))}},from(){const q={select(){return q},order(){return q},limit(){return Promise.resolve({data:[],error:null})}};return q}}}`;
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+try{for(const width of [360,768,1280]){const page=await browser.newPage({viewport:{width,height:850}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.request().url().startsWith('https://esm.sh/')?route.fulfill({contentType:'application/javascript',body:stub}):route.abort());
+await page.goto(base+'/admin.html');await page.locator('#seo-title').waitFor({state:'attached'});await page.locator('summary').filter({hasText:'Advanced SEO'}).click();
+await page.locator('#content-title').fill('राजस्थान इतिहास PDF 2026');await page.locator('#content-description').fill('केवल स्थानीय परीक्षण');await page.locator('#seo-autofill').click();assert.equal(await page.locator('#seo-title').inputValue(),'राजस्थान इतिहास PDF 2026');
+await page.locator('#seo-slug').fill('rajasthan-history-pdf');assert((await page.locator('#seo-preview-url').innerText()).includes('rajasthan-history-pdf'));
+assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);await page.close();console.log('PASS Admin SEO '+width+'px — isolated fixture, no external writes');}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
