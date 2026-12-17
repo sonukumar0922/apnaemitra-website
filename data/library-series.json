@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "series": [
+    {
+      "slug": "ssc-cgl-mains-gk-2026",
+      "exam": "SSC CGL",
+      "year": 2026,
+      "title": "SSC CGL Mains 2026 General Awareness (GK)",
+      "seo_title": "SSC CGL Mains GK 2026 Hindi PDF",
+      "description": "SSC CGL Tier-II की हिंदी सामान्य ज्ञान अध्ययन श्रृंखला: इतिहास, संविधान, भूगोल, विज्ञान, Static GK, चयनित करेंट अफेयर्स और मॉक टेस्ट।",
+      "enabled": false,
+      "volumes": [
+        {"title": "इतिहास एवं कला संस्कृति", "description": "प्राचीन, मध्यकालीन और आधुनिक इतिहास, स्वतंत्रता आंदोलन तथा कला संस्कृति।", "record_id": null, "approved_file_url": null},
+        {"title": "संविधान एवं राजव्यवस्था", "description": "मूल अधिकार, कर्तव्य, अनुच्छेद, संसद और न्यायपालिका।", "record_id": null, "approved_file_url": null},
+        {"title": "भूगोल एवं अर्थव्यवस्था", "description": "भारत और विश्व का भूगोल, बैंकिंग और राष्ट्रीय आय।", "record_id": null, "approved_file_url": null},
+        {"title": "विज्ञान एवं पर्यावरण", "description": "भौतिकी, रसायन, जीव विज्ञान, पारिस्थितिकी और प्रौद्योगिकी।", "record_id": null, "approved_file_url": null},
+        {"title": "Static GK एवं सरकारी योजनाएँ", "description": "खेल, सम्मान, पुस्तकें, महत्वपूर्ण दिवस और योजनाओं का परिचय।", "record_id": null, "approved_file_url": null},
+        {"title": "चयनित Current Affairs 2025–2026", "description": "चयनित स्रोत-आधारित घटनाएँ; संपूर्ण मासिक कवरेज नहीं।", "record_id": null, "approved_file_url": null},
+        {"title": "Mock Tests एवं Quick Revision", "description": "समयबद्ध सामान्य जागरूकता अभ्यास और रिवीजन।", "record_id": null, "approved_file_url": null}
+      ]
+    }
+  ]
+}

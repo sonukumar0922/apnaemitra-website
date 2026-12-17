@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 from datetime import date
 from generate_seo import BASE_URL,PAGES
+from library_series import managed_paths, load_series, CATALOG, series_path
 
 class Page(HTMLParser):
     def __init__(self,raw):
@@ -53,7 +54,12 @@ def check(root):
     if len(urls)!=len(set(urls)): errors.append('Duplicate sitemap URL')
     expected=['/','/privacy.html']+['/'+p+'/' for p in PAGES]
     detail_paths=['/updates/'+f.name for f in sorted((root/'updates').glob('*.html'))]
-    paths=expected+detail_paths
+    library_paths=managed_paths(root)
+    manifest=load_series(root)
+    if manifest:
+        for path in [CATALOG]+[series_path(s["slug"]) for s in manifest]:
+            if path not in library_paths: errors.append("Missing managed library page "+path)
+    paths=expected+detail_paths+library_paths
     titles={};descriptions={};noindex=[]
     for path in paths:
         try: p=Page(local_path(root,path).read_text(encoding='utf-8'))
