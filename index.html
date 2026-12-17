@@ -136,7 +136,55 @@
             .quick-label { font-size: 11px; }
         }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
-    </style>
+    /* Category accents: scoped to shortcuts and latest update board. */
+#quick-services, #latest-jobs-section {
+    --aem-accent: #1d4ed8; --aem-soft: #eff6ff; --aem-edge: #bfdbfe;
+}
+#quick-services .quick-card[data-quick="jobs"], #quick-services:has([data-quick="jobs"][aria-expanded="true"]), #col-jobs, #latest-jobs-section [data-target="col-jobs"] {
+    --aem-accent: #1d4ed8; --aem-soft: #eff6ff; --aem-edge: #bfdbfe;
+}
+#quick-services .quick-card[data-quick="admitCards"], #quick-services:has([data-quick="admitCards"][aria-expanded="true"]), #col-admitCards, #latest-jobs-section [data-target="col-admitCards"] {
+    --aem-accent: #0e7490; --aem-soft: #ecfeff; --aem-edge: #a5f3fc;
+}
+#quick-services .quick-card[data-quick="results"], #quick-services:has([data-quick="results"][aria-expanded="true"]), #col-results, #latest-jobs-section [data-target="col-results"] {
+    --aem-accent: #166534; --aem-soft: #f0fdf4; --aem-edge: #bbf7d0;
+}
+#quick-services .quick-card[data-quick="study"], #quick-services:has([data-quick="study"][aria-expanded="true"]), #col-study, #latest-jobs-section [data-target="col-study"] {
+    --aem-accent: #7e22ce; --aem-soft: #faf5ff; --aem-edge: #e9d5ff;
+}
+#quick-services .quick-card[data-quick="pdf"], #quick-services:has([data-quick="pdf"][aria-expanded="true"]) {
+    --aem-accent: #92400e; --aem-soft: #fffbeb; --aem-edge: #fde68a;
+}
+#quick-services .quick-card[data-quick="services"], #quick-services:has([data-quick="services"][aria-expanded="true"]) {
+    --aem-accent: #be123c; --aem-soft: #fff1f2; --aem-edge: #fecdd3;
+}
+#quick-services .quick-card { color: var(--aem-accent); border-color: var(--aem-edge); min-height: 54px; }
+#quick-services .quick-card > div { background: var(--aem-soft); color: var(--aem-accent); }
+#quick-services .quick-indicator { color: var(--aem-accent); }
+#quick-services .quick-card:hover, #quick-services .quick-card[aria-expanded="true"] { background: var(--aem-soft); border-color: var(--aem-accent); }
+#quick-panel { border-color: var(--aem-edge); border-top: 3px solid var(--aem-accent); padding: 12px; }
+#quick-panel .detail-heading { color: var(--aem-accent); }
+#quick-panel .detail-heading button { color: var(--aem-accent); background: var(--aem-soft); border-color: var(--aem-edge); }
+#quick-panel .quick-list { list-style: none; margin: 4px 0 6px; padding: 0; }
+#quick-panel .quick-list li + li { border-top: 1px solid var(--aem-edge); }
+#quick-panel .quick-list a { display: flex; align-items: center; gap: 9px; color: var(--aem-accent); font-size: 14px; font-weight: 600; line-height: 1.45; min-height: 44px; padding: 9px 8px; text-decoration: none; border-radius: 6px; overflow-wrap: anywhere; }
+#quick-panel .quick-list a::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); }
+#quick-panel .quick-list a:hover, #quick-panel .quick-list a:focus-visible { background: var(--aem-soft); text-decoration: none; }
+#quick-panel .quick-links a { color: var(--aem-accent); background: var(--aem-soft); border: 1px solid var(--aem-edge); border-radius: 7px; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+#quick-panel .quick-links a:hover { border-color: var(--aem-accent); }
+#latest-jobs-section .update-item { color: var(--aem-accent); border-color: var(--aem-edge); padding: 10px 11px; }
+#latest-jobs-section .update-title { font-weight: 600; line-height: 1.45; text-decoration: none; }
+#latest-jobs-section .update-item:hover, #latest-jobs-section .update-item[aria-expanded="true"] { background: var(--aem-soft); }
+#latest-jobs-section .update-toggle { color: var(--aem-accent); border-color: var(--aem-edge); background: var(--aem-soft); }
+#latest-jobs-section .update-more { color: var(--aem-accent); border-color: var(--aem-edge); }
+#latest-jobs-section .mobile-tab-btn.active { background: var(--aem-accent); color: #fff; }
+#quick-services :where(button,a):focus-visible, #latest-jobs-section :where(button,a):focus-visible { outline: 2px solid var(--aem-accent); outline-offset: -2px; }
+@media (max-width: 420px) {
+    #quick-panel { padding: 10px; }
+    #quick-panel .quick-list a { padding: 9px 5px; font-size: 13.5px; }
+    #quick-services .quick-card { min-height: 58px; }
+}
+</style>
 
     <!-- Website structured data -->
     <script type="application/ld+json">
