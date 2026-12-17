@@ -5,6 +5,7 @@ from datetime import datetime, date
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from content_safety import official_url, public_pdf, expired, fetch_published, RECRUITMENT
+from library_series import build_library, load_series
 
 ROOT=Path(__file__).resolve().parents[1]
 UPDATES_DIR=ROOT/'updates'
@@ -125,6 +126,7 @@ def match(item,group):
     if group=='services': return c in ('schemes','documents','emitraForms')
     return c==group
 def build(items, authoritative=False):
+    load_series(ROOT)  # fail before generating files on an invalid manifest
     UPDATES_DIR.mkdir(exist_ok=True)
     existing={}
     for f in sorted(UPDATES_DIR.glob('*.html')):
@@ -150,6 +152,7 @@ def build(items, authoritative=False):
         for f in UPDATES_DIR.glob('*.html'):
             if f.stem in used: continue
             f.write_text(layout('सूचना अभी उपलब्ध नहीं है','यह सूचना वर्तमान प्रकाशित सूची में नहीं है।',f'/updates/{f.name}','<h1>सूचना अभी उपलब्ध नहीं है</h1><p>वर्तमान सार्वजनिक जानकारी के लिए <a href="/latest-jobs/">नवीनतम नौकरियाँ</a> या <a href="/">होम</a> देखें।</p>',robots='noindex, follow'),encoding='utf-8')
+    library_link=build_library(ROOT, entries, urls, layout)
     for page,(title,group) in PAGES.items():
         cards=[]
         for item,path in entries:
@@ -161,6 +164,7 @@ def build(items, authoritative=False):
             cards=['<li><strong>SSC / रेलवे / बैंकिंग:</strong> मूल सिलेबस देखें। रोज गणित, रीजनिंग, भाषा और सामान्य ज्ञान का अभ्यास करें।</li>','<li><strong>राजस्थान CET, REET, RPSC, RSSB:</strong> बोर्ड का नोटिफिकेशन, विषयवार पाठ्यक्रम और राजस्थान GK पढ़ें।</li>','<li><a href="/current-affairs/">करेंट अफेयर्स</a> तथा <a href="/study-material/">अध्ययन सामग्री</a>। NCERT की <a href="https://ncert.nic.in/textbook.php">मूल किताबें</a> देखें।</li>','<li>साप्ताहिक पुनरावृत्ति, पिछले प्रश्नपत्र और गलत उत्तरों की नोटबुक बनाएँ।</li>']
         if group=='services': cards.append('<li><a href="https://emitra.rajasthan.gov.in/">राजस्थान ई-मित्र</a> · <a href="https://sso.rajasthan.gov.in/">SSO</a> · <a href="https://digilocker.gov.in/">DigiLocker</a> — व्यक्तिगत जानकारी केवल मूल सरकारी पोर्टल पर दें।</li>')
         body=f'<h1>{e(title)}</h1><p>{e(CATEGORY_GUIDES[page])}</p><h2>प्रकाशित जानकारी</h2><ul class="cards">{"".join(cards) or "<li>नई सत्यापित सामग्री आने पर यहाँ उपलब्ध होगी।</li>"}</ul>'
+        if group=='study': body+=library_link
         body+=PRACTICAL_GUIDES[page]
         directory=ROOT/page; directory.mkdir(exist_ok=True);(directory/'index.html').write_text(layout(title,CATEGORY_GUIDES[page],f'/{page}/',body),encoding='utf-8');urls.append((f'/{page}/',None))
     (ROOT/'sitemap.xml').write_text(sitemap_xml(urls),encoding='utf-8')
