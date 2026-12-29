@@ -20,11 +20,33 @@ export function publicFile(value) {
   }
   return officialLink(url);
 }
-export function reviewIssues(row, upload = false) {
+// Use the Indian calendar day, not UTC or the operator's local time zone.
+export function todayIST(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const value = k => parts.find(p => p.type === k).value;
+  return value('year').padStart(4,'0')+'-'+value('month')+'-'+value('day');
+}
+export function validISODate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false;
+  const date = new Date(value+'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+export function jobDeadlineState(row, today = todayIST()) {
+  if (row.category !== 'jobs') return 'not_applicable';
+  const date = row.last_date;
+  if (date === undefined || date === null || date === '') return 'missing';
+  if (!validISODate(date)) return 'invalid';
+  return date < today ? 'expired' : 'open';
+}
+export function reviewIssues(row, upload = false, today = todayIST()) {
   const issues = [];
   if (!String(row.title || '').trim()) issues.push('शीर्षक आवश्यक');
   if (row.official_url && !officialLink(row.official_url)) issues.push('आधिकारिक URL जांचें');
   if (recruitment.has(row.category) && !officialLink(row.official_url)) issues.push('मूल आधिकारिक सूचना जरूरी');
+  // Blank deadlines remain allowed (rolling recruitment / not yet announced).
+  // An admit-card/result date may be historical, so only jobs use an expiry gate.
+  if (['jobs','admitCards','results'].includes(row.category) && row.last_date != null && row.last_date !== '' && !validISODate(row.last_date)) issues.push('अंतिम तिथि का सही दिनांक जांचें');
+  if (jobDeadlineState(row, today) === 'expired') issues.push('भर्ती की आवेदन अंतिम तिथि बीत चुकी है; मूल संशोधित सूचना जांचें');
   if (row.category === 'currentAffairs' && !officialLink(row.official_url) && !publicFile(row.file_url) && !upload) issues.push('आधिकारिक स्रोत या सार्वजनिक समीक्षा किया PDF जरूरी');
   if (row.file_url && !publicFile(row.file_url) && !upload) issues.push('पुराना PDF लिंक सुरक्षित नहीं है');
   return [...new Set(issues)];
@@ -42,9 +64,9 @@ export function reviewCounts(rows) {
 }
 
 // The same explicit review gate must apply to the regular save/publish path.
-export function publicationIssues(row, upload = false, confirmed = false) {
+export function publicationIssues(row, upload = false, confirmed = false, today = todayIST()) {
   if (row.status !== 'published') return [];
-  return [...reviewIssues(row, upload), ...(!confirmed ? ['संपादकीय समीक्षा की पुष्टि आवश्यक'] : [])];
+  return [...reviewIssues(row, upload, today), ...(!confirmed ? ['संपादकीय समीक्षा की पुष्टि आवश्यक'] : [])];
 }
 export function publicUploadIssues(file) {
   if (!file) return [];

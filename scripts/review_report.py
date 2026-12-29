@@ -16,6 +16,8 @@ def write_review_report(rows, successes, failures, source_report, config):
         'successful_sources': successes,
         'skipped_sources': failures,
         'categories': dict(Counter(r.get('category','unknown') for r in candidates)),
+        # New, additive diagnostics; retain the original source reports and counts.
+        'source_health': dict(Counter(row.get('health_status', 'unknown') for row in reports)),
         'sources': reports,
         'manual_review_sources': [{'name':s['name'],'url':s['url']} for s in sources if s.get('enabled') and official_url(s.get('url'))],
         'current_affairs_leads': [{'title':r['title'],'source_url':r['official_url']} for r in candidates if r.get('category')=='currentAffairs'],

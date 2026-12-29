@@ -6,7 +6,11 @@ const path = require('node:path');
 // Synthetic fixtures only. All external requests are intercepted; no live DB reads/writes.
 const fixtures = {
   portal_content: [
-    { id:'fixture-1', title:'Fixture RSSB Recruitment', category:'jobs', organization:'RSSB', official_url:'https://rssb.rajasthan.gov.in/', description:'Practice fixture, not a live job' },
+    { id:'fixture-1', title:'Fixture RSSB Recruitment', category:'jobs', organization:'RSSB', official_url:'https://rssb.rajasthan.gov.in/', last_date:'2026-12-16', description:'Practice fixture, not a live job' },
+    { id:'fixture-expired', title:'Fixture Expired Recruitment', category:'jobs', organization:'SSC', last_date:'2026-12-15', official_url:'https://ssc.gov.in/' },
+    { id:'fixture-unknown', title:'Fixture Unknown Deadline', category:'jobs', organization:'UPSC', official_url:'https://upsc.gov.in/' },
+    { id:'fixture-future', title:'Fixture Future Recruitment', category:'jobs', organization:'SBI', last_date:'2026-12-20', official_url:'https://sbi.bank.in/' },
+    { id:'fixture-invalid', title:'Fixture Invalid Deadline', category:'jobs', organization:'SSC', last_date:'2026-02-30', official_url:'https://ssc.gov.in/' },
     { id:'fixture-2', title:'Fixture IBPS Admit Card', category:'admitCards', organization:'IBPS', official_url:'https://www.ibps.in/' },
     { id:'fixture-3', title:'Fixture SSC Exam Result', category:'results', organization:'SSC', official_url:'https://ssc.gov.in/' },
     { id:'fixture-4', title:'Fixture Current Affairs', category:'currentAffairs', description:'Practice fixture, not real news' },
@@ -70,6 +74,11 @@ fs.mkdirSync(out,{recursive:true});
    await page.locator('[data-quick="jobs"]').click();assert((await page.locator('#quick-panel').innerText()).includes('Fixture RSSB'));
    await page.locator('[data-quick="admitCards"]').click();assert((await page.locator('#quick-panel').innerText()).includes('Fixture IBPS'));
    await page.locator('[data-quick="admitCards"]').click();assert(!(await page.locator('#quick-panel').isVisible()));
+   const states=await page.locator('#jobs-container [data-job-state]').evaluateAll(n=>n.map(x=>x.dataset.jobState));
+   assert.deepEqual(states,['dated','dated','unknown','unknown','expired']);
+   const expired=page.locator('#jobs-container [data-update-key]').filter({hasText:'Fixture Expired Recruitment'});
+   await expired.click();assert.equal(await page.locator('#update-expanded [data-job-state]').getAttribute('data-job-state'),'expired');
+   await page.locator('[data-close-update]').click();
    const update=page.locator('#jobs-container [data-update-key]').first();
    await update.click();assert.equal(await update.getAttribute('aria-expanded'),'true');assert((await page.locator('#update-expanded').innerText()).includes('Fixture RSSB'));
    assert.equal(await page.locator('#update-expanded a').first().getAttribute('href'),'https://rssb.rajasthan.gov.in/');
@@ -83,7 +92,7 @@ fs.mkdirSync(out,{recursive:true});
    await search.fill('Fixture Application Form');await search.press('Enter');assert(await page.locator('#emitra-forms-section').isVisible());
    await search.fill('zzzz-no-match');assert((await page.locator('#search-status').innerText()).includes('कोई परिणाम नहीं मिला'));
    await page.locator('#clear-search-btn').click();assert.equal(await search.inputValue(),'');
-   await page.locator('#btn-en').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.reload();
+   await page.locator('#btn-en').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(await page.locator('#jobs-container [data-job-state=expired]').innerText(),'Deadline passed');await page.reload();
    assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.locator('#jobs-container [data-update-key]').first().waitFor();
    await page.locator('#btn-hi').click();assert.equal(await page.locator('html').getAttribute('lang'),'hi');
    await page.locator('[data-tool=age]').click();await page.locator('#tool-dob').fill('2000-01-31');await page.locator('#tool-target-date').fill('2023-02-28');
@@ -113,6 +122,27 @@ fs.mkdirSync(out,{recursive:true});
    await fits();await page.screenshot({path:path.join(out,'homepage-'+width+'.png'),fullPage:true});
    for(const p of ['latest-jobs/','rajasthan-jobs/','admit-card/','results/','current-affairs/','study-material/','services/','exam-preparation/','offline.html']){
     const r=await page.goto(base+'/'+p);assert(r.ok(),p);await fits();assert.equal(await page.locator('h1').count(),1,p);
+    if(p==='study-material/'){
+     await page.locator('#aem-study-controls').waitFor();
+     const rows=page.locator('#aem-study-grid li:visible'), count=await rows.count();
+     assert(count>0,'study material should retain published resources');
+     await page.locator('#aem-study-collection').selectOption('ssc');
+     const ssc=await rows.count();assert(ssc>0&&ssc<count,'SSC filter should narrow results');
+     await page.locator('#aem-study-subject').selectOption('english');
+     assert(await rows.count()>0,'SSC English resources should be discoverable');
+     await page.locator('#aem-study-search').fill('grammar');
+     assert(await rows.count()>0,'published grammar resource should remain discoverable');
+     assert((await rows.allTextContents()).every(x=>/grammar|व्याकरण/i.test(x)),'Grammar search should not match unrelated vocabulary');
+     await page.locator('#aem-study-search').fill('zzz-no-match-123');
+     assert(await page.locator('#aem-study-empty').isVisible(),'no-results message');
+     await page.locator('.aem-study-reset').click();
+     await page.waitForFunction(n=>document.querySelectorAll('#aem-study-grid li:not([hidden])').length===n,count);
+     await page.goto(base+'/study-material/?collection=rajasthan#materials');
+     await page.locator('#aem-study-controls').waitFor();
+     const raj=await rows.count();assert(raj>0&&raj<count,'Rajasthan deep link should filter resources');
+     assert.equal(await page.locator('#aem-study-collection').inputValue(),'rajasthan');
+     await fits();await page.screenshot({path:path.join(out,'study-material-'+width+'.png'),fullPage:true});
+    }
    }
    assert.deepEqual(errors,[]);console.log('PASS viewport '+width+'px: tabs, search, detail, language, age, real JPEG bytes, quiz, tracker and category pages');
   }catch(e){failures.push(width+': '+e.stack);await page.screenshot({path:path.join(out,'failure-'+width+'.png')}).catch(()=>{});}

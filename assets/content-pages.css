@@ -2,3 +2,7 @@
 
 
 .breadcrumb{justify-content:flex-start;padding:.4rem 0 .8rem;background:transparent;font-size:.82rem;gap:.25rem;align-items:baseline;overflow-wrap:anywhere}.breadcrumb span[aria-current=page]{color:#475569;min-width:0}main h2{font-size:1.1rem;margin:1.2rem 0 .6rem}
+
+.aem-content-skip{position:fixed;left:1rem;top:0;z-index:1000;padding:.65rem 1rem;background:#fff;color:#0f294a;border:2px solid #0f766e;font-weight:700;transform:translateY(-150%)}
+.aem-content-skip:focus{transform:translateY(0)}
+#main-content:focus{outline:none}
