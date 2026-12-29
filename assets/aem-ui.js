@@ -11,6 +11,12 @@ function switchLanguage(l){
  document.querySelectorAll('[data-translate]').forEach(x=>{const v=(l==='hi'?hindi:opts)[x.dataset.translate];if(v!==undefined)x.textContent=v});
  for(const k of ['hi','en']){const b=el('btn-'+k);b.setAttribute('aria-pressed',String(k===l));b.style.background=k===l?'#059669':'#1e293b';b.style.color='white'}
  el('global-search-input').placeholder=tr('भर्ती, किताब या सेवा खोजें…','Search jobs, books or services…');
+ el('global-search-input').setAttribute('aria-label',tr('भर्ती, रिजल्ट, किताब या सेवा खोजें','Search jobs, results, books or services'));
+ el('clear-search-btn').setAttribute('aria-label',tr('खोज साफ करें','Clear search'));
+ el('mobile-menu-btn').setAttribute('aria-label',tr('मेनू खोलें','Open menu'));
+ el('track-phone-input').setAttribute('aria-label',tr('मोबाइल नंबर','Mobile number'));
+ el('track-token-input').setAttribute('aria-label',tr('ट्रैकिंग टोकन','Tracking token'));
+ if(el('aem-skip')) el('aem-skip').textContent=tr('मुख्य सामग्री पर जाएँ','Skip to main content');
  el('track-phone-input').placeholder=tr('10 अंकों का मोबाइल नंबर','10-digit mobile number');
  handleGlobalSearch(false); window.refreshDataStatus?.(); if(quizBank.length) renderQuiz(false);
 }

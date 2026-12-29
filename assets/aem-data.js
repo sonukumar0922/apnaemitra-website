@@ -118,6 +118,16 @@
       // 5. Live Updates
       const updateDetails = new Map();
       let activeDetail = null;
+      function refreshOpenDetailRoute() {
+        if (!activeDetail) return;
+        const entry=updateDetails.get(activeDetail.dataset.updateKey);
+        const link=$('update-expanded').querySelector('[data-detail-route]');
+        const route=entry && window.detailSlug(entry.item);
+        if (link && route) {
+          link.href=route;
+          link.textContent=t('पूरा विवरण पेज →','Full details →');
+        }
+      }
       function closeUpdateDetail(restore = false) {
         const panel = $('update-expanded'), prev = activeDetail;
         activeDetail = null;
@@ -135,9 +145,11 @@
         btn.setAttribute('aria-expanded', 'true'); btn.querySelector('.update-toggle').textContent = '−';
         const { item, label } = entry;
         const official = window.officialUrl(item.official_url), file = window.publicPdf(item.file_url), seoUrl = window.detailSlug(item);
+        const categoryRoute = !window.AEM_DEMO && categoryPaths[item.category];
+        const detailsRoute = seoUrl || categoryRoute;
         const fields = [[t('विभाग','Department'),item.organization],[t('अंतिम तिथि','Last date'),item.last_date],[t('योग्यता','Eligibility'),item.qualification],[t('शुल्क','Fee'),item.fee],[t('विवरण','Description'),item.description]].filter(([, v]) => v && String(v).trim());
         const panel = $('update-expanded');
-        panel.innerHTML = `<div class="detail-heading"><h3>${escape(item.title)}</h3><button type="button" data-close-update aria-label="बंद करें">×</button></div><div class="update-detail">${fields.map(([k, v]) => `<p><strong>${k}:</strong> ${escape(v)}</p>`).join('')}<div class="update-actions">${file ? `<a class="btn-pdf" href="${escape(file)}" target="_blank" rel="noopener noreferrer">${t('PDF देखें','View PDF')}</a>` : ''}${official ? `<a href="${escape(official)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>` : ''}${seoUrl ? `<a class="btn-seo" href="${escape(seoUrl)}">${t('पूरा विवरण पेज →','Full details →')}</a>` : ''}</div></div>`;
+        panel.innerHTML = `<div class="detail-heading"><h3>${escape(item.title)}</h3><button type="button" data-close-update aria-label="${t('बंद करें','Close details')}">×</button></div><div class="update-detail">${fields.map(([k, v]) => `<p><strong>${k}:</strong> ${escape(v)}</p>`).join('')}<div class="update-actions">${file ? `<a class="btn-pdf" href="${escape(file)}" target="_blank" rel="noopener noreferrer">${t('PDF देखें','View PDF')}</a>` : ''}${official ? `<a href="${escape(official)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>` : ''}${detailsRoute ? `<a class="btn-seo" data-detail-route href="${escape(detailsRoute)}">${seoUrl?t('पूरा विवरण पेज →','Full details →'):t('श्रेणी की सूचनाएं →','Category updates →')}</a>` : ''}</div></div>`;
         panel.hidden = false; panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
       $('live-updates-wrapper').addEventListener('click', e => { const b = e.target.closest('[data-update-key]'); if (b) openUpdateDetail(b); });
@@ -181,6 +193,8 @@
         let srcRes,pubRes,contRes;
         if(window.AEM_DEMO){[srcRes,pubRes,contRes]=window.AEM_DEMO;}
         else {
+        // Canonical routes are useful, but published rows can render independently.
+        void loadRoutes().then(refreshOpenDetailRoute);
         try { await connect(); } catch { showLoadFailure(); return; }
         const requests = [
           supabase.from('job_sources').select('category,organization,official_url,notice_board_urls').eq('is_active', true).order('category'),
@@ -188,7 +202,6 @@
           supabase.from('portal_content').select('id,title,category,organization,qualification,last_date,fee,description,official_url,file_url,created_at').eq('status', 'published').limit(200).order('created_at', { ascending: false })
         ];
         [srcRes,pubRes,contRes] = (await Promise.allSettled(requests)).map(r=>r.status==='fulfilled'?r.value:{error:true});
-        await loadRoutes();
         }
         window.dataErrors={sources:!!srcRes.error,resources:!!pubRes.error,content:!!contRes.error};
         window.refreshDataStatus=()=>{const status=$('data-status');status.textContent=window.AEM_DEMO?t('DEMO — केवल नमूना सामग्री; वास्तविक भर्ती नहीं।','DEMO — sample content, not real recruitment.'):Object.values(window.dataErrors).some(Boolean)?t('कुछ सूचनाएं लोड नहीं हुईं। कृपया पुनः प्रयास करें।','Some data could not load. Please retry.'):t('प्रकाशित सूचनाएं लोड हो गईं।','Published data loaded.');};window.refreshDataStatus();
@@ -217,7 +230,8 @@
       }
       function showLoadFailure(){
         window.dataErrors={sources:true,resources:true,content:true};
-        $('data-status').textContent='डेटा कनेक्शन उपलब्ध नहीं है। पुनः प्रयास के लिए पेज रीफ्रेश करें।';
+        window.refreshDataStatus=()=>{$('data-status').textContent=t('डेटा कनेक्शन उपलब्ध नहीं है। नीचे श्रेणी की सूचनाएं खोलें या पेज रीफ्रेश करें।','Data connection unavailable. Open category updates below or refresh the page.');};
+        window.refreshDataStatus();
         for(const id of ['jobs-container','admit-container','results-container','study-updates-container','public-job-sources-grid','books-public-grid','govt-services-portals-grid']) $(id).textContent=t('डेटा लोड नहीं हो सका।','Data could not load.');
       }
       init().then(()=>window.handleGlobalSearch?.(false)).catch(showLoadFailure);

@@ -184,7 +184,7 @@
 
     <script type="module">
         import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-        import { safeHttps, officialLink, publicFile, reviewIssues, publicationIssues, publicUploadIssues, reviewRows, reviewCounts } from './assets/admin-review.mjs';
+        import { safeHttps, officialLink, publicFile, reviewIssues, publicationIssues, publicUploadIssues, reviewRows, reviewCounts, jobDeadlineState } from './assets/admin-review.mjs';
 
         const supabase = createClient('https://nldekfmoswqecdvydoee.supabase.co', 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY');
         const ADMIN_UID = '2f557264-45f3-40e3-a9ac-8d41ea08ad87';
@@ -242,7 +242,8 @@
             const st = $("content-status").value;
             $("editor-review").classList.toggle("hidden", st !== "published");
             const old = cachedRows.find(r => String(r.id) === $("content-id").value);
-            const row = { title: clean($("content-title").value), category: $("content-category").value, official_url: clean($("content-url").value), file_url: old?.file_url || "" };
+            const category = $("content-category").value;
+            const row = { title: clean($("content-title").value), category, official_url: clean($("content-url").value), file_url: old?.file_url || "", last_date: ["jobs","admitCards","results"].includes(category) ? clean($("content-lastdate").value) : "" };
             $("editor-issues").textContent = reviewIssues(row, !!$("content-file").files.length).join(" · ") || "मूल सूचना की समीक्षा जरूरी है।";
             $("content-save-btn").textContent = st === "published" ? "सत्यापित Publish" : st === "archived" ? "Archive" : "Save Draft";
             $("review-confirm").checked = false;
@@ -285,8 +286,7 @@
 
         // Archive Expired Jobs
         $("archive-expired-btn").addEventListener("click", async () => {
-            const today = new Date().toISOString().slice(0, 10);
-            const expired = cachedRows.filter(r => r.status === 'published' && r.category === 'jobs' && r.last_date && r.last_date < today);
+            const expired = cachedRows.filter(r => r.status === 'published' && jobDeadlineState(r) === 'expired');
             if (!expired.length) return notice("कोई भी एक्सपायर्ड भर्ती नहीं मिली।");
             if (!confirm(`${expired.length} पुरानी (Expired) भर्तियों को Archive करना है?`)) return;
             const { error } = await supabase.from('portal_content').update({ status: 'archived', updated_at: new Date().toISOString() }).in('id', expired.map(r => r.id));
@@ -340,9 +340,12 @@
             const qPub = e.target.dataset.quickPub, editId = e.target.dataset.edit, delId = e.target.dataset.delete;
             if (qPub) {
                 const row = cachedRows.find(x => String(x.id) === qPub);
+                if (!row || row.status !== 'draft') return notice("रिकॉर्ड फिर से लोड करें।", true);
                 const issues = reviewIssues(row, false);
                 if (issues.length) return notice("Publish से पहले Edit करें: " + issues.join(" · "), true);
-                if (!confirm(`"${row.title}" को सीधे Publish करें?`)) return;
+                if (!confirm(`"${row.title}" का मूल स्रोत, तारीख और PDF जाँचकर Publish करें?`)) return;
+                const confirmedIssues = publicationIssues({...row, status:'published'}, false, true);
+                if (confirmedIssues.length) return notice("Publish से पहले Edit करें: " + confirmedIssues.join(" · "), true);
                 const { error } = await supabase.from('portal_content').update({ status: 'published', updated_at: new Date().toISOString() }).eq('id', qPub);
                 if (error) return notice("Error: " + error.message, true);
                 notice("✅ Quick Publish सफल!");
@@ -396,17 +399,19 @@
                 const uploadIssues = publicUploadIssues(file);
                 if (uploadIssues.length) return notice(uploadIssues.join(" · "), true);
             }
-            const issues = publicationIssues({ title, category: $("content-category").value, status, official_url: url, file_url }, !!file, $("review-confirm").checked);
-            if (issues.length) return notice("Publish से पहले सुधारें: " + issues.join(" · "), true);
-            // Snapshot every reviewed field before asynchronous storage calls.
+            // Snapshot the same date and category that the publication gate checks.
             const category = $("content-category").value;
             const showExtra = ["jobs", "admitCards", "results"].includes(category);
+            const lastDate = showExtra ? clean($("content-lastdate").value) : "";
+            const issues = publicationIssues({ title, category, status, official_url: url, file_url, last_date:lastDate }, !!file, $("review-confirm").checked);
+            if (issues.length) return notice("Publish से पहले सुधारें: " + issues.join(" · "), true);
+            // Snapshot every reviewed field before asynchronous storage calls.
             const payload = {
                 category, status, title,
                 description: clean($("content-description").value),
                 organization: showExtra ? clean($("content-organization").value) : "",
                 qualification: showExtra ? clean($("content-qualification").value) : "",
-                last_date: showExtra ? clean($("content-lastdate").value) : "",
+                last_date: lastDate,
                 fee: showExtra ? clean($("content-fee").value) : "",
                 official_url: url, file_path, file_url, updated_at: new Date().toISOString()
             };

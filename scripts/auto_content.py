@@ -282,7 +282,10 @@ def collect(robots_cache=None, source_name=None):
     if robots_cache is None: robots_cache={}
     rows=[]; failures=0; successes=0; report=[]
     for s in json.loads((ROOT/'sources.json').read_text(encoding='utf-8')):
-        if not s['enabled'] or (source_name and s['name']!=source_name): continue
+        if source_name and s['name'] != source_name: continue
+        if not s['enabled']:
+            report.append(dict(source=s['name'],status='disabled',health_status='disabled',count=0))
+            continue
         try:
             validate_source(s)
             time.sleep(1.5)
@@ -296,13 +299,20 @@ def collect(robots_cache=None, source_name=None):
                 if s.get('format') != 'rss':
                     soup = BeautifulSoup(raw, 'html.parser')
                     print('LAYOUT_DIAG', s['name'], 'anchors', len(soup.select('a[href]')), 'scripts', len(soup.select('script')), 'pdf anchors', sum('.pdf' in a['href'].lower() for a in soup.select('a[href]')))
-                raise ValueError('No matching links; check layout / feed')
+                # A retrieved page/feed without matches is distinct from an unavailable source.
+                # It may still be parser/layout drift; preserve legacy skipped/failure totals
+                # and the conservative zero-candidate failure exit.
+                failures+=1
+                message='No matching links detected; check layout / feed'
+                report.append(dict(source=s['name'],status='skipped',health_status='no_matching_notices',count=0,error=message))
+                print(s['name'],'SKIPPED',message,file=sys.stderr)
+                continue
             rows.extend(found); successes+=1
-            report.append(dict(source=s['name'],status='ok',count=len(found)))
+            report.append(dict(source=s['name'],status='ok',health_status='candidates',count=len(found)))
             print(s['name'],len(found),'candidates')
         except (requests.RequestException,ValueError,KeyError,ET.ParseError,DefusedXmlException) as e:
             failures+=1; message=f'{type(e).__name__}: {str(e)[:200]}'
-            report.append(dict(source=s['name'],status='skipped',error=message))
+            report.append(dict(source=s['name'],status='skipped',health_status='unavailable',count=0,error=message))
             print(s['name'],'SKIPPED',message,file=sys.stderr)
     Path('source-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     return list({r['id']:r for r in rows}.values()),successes,failures

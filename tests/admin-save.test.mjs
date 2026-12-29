@@ -16,9 +16,15 @@ function fixture(){
  vm.runInContext(source,context);
  const admin=vm.runInContext('ADMIN_UID',context);
  authCallback('SIGNED_IN',{user:{id:admin,email:'fixture@example.invalid'}});
- const fill=(category='books',status='draft',url='')=>{get('content-category').value=category;get('content-status').value=status;get('content-title').value='Synthetic fixture';get('content-url').value=url;get('review-confirm').checked=true;get('content-file').files=[]};
+ const fill=(category='books',status='draft',url='')=>{get('content-category').value=category;get('content-status').value=status;get('content-title').value='Synthetic fixture';get('content-url').value=url;get('content-lastdate').value='';get('review-confirm').checked=true;get('content-file').files=[]};
  const save=()=>get('content-form').handlers.submit({preventDefault(){}});
- return{get,writes,uploads,removals,upload,fill,save};
+ const quick=async row=>{
+   // Drain initial stub reads before setting an explicit local fixture.
+   await new Promise(resolve=>setImmediate(resolve));
+   context.fixtureRows=[row]; vm.runInContext('cachedRows = fixtureRows',context);
+   return get('admin-content-list').handlers.click({target:{dataset:{quickPub:row.id}}});
+ };
+ return{get,writes,uploads,removals,upload,fill,save,quick};
 }
 test('draft save and rejected publish are exercised against stub, not production',async()=>{
  const f=fixture();f.fill('jobs','draft');await f.save();assert.equal(f.writes.length,1);assert.equal(f.writes[0].status,'draft');
@@ -51,4 +57,22 @@ test('custom SEO metadata saves and validates without affecting public PDF check
  assert.equal(f.writes[0].seo_slug,'rajasthan-history');
  assert.equal(f.writes[0].seo_tags,'CET, REET');
  f.get('seo-slug').value='../private';await f.save();assert.equal(f.writes.length,1);
+});
+
+test('regular publish blocks expired jobs before writes and allows drafts and open jobs',async()=>{
+ const f=fixture(), url='https://ssc.gov.in/notice';
+ f.fill('jobs','published',url); f.get('content-lastdate').value='2000-01-01'; await f.save();
+ assert.equal(f.writes.length,0); assert.equal(f.uploads.length,0);
+ f.fill('jobs','draft',url); f.get('content-lastdate').value='2000-01-01'; await f.save();
+ assert.equal(f.writes.length,1); assert.equal(f.writes[0].last_date,'2000-01-01');
+ f.fill('jobs','published',url); f.get('content-lastdate').value='2099-12-31'; await f.save();
+ assert.equal(f.writes.length,2); assert.equal(f.writes[1].last_date,'2099-12-31');
+});
+test('quick publish shares the expiry guard and preserves rolling and historical notices',async()=>{
+ const f=fixture();
+ const base={id:'fixture-id',status:'draft',title:'Fixture',category:'jobs',official_url:'https://ssc.gov.in/notice'};
+ await f.quick({...base,last_date:'2000-01-01'}); assert.equal(f.writes.length,0);
+ await f.quick({...base,last_date:'2026-02-30'}); assert.equal(f.writes.length,0);
+ await f.quick({...base,last_date:''}); assert.equal(f.writes.length,1); assert.equal(f.writes[0].status,'published');
+ await f.quick({...base,category:'results',last_date:'2000-01-01'}); assert.equal(f.writes.length,2);
 });

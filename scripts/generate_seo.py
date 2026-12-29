@@ -6,6 +6,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from content_safety import official_url, public_pdf, expired, fetch_published, RECRUITMENT
 from library_series import build_library, load_series
+from study_hub import study_intro, study_list, prep_intro
 
 ROOT=Path(__file__).resolve().parents[1]
 UPDATES_DIR=ROOT/'updates'
@@ -51,7 +52,17 @@ def date_only(value):
         return str(d) if d <= date.fromisoformat(TODAY_IST) else ''
     except ValueError: return ''
 def excerpt(value,limit=155):
-    return re.sub(r'\s+',' ',str(value or '')).strip()[:limit]
+    text=re.sub(r'\s+',' ',str(value or '')).strip()
+    if len(text)<=limit: return text
+    # Prefer complete words, including Hindi vowel signs, over a rigid character cap.
+    if text[limit].isspace(): return text[:limit].rstrip(' |–—-,:')
+    shortened=text[:limit].rsplit(' ',1)
+    return shortened[0].rstrip(' |–—-,:') if len(shortened)>1 else text.split(' ',1)[0]
+def branded_title(value,fallback):
+    raw=re.sub(r'\s+',' ',str(value or fallback or '')).strip()
+    raw=re.sub(r'(?:\s*[|:–—-]\s*Apna\s+eMitra)+\s*$','',raw,flags=re.I).strip()
+    if not raw or re.fullmatch(r'Apna\s+eMitra',raw,re.I): return 'Apna eMitra'
+    return excerpt(raw,70).rstrip(' |–—-,:')+' | Apna eMitra'
 def detail_indexable(item):
     cat=item.get('category')
     source=official_url(item.get('official_url'))
@@ -86,15 +97,33 @@ def nav():
     return '<nav aria-label="मुख्य नेविगेशन"><a href="/">होम</a> '+''.join(f'<a href="/{p}/">{e(t)}</a> ' for p,(t,_) in PAGES.items())+'</nav>'
 def layout(title,description,path,body,schema=None,robots='index, follow',category=None,seo_title=None):
     crumb,crumb_schema=breadcrumb(title,path,category)
-    meta_title=excerpt(seo_title,70) or title
+    meta_title=branded_title(seo_title,title)
     schemas=[crumb_schema]+([schema] if schema else [])
     data=json.dumps(schemas,ensure_ascii=False).replace('</','<\\/')
     schema_tag=f'<script type="application/ld+json">{data}</script>'
-    description=excerpt(description)
+    description=excerpt(description) or excerpt(title)
     og_type='article' if path.startswith('/updates/') and schema else 'website'
-    return f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(meta_title)} | Apna eMitra</title><meta name="description" content="{e(description[:155])}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE_URL}{e(path)}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Apna eMitra"><meta property="og:locale" content="hi_IN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{e(meta_title)} | Apna eMitra"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{BASE_URL}/apnaemitralogo.png"><meta property="og:title" content="{e(meta_title)} | Apna eMitra"><meta property="og:description" content="{e(description[:155])}"><meta property="og:url" content="{BASE_URL}{e(path)}"><meta property="og:image" content="{BASE_URL}/apnaemitralogo.png"><link rel="icon" href="/apnaemitralogo.png"><link rel="stylesheet" href="/assets/content-pages.css">{schema_tag}</head><body><header><a href="/" class="brand"><img width="40" height="40" src="/apnaemitralogo.png" alt="">Apna <span>eMitra</span></a><p>आवेदन से सफलता तक</p></header>{nav()}<main id="main-content">{crumb}{body}</main><footer>Apna eMitra स्वतंत्र शैक्षणिक मंच है, सरकारी वेबसाइट नहीं। आवेदन से पहले विभाग की मूल सूचना पढ़ें। <a href="/privacy.html">गोपनीयता नीति</a></footer></body></html>'''
+    study_assets = ('<link rel="stylesheet" href="/assets/study-hub.css">' + ('<script defer src="/assets/study-hub.js"></script>' if path=='/study-material/' else '')) if path in ('/study-material/','/exam-preparation/') else ''
+    return f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(meta_title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE_URL}{e(path)}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Apna eMitra"><meta property="og:locale" content="hi_IN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{e(meta_title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{BASE_URL}/apnaemitralogo.png"><meta property="og:title" content="{e(meta_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{BASE_URL}{e(path)}"><meta property="og:image" content="{BASE_URL}/apnaemitralogo.png"><link rel="icon" href="/apnaemitralogo.png"><link rel="stylesheet" href="/assets/content-pages.css">{study_assets}{schema_tag}</head><body><a class="aem-content-skip" href="#main-content">मुख्य सामग्री पर जाएँ</a><header><a href="/" class="brand"><img width="40" height="40" src="/apnaemitralogo.png" alt="">Apna <span>eMitra</span></a><p>आवेदन से सफलता तक</p></header>{nav()}<main id="main-content" tabindex="-1">{crumb}{body}</main><footer>Apna eMitra स्वतंत्र शैक्षणिक मंच है, सरकारी वेबसाइट नहीं। आवेदन से पहले विभाग की मूल सूचना पढ़ें। <a href="/privacy.html">गोपनीयता नीति</a></footer></body></html>'''
 
-def render_individual_page(item,slug):
+def study_related_key(item):
+    if item.get('category')=='currentAffairs': return 'current-affairs'
+    if item.get('category')!='books': return ''
+    title=str(item.get('title') or '')
+    if re.search(r'rajasthan|rssb|rpsc|reet|राजस्थान',title,re.I): return 'rajasthan'
+    if re.search(r'\bssc\b|एसएससी',title,re.I): return 'ssc'
+    return ''
+def related_study(item,path,entries):
+    key=study_related_key(item)
+    if not key or not detail_indexable(item): return ''
+    choices=[]
+    for other,target in entries:
+        if target==path or study_related_key(other)!=key or not detail_indexable(other): continue
+        choices.append(f'<li><a href="{e(target)}">{e(other.get("title"))}</a></li>')
+        if len(choices)==3: break
+    if not choices: return ''
+    return '<section aria-labelledby="related-study"><h2 id="related-study">संबंधित अध्ययन सामग्री</h2><ul>'+''.join(choices)+'</ul></section>'
+def render_individual_page(item,slug,related_entries=()):
     title=str(item.get('title') or 'अपडेट')
     cat=item.get('category')
     org=item.get('organization') or ''
@@ -118,7 +147,8 @@ def render_individual_page(item,slug):
     tags=[tag.strip() for tag in str(item.get('seo_tags') or '')[:250].split(',') if tag.strip()][:15]
     if tags:
         body += '<p class="description"><strong>विषय:</strong> '+e(' · '.join(tags))+'</p>'
-    return layout(title, excerpt(item.get('meta_description'),155) or title+' — '+desc, path,body,schema if detail_indexable(item) else None,robots='index, follow' if detail_indexable(item) else 'noindex, follow',category=CATEGORY_PATH.get(cat),seo_title=item.get('seo_title'))
+    body += related_study(item,path,related_entries)
+    return layout(title, item.get('meta_description') or title+' — '+desc, path,body,schema if detail_indexable(item) else None,robots='index, follow' if detail_indexable(item) else 'noindex, follow',category=CATEGORY_PATH.get(cat),seo_title=item.get('seo_title'))
 def match(item,group):
     c=item.get('category')
     if group=='rajasthan': return c=='jobs' and bool(re.search(r'rajasthan|rssb|rpsc|rsmssb|राजस्थान',str(item.get('title',''))+' '+str(item.get('organization','')),re.I))
@@ -143,9 +173,12 @@ def build(items, authoritative=False):
         if slug in used: raise ValueError('Duplicate detail slug')
         used.add(slug)
         path=f'/updates/{slug}.html'
-        (UPDATES_DIR/(slug+'.html')).write_text(render_individual_page(item,slug),encoding='utf-8')
         entries.append((item,path))
         if detail_indexable(item): urls.append((path,date_only(item.get('updated_at')) or date_only(item.get('created_at'))))
+    # Build links from the same generated snapshot, after all slugs are validated.
+    for item,path in entries:
+        target=UPDATES_DIR/Path(path).name
+        target.write_text(render_individual_page(item,target.stem,entries),encoding='utf-8')
     # A complete successful live published-only snapshot is authoritative. Never retire pages
     # based on a partial local fixture; keep old URLs but remove stale public content.
     if authoritative:
@@ -159,12 +192,16 @@ def build(items, authoritative=False):
             if not match(item,group): continue
             suffix=' • अंतिम तिथि बीत चुकी है' if item.get('category')=='jobs' and expired(item.get('last_date')) else ''
             if item.get('category') in RECRUITMENT and not official_url(item.get('official_url')): suffix+=' • आधिकारिक लिंक की पुष्टि बाकी'
-            cards.append(f'<li><a href="{e(path)}">{e(item.get("title"))}</a><small>{e(str(item.get("created_at") or "")[:10]+suffix)}</small></li>')
+            study_attr = f' data-category="{e(item.get("category"))}"' if group=='study' else ''
+            cards.append(f'<li{study_attr}><a href="{e(path)}">{e(item.get("title"))}</a><small>{e(str(item.get("created_at") or "")[:10]+suffix)}</small></li>')
         if group=='prep':
             cards=['<li><strong>SSC / रेलवे / बैंकिंग:</strong> मूल सिलेबस देखें। रोज गणित, रीजनिंग, भाषा और सामान्य ज्ञान का अभ्यास करें।</li>','<li><strong>राजस्थान CET, REET, RPSC, RSSB:</strong> बोर्ड का नोटिफिकेशन, विषयवार पाठ्यक्रम और राजस्थान GK पढ़ें।</li>','<li><a href="/current-affairs/">करेंट अफेयर्स</a> तथा <a href="/study-material/">अध्ययन सामग्री</a>। NCERT की <a href="https://ncert.nic.in/textbook.php">मूल किताबें</a> देखें।</li>','<li>साप्ताहिक पुनरावृत्ति, पिछले प्रश्नपत्र और गलत उत्तरों की नोटबुक बनाएँ।</li>']
         if group=='services': cards.append('<li><a href="https://emitra.rajasthan.gov.in/">राजस्थान ई-मित्र</a> · <a href="https://sso.rajasthan.gov.in/">SSO</a> · <a href="https://digilocker.gov.in/">DigiLocker</a> — व्यक्तिगत जानकारी केवल मूल सरकारी पोर्टल पर दें।</li>')
-        body=f'<h1>{e(title)}</h1><p>{e(CATEGORY_GUIDES[page])}</p><h2>प्रकाशित जानकारी</h2><ul class="cards">{"".join(cards) or "<li>नई सत्यापित सामग्री आने पर यहाँ उपलब्ध होगी।</li>"}</ul>'
-        if group=='study': body+=library_link
+        intro=f'<h1>{e(title)}</h1><p>{e(CATEGORY_GUIDES[page])}</p>'
+        published=f'<h2>प्रकाशित जानकारी</h2><ul class="cards">{"".join(cards) or "<li>नई सत्यापित सामग्री आने पर यहाँ उपलब्ध होगी।</li>"}</ul>'
+        if group=='study': body=intro+study_intro()+study_list(cards)+library_link
+        elif group=='prep': body=intro+prep_intro()+published
+        else: body=intro+published
         body+=PRACTICAL_GUIDES[page]
         directory=ROOT/page; directory.mkdir(exist_ok=True);(directory/'index.html').write_text(layout(title,CATEGORY_GUIDES[page],f'/{page}/',body),encoding='utf-8');urls.append((f'/{page}/',None))
     (ROOT/'sitemap.xml').write_text(sitemap_xml(urls),encoding='utf-8')
