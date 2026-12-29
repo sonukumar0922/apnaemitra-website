@@ -12,7 +12,7 @@ function fixture(){
  const upload=defer();
  let authCallback;
  const supabase={auth:{onAuthStateChange(fn){authCallback=fn},signOut:async()=>authCallback('SIGNED_OUT',null)},from(table){const q={select(){return q},order(){return q},limit(){return Promise.resolve({data:[],error:null})},insert(rows){writes.push(...rows);return Promise.resolve({error:null})},update(row){writes.push(row);return q},eq(){return Promise.resolve({error:null})}};return q},storage:{from(bucket){return{upload(path,file){uploads.push({bucket,path,file});return upload.promise},getPublicUrl(path){return{data:{publicUrl:'https://example.invalid/'+path}}},remove(paths){removals.push(...paths);return Promise.resolve({error:null})}}}}};
- const context=vm.createContext({document:{getElementById:get},createClient:()=>supabase,...helpers,confirm:()=>true});
+ const context=vm.createContext({document:{getElementById:get},createClient:()=>supabase,createAssistanceManager:()=>({load(){},clear(){}}),setTimeout:fn=>fn(),...helpers,confirm:()=>true});
  vm.runInContext(source,context);
  const admin=vm.runInContext('ADMIN_UID',context);
  authCallback('SIGNED_IN',{user:{id:admin,email:'fixture@example.invalid'}});
