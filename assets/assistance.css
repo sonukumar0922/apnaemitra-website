@@ -1,0 +1,11 @@
+#assistance-more[hidden] {display:none!important}
+.assistance-form{display:grid;gap:10px;margin:12px 0}
+.assistance-form label{display:block;font-size:.8rem;font-weight:650;color:#172033}
+.assistance-control{display:block;width:100%;min-width:0;margin-top:4px;padding:9px;border:1px solid #bcc8d5;border-radius:8px;background:#fff;color:#172033;font-size:.85rem}
+.assistance-consent{display:flex!important;align-items:flex-start;gap:8px;font-weight:400!important}
+.assistance-consent input{margin-top:3px;flex-shrink:0}
+.assistance-action{display:inline-block;min-height:38px;padding:8px 12px;border:1px solid #047857;border-radius:8px;background:#047857;color:#fff;font-weight:700;font-size:.8rem;text-align:center;cursor:pointer}
+.assistance-action:disabled{opacity:.58;cursor:not-allowed}
+.assistance-admin-card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font-size:.82rem;overflow-wrap:anywhere}
+.assistance-admin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.assistance-admin-actions select{width:auto;max-width:100%;margin:0}

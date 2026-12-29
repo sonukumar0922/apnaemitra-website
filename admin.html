@@ -7,6 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" href="/apnaemitralogo.png">
     <link rel="stylesheet" href="/assets/tailwind.css">
+    <link rel="stylesheet" href="/assets/assistance.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>body { font-family: 'Poppins', sans-serif; }</style>
@@ -65,15 +66,28 @@
                 </section>
 
                 <!-- Assistance Requests -->
-                <div class="mb-6 bg-blue-50/70 border border-blue-200 rounded-xl p-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="font-bold text-primary-900 text-sm">छात्रों के फॉर्म आवेदन (Assistance Requests)</h4>
+                <section class="mb-6 bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h4 class="font-bold text-primary-900 text-sm">छात्रों की सहायता रिक्वेस्ट (Assistance Requests)</h4>
                         <button id="refresh-requests" type="button" class="text-xs bg-white border px-3 py-1.5 rounded-lg font-bold">Load / Refresh</button>
                     </div>
-                    <div id="admin-requests-list" class="space-y-2 max-h-80 overflow-y-auto">
-                        <p class="text-xs text-slate-500">आवेदन देखने के लिए Load / Refresh दबाएँ।</p>
-                    </div>
-                </div>
+                    <p class="text-xs text-slate-700 mb-2">सीधे WhatsApp पर आए संदेश अपने आप नहीं दिखते। अनुमति मिलने पर नीचे केवल नाम, मोबाइल और सेवा दर्ज करें।</p>
+                    <details class="bg-white border rounded-lg p-3 mb-3">
+                        <summary class="font-bold text-sm">+ Add Request (WhatsApp / अन्य संपर्क)</summary>
+                        <form id="assistance-admin-form" class="assistance-form">
+                            <label>नाम<input id="admin-request-name" class="assistance-control" maxlength="80" required autocomplete="off"></label>
+                            <label>मोबाइल (10 अंक)<input id="admin-request-mobile" class="assistance-control" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required autocomplete="off"></label>
+                            <label>सेवा<input id="admin-request-service" class="assistance-control" maxlength="100" required placeholder="जैसे Aadhaar guidance, Railway NTPC"></label>
+                            <label class="assistance-consent"><input id="admin-request-consent" type="checkbox" required><span>संपर्ककर्ता की सहमति है। आधार नंबर, दस्तावेज़, OTP या भुगतान विवरण दर्ज नहीं कर रहा/रही।</span></label>
+                            <button id="admin-request-add" type="submit" class="assistance-action">Add Pending Request</button>
+                        </form>
+                    </details>
+                    <label class="text-xs font-bold">स्टेटस फिल्टर <select id="assistance-filter" class="assistance-control"><option value="all">All requests</option><option>Pending</option><option>In Progress</option><option>Completed</option></select></label>
+                    <p id="assistance-admin-message" role="status" class="text-xs font-semibold mt-2" aria-live="polite"></p>
+                    <p id="assistance-counts" class="text-xs text-slate-600 mt-2"></p>
+                    <div id="admin-requests-list" class="space-y-2 mt-2"></div>
+                    <button id="assistance-more" type="button" hidden class="assistance-action mt-2">Load more</button>
+                </section>
 
                 <!-- Add / Edit Content Form -->
                 <h4 class="font-bold text-slate-900 text-sm mb-3">नया अपडेट जोड़ें / संपादित करें</h4>
@@ -186,11 +200,14 @@
         import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
         import { safeHttps, officialLink, publicFile, reviewIssues, publicationIssues, publicUploadIssues, reviewRows, reviewCounts, jobDeadlineState } from './assets/admin-review.mjs';
 
+        import {createAssistanceManager} from './assets/assistance-admin.mjs';
+
         const supabase = createClient('https://nldekfmoswqecdvydoee.supabase.co', 'sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY');
         const ADMIN_UID = '2f557264-45f3-40e3-a9ac-8d41ea08ad87';
         const PRIVATE_BUCKET = 'portal-files', PUBLIC_BUCKET = 'portal-pdfs';
         const $ = id => document.getElementById(id);
-        let currentAdmin = null, cachedRows = [], cachedRequests = [], reviewPage = 0, savingContent = false;
+        let currentAdmin = null, cachedRows = [], reviewPage = 0, savingContent = false;
+        const assistanceManager=createAssistanceManager({client:supabase,isAdmin:()=>!!currentAdmin});
         const PAGE_SIZE = 20;
         let seoEnabled = false;
         const seoFields = ["seo-title", "seo-description", "seo-slug", "seo-tags"];
@@ -265,24 +282,9 @@
             $("admin-login-box").classList.toggle("hidden", !!currentAdmin);
             $("admin-workspace").classList.toggle("hidden", !currentAdmin);
             $("admin-welcome").textContent = currentAdmin ? "Verified Admin: " + currentAdmin.email : "";
-            if (currentAdmin) { loadAdminRows(); loadAssistanceRequests(); }
-            else { enableSeo(false); cachedRows = []; cachedRequests = []; $("admin-content-list").textContent = ""; $("admin-requests-list").textContent = ""; $("content-form").reset(); $("content-id").value = ""; resetSeo(); toggleJobFields(); editorState(); }
+            if (currentAdmin) { setTimeout(()=>{ if(currentAdmin){loadAdminRows(); assistanceManager.load();} },0); }
+            else { enableSeo(false); cachedRows = []; assistanceManager.clear(); $("admin-content-list").textContent = ""; $("admin-requests-list").textContent = ""; $("content-form").reset(); $("content-id").value = ""; resetSeo(); toggleJobFields(); editorState(); }
         });
-
-        // Assistance Requests
-        async function loadAssistanceRequests() {
-            if (!currentAdmin) return;
-            const { data, error } = await supabase.from('form_submissions').select('student_name,mobile_number,form_name,status').order('created_at', { ascending: false }).limit(50);
-            if (error) return ($("admin-requests-list").innerHTML = `<p class="text-xs text-red-600">${escape(error.message)}</p>`);
-            if (!currentAdmin) return;
-            cachedRequests = data || [];
-            $("admin-requests-list").innerHTML = cachedRequests.map(req => `
-                <div class="bg-white border rounded-xl p-3 text-xs flex flex-wrap justify-between items-center gap-2">
-                    <div><strong>${escape(req.student_name)}</strong> (${escape(req.mobile_number)}) · ${escape(req.form_name)} · <span class="font-bold text-emerald-700">${escape(req.status || 'Pending')}</span></div>
-                    <a href="https://wa.me/91${escape(req.mobile_number)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold">WhatsApp</a>
-                </div>`).join("") || '<p class="text-xs text-slate-500">कोई आवेदन नहीं है।</p>';
-        }
-        $("refresh-requests").addEventListener("click", loadAssistanceRequests);
 
         // Archive Expired Jobs
         $("archive-expired-btn").addEventListener("click", async () => {
