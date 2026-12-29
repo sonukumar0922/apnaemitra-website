@@ -113,6 +113,27 @@ fs.mkdirSync(out,{recursive:true});
    await fits();await page.screenshot({path:path.join(out,'homepage-'+width+'.png'),fullPage:true});
    for(const p of ['latest-jobs/','rajasthan-jobs/','admit-card/','results/','current-affairs/','study-material/','services/','exam-preparation/','offline.html']){
     const r=await page.goto(base+'/'+p);assert(r.ok(),p);await fits();assert.equal(await page.locator('h1').count(),1,p);
+    if(p==='study-material/'){
+     await page.locator('#aem-study-controls').waitFor();
+     const rows=page.locator('#aem-study-grid li:visible'), count=await rows.count();
+     assert(count>0,'study material should retain published resources');
+     await page.locator('#aem-study-collection').selectOption('ssc');
+     const ssc=await rows.count();assert(ssc>0&&ssc<count,'SSC filter should narrow results');
+     await page.locator('#aem-study-subject').selectOption('english');
+     assert(await rows.count()>0,'SSC English resources should be discoverable');
+     await page.locator('#aem-study-search').fill('grammar');
+     assert(await rows.count()>0,'published grammar resource should remain discoverable');
+     assert((await rows.allTextContents()).every(x=>/grammar|व्याकरण/i.test(x)),'Grammar search should not match unrelated vocabulary');
+     await page.locator('#aem-study-search').fill('zzz-no-match-123');
+     assert(await page.locator('#aem-study-empty').isVisible(),'no-results message');
+     await page.locator('.aem-study-reset').click();
+     await page.waitForFunction(n=>document.querySelectorAll('#aem-study-grid li:not([hidden])').length===n,count);
+     await page.goto(base+'/study-material/?collection=rajasthan#materials');
+     await page.locator('#aem-study-controls').waitFor();
+     const raj=await rows.count();assert(raj>0&&raj<count,'Rajasthan deep link should filter resources');
+     assert.equal(await page.locator('#aem-study-collection').inputValue(),'rajasthan');
+     await fits();await page.screenshot({path:path.join(out,'study-material-'+width+'.png'),fullPage:true});
+    }
    }
    assert.deepEqual(errors,[]);console.log('PASS viewport '+width+'px: tabs, search, detail, language, age, real JPEG bytes, quiz, tracker and category pages');
   }catch(e){failures.push(width+': '+e.stack);await page.screenshot({path:path.join(out,'failure-'+width+'.png')}).catch(()=>{});}
