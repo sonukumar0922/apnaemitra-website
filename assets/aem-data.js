@@ -149,12 +149,35 @@
         const detailsRoute = seoUrl || categoryRoute;
         const fields = [[t('विभाग','Department'),item.organization],[t('अंतिम तिथि','Last date'),item.last_date],[t('योग्यता','Eligibility'),item.qualification],[t('शुल्क','Fee'),item.fee],[t('विवरण','Description'),item.description]].filter(([, v]) => v && String(v).trim());
         const panel = $('update-expanded');
-        panel.innerHTML = `<div class="detail-heading"><h3>${escape(item.title)}</h3><button type="button" data-close-update aria-label="${t('बंद करें','Close details')}">×</button></div><div class="update-detail">${fields.map(([k, v]) => `<p><strong>${k}:</strong> ${escape(v)}</p>`).join('')}<div class="update-actions">${file ? `<a class="btn-pdf" href="${escape(file)}" target="_blank" rel="noopener noreferrer">${t('PDF देखें','View PDF')}</a>` : ''}${official ? `<a href="${escape(official)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>` : ''}${detailsRoute ? `<a class="btn-seo" data-detail-route href="${escape(detailsRoute)}">${seoUrl?t('पूरा विवरण पेज →','Full details →'):t('श्रेणी की सूचनाएं →','Category updates →')}</a>` : ''}</div></div>`;
+        panel.innerHTML = `<div class="detail-heading"><h3>${escape(item.title)}</h3><button type="button" data-close-update aria-label="${t('बंद करें','Close details')}">×</button></div><div class="update-detail">${jobBadge(item)}${fields.map(([k, v]) => `<p><strong>${k}:</strong> ${escape(v)}</p>`).join('')}<div class="update-actions">${file ? `<a class="btn-pdf" href="${escape(file)}" target="_blank" rel="noopener noreferrer">${t('PDF देखें','View PDF')}</a>` : ''}${official ? `<a href="${escape(official)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>` : ''}${detailsRoute ? `<a class="btn-seo" data-detail-route href="${escape(detailsRoute)}">${seoUrl?t('पूरा विवरण पेज →','Full details →'):t('श्रेणी की सूचनाएं →','Category updates →')}</a>` : ''}</div></div>`;
         panel.hidden = false; panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
       $('live-updates-wrapper').addEventListener('click', e => { const b = e.target.closest('[data-update-key]'); if (b) openUpdateDetail(b); });
       $('update-expanded').addEventListener('click', e => { if (e.target.closest('[data-close-update]')) closeUpdateDetail(true); });
 
+      // Job deadline is based on the Indian calendar day, not UTC or device timezone.
+      function jobDateState(row, now = new Date()) {
+        if(row.category !== 'jobs') return '';
+        const raw = row.last_date;
+        if(typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw) || raw.startsWith('0000-')) return 'unknown';
+        const date = new Date(raw+'T00:00:00Z');
+        if(!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==raw) return 'unknown';
+        const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+        const v=k=>parts.find(p=>p.type===k).value;
+        const today=v('year').padStart(4,'0')+'-'+v('month')+'-'+v('day');
+        return raw < today ? 'expired' : 'dated';
+      }
+      function orderJobRows(rows) {
+        const rank={dated:0,unknown:1,expired:2};
+        const now=new Date();
+        return [...rows].sort((a,b)=>rank[jobDateState(a,now)]-rank[jobDateState(b,now)]);
+      }
+      function jobBadge(item) {
+        const state=jobDateState(item);
+        if(!state)return '';
+        const label=state==='expired'?t('अंतिम तिथि बीत चुकी','Deadline passed'):state==='unknown'?t('तिथि सत्यापित करें','Verify deadline'):t('अंतिम तिथि','Deadline')+': '+item.last_date;
+        return `<span class="aem-job-badge aem-job-${state}" data-job-state="${state}">${escape(label)}</span>`;
+      }
       const groups = () => [
         ['jobs', 'jobs-container', ['jobs'], t('नई भर्तियां जल्द अपडेट होंगी।','No current job updates.'), t('आधिकारिक लिंक','Official link')],
         ['admitCards', 'admit-container', ['admitCards'], t('एडमिट कार्ड जल्द अपडेट होंगे।','No current admit cards.'), t('एडमिट कार्ड देखें','View admit card')],
@@ -165,8 +188,9 @@
         const ql = q.trim().toLowerCase();
         closeUpdateDetail(); updateDetails.clear();
         for (const [key, host, cats, empty, label] of groups()) {
-          const rows = (window.publishedUpdates || []).filter(i => cats.includes(i.category) && (!ql || [i.title,i.organization,i.description,i.category].join(' ').toLowerCase().includes(ql)));
-          $(host).innerHTML = rows.length ? rows.map((item, idx) => { const k = `${key}-${idx}`; updateDetails.set(k, { item, label }); return `<button type="button" class="update-item" data-update-key="${k}" aria-expanded="false"><span class="update-title">${escape(item.title)}</span><span class="update-toggle">+</span></button>`; }).join('') : `<p class="update-empty">${window.dataErrors?.content ? t('डेटा लोड नहीं हो सका।','Data could not load.') : ql ? t('खोज में कोई परिणाम नहीं मिला।','No search results.') : empty}</p>`;
+          const matched = (window.publishedUpdates || []).filter(i => cats.includes(i.category) && (!ql || [i.title,i.organization,i.description,i.category].join(' ').toLowerCase().includes(ql)));
+          const rows = key==='jobs' ? orderJobRows(matched) : matched;
+          $(host).innerHTML = rows.length ? rows.map((item, idx) => { const k = `${key}-${idx}`; updateDetails.set(k, { item, label }); return `<button type="button" class="update-item" data-update-key="${k}" aria-expanded="false"><span class="aem-update-label"><span class="update-title">${escape(item.title)}</span>${jobBadge(item)}</span><span class="update-toggle">+</span></button>`; }).join('') : `<p class="update-empty">${window.dataErrors?.content ? t('डेटा लोड नहीं हो सका।','Data could not load.') : ql ? t('खोज में कोई परिणाम नहीं मिला।','No search results.') : empty}</p>`;
           $('count-' + key).textContent = rows.length;
         }
       };
@@ -182,8 +206,9 @@
         const key = b.dataset.quick;
         const cfg = { jobs: ['jobs', '/latest-jobs/'], admitCards: ['admitCards', '/admit-card/'], results: ['results', '/results/'], study: ['currentAffairs', '/current-affairs/'], pdf: ['books', '/study-material/'], services: ['services', '/services/'] };
         const [cat, path] = cfg[key]; const url=window.AEM_DEMO?'https://apnaemitra.in'+path:path;
-        const list = key === 'services' ? window.allGovtServices.filter(i=>window.officialUrl(i.official_url)) : key === 'pdf' ? window.adminStudyItems : (window.publishedUpdates || []).filter(i => i.category === cat);
-        panel.innerHTML = `<div class="detail-heading"><h3>${escape(b.querySelector('.quick-label').textContent)}</h3><button type="button" data-close-quick>×</button></div>${list.length ? `<ul class="quick-list">${list.slice(0, 5).map(i => `<li><a href="${escape(window.publicPdf(i.file_url) || window.officialUrl(i.official_url) || window.detailSlug(i) || url)}" target="_blank" rel="noopener noreferrer" class="text-sky-800 underline">${escape(i.title)}</a></li>`).join('')}</ul>` : `<p class="text-xs text-slate-500">${t('प्रदर्शित करने के लिए सामग्री नहीं है।','No content to display.')}</p>`}<div class="quick-links"><a href="${url}">${t('सभी देखें →','View all →')}</a></div>`;
+        const matched = key === 'services' ? window.allGovtServices.filter(i=>window.officialUrl(i.official_url)) : key === 'pdf' ? window.adminStudyItems : (window.publishedUpdates || []).filter(i => i.category === cat);
+        const list = key==='jobs' ? orderJobRows(matched) : matched;
+        panel.innerHTML = `<div class="detail-heading"><h3>${escape(b.querySelector('.quick-label').textContent)}</h3><button type="button" data-close-quick>×</button></div>${list.length ? `<ul class="quick-list">${list.slice(0, 5).map(i => `<li><a href="${escape(window.publicPdf(i.file_url) || window.officialUrl(i.official_url) || window.detailSlug(i) || url)}" target="_blank" rel="noopener noreferrer" class="text-sky-800 underline"><span>${escape(i.title)}${jobBadge(i)}</span></a></li>`).join('')}</ul>` : `<p class="text-xs text-slate-500">${t('प्रदर्शित करने के लिए सामग्री नहीं है।','No content to display.')}</p>`}<div class="quick-links"><a href="${url}">${t('सभी देखें →','View all →')}</a></div>`;
         panel.hidden = false;
       });
 

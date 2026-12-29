@@ -6,7 +6,11 @@ const path = require('node:path');
 // Synthetic fixtures only. All external requests are intercepted; no live DB reads/writes.
 const fixtures = {
   portal_content: [
-    { id:'fixture-1', title:'Fixture RSSB Recruitment', category:'jobs', organization:'RSSB', official_url:'https://rssb.rajasthan.gov.in/', description:'Practice fixture, not a live job' },
+    { id:'fixture-1', title:'Fixture RSSB Recruitment', category:'jobs', organization:'RSSB', official_url:'https://rssb.rajasthan.gov.in/', last_date:'2026-12-16', description:'Practice fixture, not a live job' },
+    { id:'fixture-expired', title:'Fixture Expired Recruitment', category:'jobs', organization:'SSC', last_date:'2026-12-15', official_url:'https://ssc.gov.in/' },
+    { id:'fixture-unknown', title:'Fixture Unknown Deadline', category:'jobs', organization:'UPSC', official_url:'https://upsc.gov.in/' },
+    { id:'fixture-future', title:'Fixture Future Recruitment', category:'jobs', organization:'SBI', last_date:'2026-12-20', official_url:'https://sbi.bank.in/' },
+    { id:'fixture-invalid', title:'Fixture Invalid Deadline', category:'jobs', organization:'SSC', last_date:'2026-02-30', official_url:'https://ssc.gov.in/' },
     { id:'fixture-2', title:'Fixture IBPS Admit Card', category:'admitCards', organization:'IBPS', official_url:'https://www.ibps.in/' },
     { id:'fixture-3', title:'Fixture SSC Exam Result', category:'results', organization:'SSC', official_url:'https://ssc.gov.in/' },
     { id:'fixture-4', title:'Fixture Current Affairs', category:'currentAffairs', description:'Practice fixture, not real news' },
@@ -70,6 +74,11 @@ fs.mkdirSync(out,{recursive:true});
    await page.locator('[data-quick="jobs"]').click();assert((await page.locator('#quick-panel').innerText()).includes('Fixture RSSB'));
    await page.locator('[data-quick="admitCards"]').click();assert((await page.locator('#quick-panel').innerText()).includes('Fixture IBPS'));
    await page.locator('[data-quick="admitCards"]').click();assert(!(await page.locator('#quick-panel').isVisible()));
+   const states=await page.locator('#jobs-container [data-job-state]').evaluateAll(n=>n.map(x=>x.dataset.jobState));
+   assert.deepEqual(states,['dated','dated','unknown','unknown','expired']);
+   const expired=page.locator('#jobs-container [data-update-key]').filter({hasText:'Fixture Expired Recruitment'});
+   await expired.click();assert.equal(await page.locator('#update-expanded [data-job-state]').getAttribute('data-job-state'),'expired');
+   await page.locator('[data-close-update]').click();
    const update=page.locator('#jobs-container [data-update-key]').first();
    await update.click();assert.equal(await update.getAttribute('aria-expanded'),'true');assert((await page.locator('#update-expanded').innerText()).includes('Fixture RSSB'));
    assert.equal(await page.locator('#update-expanded a').first().getAttribute('href'),'https://rssb.rajasthan.gov.in/');
@@ -83,7 +92,7 @@ fs.mkdirSync(out,{recursive:true});
    await search.fill('Fixture Application Form');await search.press('Enter');assert(await page.locator('#emitra-forms-section').isVisible());
    await search.fill('zzzz-no-match');assert((await page.locator('#search-status').innerText()).includes('कोई परिणाम नहीं मिला'));
    await page.locator('#clear-search-btn').click();assert.equal(await search.inputValue(),'');
-   await page.locator('#btn-en').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.reload();
+   await page.locator('#btn-en').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(await page.locator('#jobs-container [data-job-state=expired]').innerText(),'Deadline passed');await page.reload();
    assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.locator('#jobs-container [data-update-key]').first().waitFor();
    await page.locator('#btn-hi').click();assert.equal(await page.locator('html').getAttribute('lang'),'hi');
    await page.locator('[data-tool=age]').click();await page.locator('#tool-dob').fill('2000-01-31');await page.locator('#tool-target-date').fill('2023-02-28');
