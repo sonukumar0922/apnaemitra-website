@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build static, crawlable pages from published public content only."""
-import argparse, html, json, os, re
+import argparse, hashlib, html, json, os, re
 from datetime import datetime, date
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -13,6 +13,13 @@ UPDATES_DIR=ROOT/'updates'
 BASE_URL='https://apnaemitra.in'
 TODAY_IST=datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat()
 PUBLIC_KEY='sb_publishable_daAJCobNvEO5i8QPfhFA1A_V0YP0yCY'
+# Reviewed legacy page from main at 43ecace73644b2103e37e4114cf76f7ca5ed3d65.
+# Its exact bytes contain no official/PDF action, a noindex self-canonical, and
+# a clear missing-source warning. Do not extend this list without review.
+LEGACY_UNVERIFIED_PLACEHOLDERS={
+    'rrb-ntpc-under-graduate-2026-4b3eef7c.html':
+        '5673f89a76b0b7eb9dcc12534ac2e6d5ce489f9956ba7766944c547039115391',
+}
 PAGES={
  'latest-jobs':('नवीनतम सरकारी नौकरियाँ','jobs'),
  'rajasthan-jobs':('राजस्थान सरकारी भर्तियाँ','rajasthan'),
@@ -155,6 +162,23 @@ def match(item,group):
     if group=='study': return c in ('currentAffairs','books')
     if group=='services': return c in ('schemes','documents','emitraForms')
     return c==group
+def unavailable_page(path):
+    # Neutral noindex tombstone: no unverified title, description, dates,
+    # payment link, PDF, or recruitment details from the source row.
+    return layout('सूचना अभी उपलब्ध नहीं है','यह सूचना वर्तमान प्रकाशित सूची में नहीं है।',path,'<h1>सूचना अभी उपलब्ध नहीं है</h1><p>वर्तमान सार्वजनिक जानकारी के लिए <a href="/latest-jobs/">नवीनतम नौकरियाँ</a> या <a href="/">होम</a> देखें।</p>',robots='noindex, follow')
+
+def hold_unverified_recruitment(target,path):
+    # A new unsourced row must never create a public file. If an existing URL
+    # has lost its source, only the exact reviewed legacy bytes can remain;
+    # any other old output is replaced by a neutral, unlisted noindex page.
+    if not target.exists():
+        return 'withheld (no detail file)'
+    expected=LEGACY_UNVERIFIED_PLACEHOLDERS.get(target.name)
+    if expected and hashlib.sha256(target.read_bytes()).hexdigest()==expected:
+        return 'preserved reviewed noindex placeholder'
+    target.write_text(unavailable_page(path),encoding='utf-8')
+    return 'retired to neutral noindex placeholder'
+
 def build(items, authoritative=False):
     load_series(ROOT)  # fail before generating files on an invalid manifest
     UPDATES_DIR.mkdir(exist_ok=True)
@@ -163,7 +187,7 @@ def build(items, authoritative=False):
         existing.setdefault(f.stem.rsplit('-',1)[-1],f.stem)
     if not items: raise ValueError('Empty response: refuse to replace website output')
     if any(item.get('status','published')!='published' for item in items): raise ValueError('Only published rows are accepted')
-    entries=[]; urls=[('/',None),('/privacy.html',None)]
+    entries=[]; held=[]; urls=[('/',None),('/privacy.html',None)]
     used=set()
     for item in items:
         uid=str(item.get('id') or '')
@@ -173,8 +197,18 @@ def build(items, authoritative=False):
         if slug in used: raise ValueError('Duplicate detail slug')
         used.add(slug)
         path=f'/updates/{slug}.html'
+        if item.get('category') in RECRUITMENT and not official_url(item.get('official_url')):
+            held.append(path)
+            continue
         entries.append((item,path))
         if detail_indexable(item): urls.append((path,date_only(item.get('updated_at')) or date_only(item.get('created_at'))))
+    # Avoid replacing all public output with an empty list if the source snapshot
+    # contains nothing eligible to render. Validate every slug before any write.
+    if not entries:
+        raise ValueError('No renderable published records: refuse to replace website output')
+    for path in held:
+        result=hold_unverified_recruitment(UPDATES_DIR/Path(path).name,path)
+        print(f'Unverified recruitment {path}: {result}')
     # Build links from the same generated snapshot, after all slugs are validated.
     for item,path in entries:
         target=UPDATES_DIR/Path(path).name
@@ -184,14 +218,13 @@ def build(items, authoritative=False):
     if authoritative:
         for f in UPDATES_DIR.glob('*.html'):
             if f.stem in used: continue
-            f.write_text(layout('सूचना अभी उपलब्ध नहीं है','यह सूचना वर्तमान प्रकाशित सूची में नहीं है।',f'/updates/{f.name}','<h1>सूचना अभी उपलब्ध नहीं है</h1><p>वर्तमान सार्वजनिक जानकारी के लिए <a href="/latest-jobs/">नवीनतम नौकरियाँ</a> या <a href="/">होम</a> देखें।</p>',robots='noindex, follow'),encoding='utf-8')
+            f.write_text(unavailable_page(f'/updates/{f.name}'),encoding='utf-8')
     library_link=build_library(ROOT, entries, urls, layout)
     for page,(title,group) in PAGES.items():
         cards=[]
         for item,path in entries:
             if not match(item,group): continue
             suffix=' • अंतिम तिथि बीत चुकी है' if item.get('category')=='jobs' and expired(item.get('last_date')) else ''
-            if item.get('category') in RECRUITMENT and not official_url(item.get('official_url')): suffix+=' • आधिकारिक लिंक की पुष्टि बाकी'
             study_attr = f' data-category="{e(item.get("category"))}"' if group=='study' else ''
             cards.append(f'<li{study_attr}><a href="{e(path)}">{e(item.get("title"))}</a><small>{e(str(item.get("created_at") or "")[:10]+suffix)}</small></li>')
         if group=='prep':
@@ -205,7 +238,7 @@ def build(items, authoritative=False):
         body+=PRACTICAL_GUIDES[page]
         directory=ROOT/page; directory.mkdir(exist_ok=True);(directory/'index.html').write_text(layout(title,CATEGORY_GUIDES[page],f'/{page}/',body),encoding='utf-8');urls.append((f'/{page}/',None))
     (ROOT/'sitemap.xml').write_text(sitemap_xml(urls),encoding='utf-8')
-    print(f'Built {len(entries)} detail pages, {len(PAGES)} category pages, {len(urls)} sitemap entries')
+    print(f'Built {len(entries)} detail pages, {len(PAGES)} category pages, {len(urls)} sitemap entries; held {len(held)} unverified recruitment rows')
 def main():
     a=argparse.ArgumentParser();a.add_argument('--input',help='Local snapshot of public published rows only, for offline build');args=a.parse_args()
     if args.input: items=json.loads(Path(args.input).read_text())
