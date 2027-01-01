@@ -2,6 +2,14 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const growthFixture=execFileSync('python3',['-c',`
+import sys
+sys.path.insert(0, 'scripts')
+from generate_seo import render_individual_page
+print(render_individual_page({'title':'Fixture study PDF','category':'books','file_url':'https://nldekfmoswqecdvydoee.supabase.co/storage/v1/object/public/portal-pdfs/books/fixture.pdf'}, 'fixture-growth-12345678'))
+`],{encoding:'utf8'});
+
 
 // Synthetic fixtures only. All external requests are intercepted; no live DB reads/writes.
 const fixtures = {
@@ -49,6 +57,7 @@ fs.mkdirSync(out,{recursive:true});
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'));
   await context.route('**/*',route=>{
    const url=route.request().url();
+   if(url===base+'/updates/fixture-growth-12345678.html')return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:growthFixture});
    if(url.startsWith(base+'/'))return route.continue();
    if(url.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:stub});
    return route.abort();
@@ -144,7 +153,33 @@ fs.mkdirSync(out,{recursive:true});
      await fits();await page.screenshot({path:path.join(out,'study-material-'+width+'.png'),fullPage:true});
     }
    }
-   assert.deepEqual(errors,[]);console.log('PASS viewport '+width+'px: tabs, search, detail, language, age, real JPEG bytes, quiz, tracker and category pages');
+   // Test the generator's real share/follow panel at every viewport, without contacting a channel.
+   await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async(value)=>{
+     if(window.__rejectFixtureCopy) throw Error('Clipboard unavailable');
+     window.__fixtureCopied=value;
+    }}});
+   });
+   await page.goto(base+'/updates/fixture-growth-12345678.html');
+   const growth=page.locator('[data-aem-growth]');
+   await growth.waitFor();await fits();
+   assert.equal(await growth.locator('a[href="https://whatsapp.com/channel/0029VbE1dcBJpe8bPO9ObN3C"]').count(),1);
+   assert.equal(await growth.locator('a[href="https://t.me/apnaemitra_in"]').count(),1);
+   const share=new URL(await growth.locator('a[href^="https://wa.me/?text="]').getAttribute('href'));
+   const canonical='https://apnaemitra.in/updates/fixture-growth-12345678.html';
+   assert(share.searchParams.get('text').endsWith(canonical));
+   const copy=growth.locator('[data-aem-copy]');
+   await copy.click();
+   assert.equal(await page.evaluate(()=>window.__fixtureCopied),canonical);
+   assert((await growth.locator('[data-aem-copy-status]').innerText()).includes('कॉपी हो गया'));
+   await page.evaluate(()=>window.__rejectFixtureCopy=true);
+   await copy.click();
+   const fallback=growth.locator('[data-aem-copy-link]');
+   assert(await fallback.isVisible());assert.equal(await fallback.inputValue(),canonical);
+   assert(await fallback.evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length));
+   await fits();
+   await growth.screenshot({path:path.join(out,'growth-panel-'+width+'.png')});
+   assert.deepEqual(errors,[]);console.log('PASS viewport '+width+'px: tabs, search, detail, language, age, real JPEG bytes, quiz, tracker, category pages and growth share/copy panel');
   }catch(e){failures.push(width+': '+e.stack);await page.screenshot({path:path.join(out,'failure-'+width+'.png')}).catch(()=>{});}
   await context.close();
  }

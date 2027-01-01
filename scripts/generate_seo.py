@@ -4,6 +4,7 @@ import argparse, hashlib, html, json, os, re
 from datetime import datetime, date
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from urllib.parse import quote
 from content_safety import official_url, public_pdf, expired, fetch_published, RECRUITMENT
 from library_series import build_library, load_series
 from study_hub import study_intro, study_list, prep_intro
@@ -102,6 +103,28 @@ def preferred_slug(item, uid):
 
 def nav():
     return '<nav aria-label="मुख्य नेविगेशन"><a href="/">होम</a> '+''.join(f'<a href="/{p}/">{e(t)}</a> ' for p,(t,_) in PAGES.items())+'</nav>'
+# Only share canonical, indexable public pages; no external requests happen
+# until a visitor explicitly chooses a link. These are the existing home-page channels.
+WHATSAPP_CHANNEL='https://whatsapp.com/channel/0029VbE1dcBJpe8bPO9ObN3C'
+TELEGRAM_CHANNEL='https://t.me/apnaemitra_in'
+
+def growth_enabled(path,robots):
+    return robots=='index, follow' and (
+        path in {f'/{key}/' for key in PAGES} or
+        bool(re.fullmatch(r'/updates/[a-zA-Z0-9-]+\.html|/study-material/[a-z0-9-]+/',path))
+    )
+
+def growth_panel(title,path):
+    canonical=BASE_URL+path
+    share_url='https://wa.me/?text='+quote(f'Apna eMitra | {str(title)[:160]} — {canonical}',safe='')
+    return f'''<section class="aem-growth" aria-labelledby="aem-growth-title" data-aem-growth>
+<h2 id="aem-growth-title">मुफ्त दैनिक अपडेट पाएं</h2>
+<p>सरकारी नौकरी, एडमिट कार्ड, रिजल्ट और करेंट अफेयर्स सीधे अपने फोन पर पाएं।</p>
+<div class="aem-growth-actions"><a class="aem-growth-btn aem-growth-wa" href="{WHATSAPP_CHANNEL}" target="_blank" rel="noopener noreferrer">WhatsApp चैनल</a><a class="aem-growth-btn aem-growth-tg" href="{TELEGRAM_CHANNEL}" target="_blank" rel="noopener noreferrer">Telegram चैनल</a></div>
+<div class="aem-growth-share"><h3>दोस्तों के साथ शेयर करें</h3><div class="aem-growth-actions"><a class="aem-growth-btn aem-growth-outline" href="{e(share_url)}" target="_blank" rel="noopener noreferrer">WhatsApp पर शेयर</a><button class="aem-growth-btn aem-growth-outline" data-aem-copy type="button" hidden>लिंक कॉपी करें</button></div>
+<p class="aem-growth-status" data-aem-copy-status role="status" aria-live="polite"></p><input class="aem-growth-link" data-aem-copy-link type="text" readonly hidden aria-label="शेयर करने का लिंक" value="{e(canonical)}"></div>
+<p class="aem-growth-note">जुड़ना और शेयर करना वैकल्पिक है। इन बटनों के लिए यहाँ कोई निजी जानकारी नहीं मांगी जाती।</p></section>'''
+
 def layout(title,description,path,body,schema=None,robots='index, follow',category=None,seo_title=None):
     crumb,crumb_schema=breadcrumb(title,path,category)
     meta_title=branded_title(seo_title,title)
@@ -111,7 +134,16 @@ def layout(title,description,path,body,schema=None,robots='index, follow',catego
     description=excerpt(description) or excerpt(title)
     og_type='article' if path.startswith('/updates/') and schema else 'website'
     study_assets = ('<link rel="stylesheet" href="/assets/study-hub.css">' + ('<script defer src="/assets/study-hub.js"></script>' if path=='/study-material/' else '')) if path in ('/study-material/','/exam-preparation/') else ''
-    return f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(meta_title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE_URL}{e(path)}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Apna eMitra"><meta property="og:locale" content="hi_IN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{e(meta_title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{BASE_URL}/apnaemitralogo.png"><meta property="og:title" content="{e(meta_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{BASE_URL}{e(path)}"><meta property="og:image" content="{BASE_URL}/apnaemitralogo.png"><link rel="icon" href="/apnaemitralogo.png"><link rel="stylesheet" href="/assets/content-pages.css">{study_assets}{schema_tag}</head><body><a class="aem-content-skip" href="#main-content">मुख्य सामग्री पर जाएँ</a><header><a href="/" class="brand"><img width="40" height="40" src="/apnaemitralogo.png" alt="">Apna <span>eMitra</span></a><p>आवेदन से सफलता तक</p></header>{nav()}<main id="main-content" tabindex="-1">{crumb}{body}</main><footer>Apna eMitra स्वतंत्र शैक्षणिक मंच है, सरकारी वेबसाइट नहीं। आवेदन से पहले विभाग की मूल सूचना पढ़ें। <a href="/privacy.html">गोपनीयता नीति</a></footer></body></html>'''
+    growth_assets=''
+    if growth_enabled(path,robots):
+        growth_assets='<script defer src="/assets/content-growth.js"></script>'
+        panel=growth_panel(title,path)
+        # Published details retain the primary PDF/official actions first.
+        if path.startswith('/updates/') and '</article>' in body:
+            body=body.replace('</article>','</article>'+panel,1)
+        else:
+            body+=panel
+    return f'''<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(meta_title)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE_URL}{e(path)}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Apna eMitra"><meta property="og:locale" content="hi_IN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{e(meta_title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{BASE_URL}/apnaemitralogo.png"><meta property="og:title" content="{e(meta_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{BASE_URL}{e(path)}"><meta property="og:image" content="{BASE_URL}/apnaemitralogo.png"><link rel="icon" href="/apnaemitralogo.png"><link rel="stylesheet" href="/assets/content-pages.css">{study_assets}{growth_assets}{schema_tag}</head><body><a class="aem-content-skip" href="#main-content">मुख्य सामग्री पर जाएँ</a><header><a href="/" class="brand"><img width="40" height="40" src="/apnaemitralogo.png" alt="">Apna <span>eMitra</span></a><p>आवेदन से सफलता तक</p></header>{nav()}<main id="main-content" tabindex="-1">{crumb}{body}</main><footer>Apna eMitra स्वतंत्र शैक्षणिक मंच है, सरकारी वेबसाइट नहीं। आवेदन से पहले विभाग की मूल सूचना पढ़ें। <a href="/privacy.html">गोपनीयता नीति</a></footer></body></html>'''
 
 def study_related_key(item):
     if item.get('category')=='currentAffairs': return 'current-affairs'
